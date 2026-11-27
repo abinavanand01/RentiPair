@@ -246,3 +246,59 @@ export async function uploadTechnicianVerificationDoc(file, userId) {
 
   return `local_secure_doc://${filePath}`;
 }
+
+/**
+ * Uploads a seller ownership verification document to private bucket 'seller-verifications'
+ */
+export async function uploadSellerVerificationDoc(file, userId) {
+  const validation = validateDocumentFile(file, 10);
+  if (!validation.valid) {
+    throw new Error(validation.error);
+  }
+
+  const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+  const filePath = `${userId}/${Date.now()}_${sanitizedName}`;
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase.storage
+        .from('seller-verifications')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (error) {
+        console.error('Seller verification doc storage error:', error);
+        return `private_doc://${filePath}`;
+      }
+
+      return data.path;
+    } catch {
+      return `private_doc://${filePath}`;
+    }
+  }
+
+  return `local_secure_doc://${filePath}`;
+}
+
+/**
+ * Generates a short-lived signed URL for viewing a private verification document
+ * (Protected by Supabase Storage RLS: accessible only to owner or Master Admin)
+ */
+export async function getSignedVerificationDocUrl(bucket, filePath) {
+  if (!filePath || filePath.startsWith('private_doc://') || filePath.startsWith('local_secure_doc://')) {
+    return null;
+  }
+  if (!isSupabaseConfigured) return null;
+
+  try {
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .createSignedUrl(filePath, 300);
+    if (error) return null;
+    return data?.signedUrl || null;
+  } catch {
+    return null;
+  }
+}

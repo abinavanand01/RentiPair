@@ -68,7 +68,7 @@ export default function OnboardingModal() {
   return (
     <div style={{
       minHeight: 'calc(100vh - 76px)',
-      background: 'linear-gradient(135deg, #0B1533 0%, #0F1D46 60%, #080F26 100%)',
+      background: 'linear-gradient(135deg, #F7F7F7 0%, #0F1D46 60%, #080F26 100%)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -82,7 +82,7 @@ export default function OnboardingModal() {
         background: '#FFFFFF',
         borderRadius: '24px',
         padding: '48px 40px',
-        boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.4)',
+        boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12)',
         position: 'relative',
         zIndex: 10
       }}>
@@ -95,7 +95,7 @@ export default function OnboardingModal() {
             background: '#EEF4FF',
             padding: '4px 14px',
             borderRadius: '999px',
-            color: '#1677FF',
+            color: '#111111',
             fontSize: '12px',
             fontWeight: 700,
             marginBottom: '14px',
@@ -107,7 +107,7 @@ export default function OnboardingModal() {
           <h1 style={{
             fontSize: '30px',
             fontWeight: 800,
-            color: '#0B1533',
+            color: '#F7F7F7',
             letterSpacing: '-0.02em',
             marginBottom: '10px'
           }}>
@@ -139,7 +139,7 @@ export default function OnboardingModal() {
                 key={card.id}
                 onClick={() => toggleCapability(card.id)}
                 style={{
-                  border: isSelected ? '2px solid #1677FF' : '2px solid #E2E8F0',
+                  border: isSelected ? '2px solid #111111' : '2px solid #E2E8F0',
                   background: isSelected ? '#F0F7FF' : '#FFFFFF',
                   borderRadius: '16px',
                   padding: '22px 20px',
@@ -159,7 +159,7 @@ export default function OnboardingModal() {
                       width: '42px',
                       height: '42px',
                       borderRadius: '10px',
-                      background: isSelected ? '#1677FF' : '#F1F5F9',
+                      background: isSelected ? '#111111' : '#F1F5F9',
                       color: isSelected ? '#FFFFFF' : '#334155',
                       display: 'flex',
                       alignItems: 'center',
@@ -174,8 +174,8 @@ export default function OnboardingModal() {
                       width: '24px',
                       height: '24px',
                       borderRadius: '50%',
-                      border: isSelected ? '2px solid #1677FF' : '2px solid #CBD5E1',
-                      background: isSelected ? '#1677FF' : '#FFFFFF',
+                      border: isSelected ? '2px solid #111111' : '2px solid #CBD5E1',
+                      background: isSelected ? '#111111' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -188,7 +188,7 @@ export default function OnboardingModal() {
                   <div style={{
                     fontSize: '15px',
                     fontWeight: 800,
-                    color: isSelected ? '#0B1533' : '#1E293B',
+                    color: isSelected ? '#F7F7F7' : '#1E293B',
                     letterSpacing: '-0.01em',
                     marginBottom: '6px'
                   }}>
@@ -212,7 +212,7 @@ export default function OnboardingModal() {
                     padding: '2px 8px',
                     borderRadius: '4px',
                     background: isSelected ? 'rgba(22, 119, 255, 0.12)' : '#F1F5F9',
-                    color: isSelected ? '#1677FF' : '#64748B'
+                    color: isSelected ? '#111111' : '#64748B'
                   }}>
                     {card.tag}
                   </span>

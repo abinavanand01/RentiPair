@@ -41,7 +41,7 @@ export default function RepairMarketplace() {
     .filter(t => selectedCity === 'all' || t.city.toLowerCase() === selectedCity.toLowerCase());
 
   return (
-    <div style={{ background: '#050816', minHeight: 'calc(100vh - 76px)', paddingBottom: '80px', position: 'relative' }}>
+    <div style={{ background: '#F7F7F7', minHeight: 'calc(100vh - 76px)', paddingBottom: '80px', position: 'relative' }}>
       {/* Ambient background glow */}
       <div style={{
         position: 'absolute',
@@ -49,17 +49,17 @@ export default function RepairMarketplace() {
         right: '15%',
         width: '500px',
         height: '400px',
-        background: 'radial-gradient(circle, rgba(249, 115, 22, 0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(17, 17, 17, 0.08) 0%, transparent 70%)',
         filter: 'blur(80px)',
         pointerEvents: 'none'
       }} />
 
       {/* Compact Dark Navy Hero */}
       <section style={{
-        background: 'linear-gradient(135deg, rgba(10, 15, 36, 0.95) 0%, rgba(14, 19, 48, 0.8) 100%)',
-        color: '#FFFFFF',
+        background: '#FFFFFF 0%, #FFFFFF 100%)',
+        color: '#111827',
         padding: '38px 0 34px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid #E2E8F0',
         position: 'relative',
         zIndex: 1
       }}>
@@ -72,9 +72,9 @@ export default function RepairMarketplace() {
                 gap: '6px',
                 fontSize: '11px',
                 fontWeight: 700,
-                color: '#F97316',
-                background: 'rgba(249, 115, 22, 0.14)',
-                border: '1px solid rgba(249, 115, 22, 0.3)',
+                color: '#171717',
+                background: 'rgba(17, 17, 17, 0.14)',
+                border: '1px solid rgba(17, 17, 17, 0.3)',
                 padding: '4px 12px',
                 borderRadius: '999px',
                 textTransform: 'uppercase',
@@ -86,7 +86,7 @@ export default function RepairMarketplace() {
               <h1 style={{
                 fontSize: 'clamp(26px, 3.5vw, 36px)',
                 fontWeight: 800,
-                color: '#FFFFFF',
+                color: '#111827',
                 marginBottom: '8px',
                 letterSpacing: '-0.02em'
               }}>
@@ -104,7 +104,7 @@ export default function RepairMarketplace() {
                 style={{
                   height: '42px',
                   padding: '0 18px',
-                  boxShadow: '0 0 25px rgba(249, 115, 22, 0.35)'
+                  boxShadow: '0 0 25px rgba(17, 17, 17, 0.35)'
                 }}
               >
                 <PlusCircle size={16} />
@@ -126,13 +126,13 @@ export default function RepairMarketplace() {
       {/* Toolbar & Filter Bar directly below hero */}
       <div className="container" style={{ marginTop: '24px', position: 'relative', zIndex: 2 }}>
         <div style={{
-          background: 'rgba(14, 19, 48, 0.75)',
+          background: '#FFFFFF',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           borderRadius: '16px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: '1px solid #E2E8F0',
           padding: '14px',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
+          boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)',
           marginBottom: '24px'
         }}>
           <div style={{
@@ -148,14 +148,14 @@ export default function RepairMarketplace() {
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              background: 'rgba(10, 15, 36, 0.85)',
+              background: '#F7F7F7',
               padding: '0 14px',
               height: '42px',
               borderRadius: '10px',
               border: '1px solid rgba(255, 255, 255, 0.1)',
               flex: '1 1 300px'
             }}>
-              <Search size={16} color="#F97316" />
+              <Search size={16} color="#171717" />
               <input
                 type="text"
                 placeholder="Search technician by name, specialty, or repair type..."
@@ -166,7 +166,7 @@ export default function RepairMarketplace() {
                   background: 'transparent',
                   width: '100%',
                   fontSize: '13.5px',
-                  color: '#FFFFFF',
+                  color: '#111827',
                   fontWeight: 500,
                   outline: 'none'
                 }}
@@ -182,7 +182,7 @@ export default function RepairMarketplace() {
               padding: '0 12px',
               border: '1px solid rgba(255, 255, 255, 0.1)',
               borderRadius: '10px',
-              background: 'rgba(10, 15, 36, 0.85)'
+              background: '#F7F7F7'
             }}>
               <MapPin size={15} color="#94A3B8" />
               <select
@@ -193,13 +193,13 @@ export default function RepairMarketplace() {
                   background: 'transparent',
                   fontSize: '13px',
                   fontWeight: 600,
-                  color: '#FFFFFF',
+                  color: '#111827',
                   cursor: 'pointer',
                   outline: 'none'
                 }}
               >
                 {cities.map(c => (
-                  <option key={c} value={c} style={{ background: '#0E1330', color: '#FFF' }}>{c === 'all' ? 'All Service Areas' : c}</option>
+                  <option key={c} value={c} style={{ background: '#FFFFFF', color: '#111827' }}>{c === 'all' ? 'All Service Areas' : c}</option>
                 ))}
               </select>
             </div>
@@ -220,9 +220,9 @@ export default function RepairMarketplace() {
                 fontSize: '12px',
                 fontWeight: 600,
                 whiteSpace: 'nowrap',
-                background: selectedCategory === 'all' ? '#F97316' : 'rgba(255, 255, 255, 0.05)',
+                background: selectedCategory === 'all' ? '#171717' : '#F7F7F7',
                 color: selectedCategory === 'all' ? '#FFFFFF' : '#94A3B8',
-                border: selectedCategory === 'all' ? '1px solid #F97316' : '1px solid rgba(255, 255, 255, 0.08)',
+                border: selectedCategory === 'all' ? '1px solid #171717' : '1px solid #E2E8F0',
                 cursor: 'pointer',
                 transition: 'all 0.18s ease'
               }}
@@ -242,9 +242,9 @@ export default function RepairMarketplace() {
                     fontSize: '12px',
                     fontWeight: 600,
                     whiteSpace: 'nowrap',
-                    background: active ? '#F97316' : 'rgba(255, 255, 255, 0.05)',
+                    background: active ? '#171717' : '#F7F7F7',
                     color: active ? '#FFFFFF' : '#94A3B8',
-                    border: active ? '1px solid #F97316' : '1px solid rgba(255, 255, 255, 0.08)',
+                    border: active ? '1px solid #171717' : '1px solid #E2E8F0',
                     cursor: 'pointer',
                     transition: 'all 0.18s ease'
                   }}
@@ -260,19 +260,19 @@ export default function RepairMarketplace() {
         {filteredTechnicians.length === 0 ? (
           technicians.filter(t => t.status === 'Approved' || t.verification_status === 'VERIFIED').length === 0 ? (
             <div style={{
-              background: 'rgba(14, 19, 48, 0.7)',
+              background: '#FFFFFF',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
               borderRadius: '20px',
-              border: '1.5px dashed rgba(255, 255, 255, 0.15)',
+              border: '1.5px dashed #E2E8F0',
               padding: '56px 24px',
               textAlign: 'center',
               maxWidth: '560px',
               margin: '20px auto',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+              boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)'
             }}>
               <div style={{ fontSize: '48px', marginBottom: '16px' }}>🔧</div>
-              <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', marginBottom: '8px' }}>
+              <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
                 No verified technicians available yet.
               </h3>
               <p style={{ fontSize: '14.5px', color: '#94A3B8', lineHeight: 1.5, marginBottom: '24px' }}>
@@ -288,18 +288,18 @@ export default function RepairMarketplace() {
             </div>
           ) : (
             <div style={{
-              background: 'rgba(14, 19, 48, 0.7)',
+              background: '#FFFFFF',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
               borderRadius: '16px',
-              border: '1.5px dashed rgba(255, 255, 255, 0.15)',
+              border: '1.5px dashed #E2E8F0',
               padding: '48px 24px',
               textAlign: 'center',
               maxWidth: '500px',
               margin: '20px auto'
             }}>
               <div style={{ fontSize: '40px', marginBottom: '8px' }}>🔍</div>
-              <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#FFFFFF', marginBottom: '4px' }}>
+              <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#111827', marginBottom: '4px' }}>
                 No technicians matched your search
               </h3>
               <p style={{ fontSize: '13.5px', color: '#94A3B8', marginBottom: '16px' }}>
@@ -330,8 +330,8 @@ export default function RepairMarketplace() {
                 style={{
                   padding: '20px',
                   borderRadius: '16px',
-                  background: 'linear-gradient(180deg, rgba(14, 19, 48, 0.85) 0%, rgba(10, 15, 36, 0.95) 100%)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  background: '#FFFFFF 0%, #F7F7F7 100%)',
+                  border: '1px solid #E2E8F0',
                   boxShadow: '0 8px 30px rgba(0, 0, 0, 0.35)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -353,24 +353,24 @@ export default function RepairMarketplace() {
                         width: '56px',
                         height: '56px',
                         borderRadius: '14px',
-                        background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+                        background: 'linear-gradient(135deg, #171717 0%, #171717 100%)',
                         color: '#FFFFFF',
                         fontWeight: 800,
                         fontSize: '18px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        border: '2px solid rgba(249, 115, 22, 0.4)',
-                        boxShadow: '0 4px 14px rgba(249, 115, 22, 0.3)'
+                        border: '2px solid rgba(17, 17, 17, 0.4)',
+                        boxShadow: '0 4px 14px rgba(17, 17, 17, 0.3)'
                       }}>
                         {tech.name ? tech.name.charAt(0).toUpperCase() : 'T'}
                       </div>
                     )}
                     <div>
-                      <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#FFFFFF' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#111827' }}>
                         {tech.name}
                       </h3>
-                      <div style={{ fontSize: '11px', color: '#34D399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
+                      <div style={{ fontSize: '11px', color: '#171717', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
                         <CheckCircle2 size={12} /> Identity & Skill Verified
                       </div>
                       <div style={{ fontSize: '11.5px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '3px', marginTop: '2px' }}>
@@ -382,7 +382,7 @@ export default function RepairMarketplace() {
                   <p style={{
                     fontSize: '12.5px',
                     fontWeight: 600,
-                    color: '#CBD5E1',
+                    color: '#475569',
                     marginBottom: '10px',
                     minHeight: '34px',
                     display: '-webkit-box',
@@ -397,20 +397,20 @@ export default function RepairMarketplace() {
                   <div style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: '#F7F7F7',
+                    border: '1px solid #F7F7F7',
                     padding: '7px 10px',
                     borderRadius: '8px',
                     marginBottom: '12px',
                     fontSize: '12px'
                   }}>
                     <span style={{ fontWeight: 700, color: '#FBBF24', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <Star size={11} fill="#F59E0B" color="#F59E0B" /> {tech.rating || 0} ({tech.reviewsCount || 0})
+                      <Star size={11} fill="#525252" color="#525252" /> {tech.rating || 0} ({tech.reviewsCount || 0})
                     </span>
-                    <span style={{ fontWeight: 600, color: '#FFFFFF' }}>
+                    <span style={{ fontWeight: 600, color: '#111827' }}>
                       {tech.jobsCompleted || 0} Repairs
                     </span>
-                    <span style={{ color: '#60A5FA', fontWeight: 600 }}>
+                    <span style={{ color: '#111111', fontWeight: 600 }}>
                       {tech.yearsExperience || 0} yrs exp
                     </span>
                   </div>
@@ -436,7 +436,7 @@ export default function RepairMarketplace() {
                   alignItems: 'center',
                   gap: '8px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.08)'
+                  borderTop: '1px solid #E2E8F0'
                 }}>
                   <button
                     onClick={() => openModal('techProfile', tech)}

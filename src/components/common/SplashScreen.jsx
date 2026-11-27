@@ -42,30 +42,25 @@ export default function SplashScreen() {
       return () => clearTimeout(exitTimer);
     }
 
-    // Precise Cinematic Timeline (Total duration: ~1.75s)
-    // 0.0s - 0.7s: Renti (left) & Pair (right) glide toward center
-    // 0.75s: Snap lock + Logo symbol reveal
+    // Precise Cinematic Timeline (~1.5s)
     const lockTimer = setTimeout(() => {
       setAnimationPhase('locked');
-    }, 750);
+    }, 580);
 
-    // 1.05s: Tagline fades in smoothly
     const taglineTimer = setTimeout(() => {
       setAnimationPhase('tagline');
-    }, 1050);
+    }, 850);
 
-    // 1.45s: Smooth exit transition upward into the homepage
     const exitTimer = setTimeout(() => {
       setAnimationPhase('exiting');
-    }, 1450);
+    }, 1250);
 
-    // 1.80s: Unmount completely from DOM
     const finishTimer = setTimeout(() => {
       setShouldRender(false);
       try {
         sessionStorage.setItem('rentipair_splash_seen', 'true');
       } catch {}
-    }, 1800);
+    }, 1550);
 
     return () => {
       clearTimeout(lockTimer);
@@ -141,11 +136,12 @@ export default function SplashScreen() {
             width: '52px',
             height: '52px',
             borderRadius: '14px',
-            background: '#0B1533',
+            background: '#F4F4F5',
+            border: '1px solid #E5E5E5',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 8px 24px rgba(11, 21, 51, 0.18)',
+            boxShadow: '0 8px 24px rgba(17, 17, 17, 0.12)',
             marginBottom: '16px',
             opacity: isLocked ? 1 : 0,
             transform: isLocked
@@ -158,17 +154,17 @@ export default function SplashScreen() {
           <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
             <path
               d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14"
-              stroke="#1677FF"
+              stroke="#111111"
               strokeWidth="4.5"
               strokeLinecap="round"
             />
             <path
               d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34"
-              stroke="#FF7A00"
+              stroke="#171717"
               strokeWidth="4.5"
               strokeLinecap="round"
             />
-            <circle cx="24" cy="24" r="3.2" fill="#FFFFFF" />
+            <circle cx="24" cy="24" r="3.2" fill="#111827" />
           </svg>
         </div>
 
@@ -179,10 +175,10 @@ export default function SplashScreen() {
             alignItems: 'center',
             justifyContent: 'center',
             userSelect: 'none',
-            fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            fontFamily: "'Satisfy', cursive",
             fontSize: 'clamp(38px, 8.5vw, 64px)',
-            fontWeight: 800,
-            letterSpacing: '-0.04em',
+            fontWeight: 400,
+            letterSpacing: '-0.02em',
             lineHeight: 1
           }}
         >
@@ -191,10 +187,10 @@ export default function SplashScreen() {
             className="splash-part-renti"
             style={{
               display: 'inline-block',
-              color: '#0B1533',
+              color: '#0F172A',
               transform: isLocked ? 'translateX(0)' : 'translateX(-80px)',
               opacity: animationPhase === 'entering' ? 0.3 : 1,
-              animation: animationPhase === 'entering' ? 'splashSlideInLeft 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards' : 'none',
+              animation: animationPhase === 'entering' ? 'splashSlideInLeft 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards' : 'none',
               willChange: 'transform, opacity'
             }}
           >
@@ -206,10 +202,10 @@ export default function SplashScreen() {
             className="splash-part-pair"
             style={{
               display: 'inline-block',
-              color: '#1677FF',
+              color: '#2563EB',
               transform: isLocked ? 'translateX(0)' : 'translateX(80px)',
               opacity: animationPhase === 'entering' ? 0.3 : 1,
-              animation: animationPhase === 'entering' ? 'splashSlideInRight 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards' : 'none',
+              animation: animationPhase === 'entering' ? 'splashSlideInRight 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards' : 'none',
               willChange: 'transform, opacity'
             }}
           >
@@ -223,7 +219,7 @@ export default function SplashScreen() {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              background: '#FF7A00',
+              background: '#171717',
               marginLeft: '4px',
               opacity: isLocked ? 1 : 0,
               transform: isLocked ? 'scale(1)' : 'scale(0)',
@@ -253,7 +249,7 @@ export default function SplashScreen() {
           <span style={{ color: '#CBD5E1' }}>•</span>
           <span>Repair it.</span>
           <span style={{ color: '#CBD5E1' }}>•</span>
-          <span style={{ color: '#1677FF', fontWeight: 700 }}>RentiPair it.</span>
+          <span style={{ color: '#111111', fontWeight: 700 }}>RentiPair it.</span>
         </div>
       </div>
 

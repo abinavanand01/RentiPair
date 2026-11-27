@@ -6,83 +6,67 @@ import {
   CheckCircle2,
   Wrench,
   MapPin,
-  Briefcase,
-  ArrowRight,
-  Sparkles
+  ArrowRight
 } from 'lucide-react';
 
 export default function VerifiedTechnicians() {
   const { technicians, openModal, navigateTo } = useApp();
 
-  const approvedTechs = technicians.filter(t => t.status === 'Approved' || t.verification_status === 'VERIFIED').slice(0, 4);
+  const approvedTechs = (technicians || [])
+    .filter((t) => t.status === 'Approved' || t.verification_status === 'VERIFIED')
+    .slice(0, 4);
 
   return (
     <section style={{
-      padding: '80px 0',
-      background: 'linear-gradient(180deg, #0C1128 0%, #050816 100%)',
-      position: 'relative',
-      overflow: 'hidden'
+      padding: '72px 0',
+      background: '#FFFFFF'
     }}>
-      {/* Ambient glow */}
-      <div style={{
-        position: 'absolute',
-        top: '30%',
-        left: '20%',
-        width: '500px',
-        height: '400px',
-        background: 'radial-gradient(circle, rgba(249, 115, 22, 0.06) 0%, transparent 60%)',
-        filter: 'blur(80px)',
-        pointerEvents: 'none'
-      }} />
-
-      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+      <div className="container">
         {/* Section Header */}
         <div style={{
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'flex-end',
           justifyContent: 'space-between',
-          gap: '20px',
+          gap: '16px',
           marginBottom: '32px'
         }}>
           <div>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '11.5px',
+            <span style={{
+              display: 'inline-block',
+              fontSize: '12px',
               fontWeight: 700,
-              color: '#FB923C',
+              color: '#171717',
               textTransform: 'uppercase',
               letterSpacing: '0.06em',
-              marginBottom: '8px'
+              marginBottom: '6px'
             }}>
-              <Sparkles size={13} /> CERTIFIED REPAIR EXPERTS
-            </div>
-            <h2 style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 800, color: '#F8FAFC' }}>
-              Verified Technicians Near You
+              Repair Specialists
+            </span>
+            <h2 style={{ fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 800, color: '#111827' }}>
+              Find Your Technician
             </h2>
-            <p style={{ fontSize: '14.5px', color: '#94A3B8', marginTop: '6px' }}>
-              Identity-checked, background-screened, and skill-certified engineers for gadgets, PCs, and lab gear.
+            <p style={{ fontSize: '14.5px', color: '#64748B', marginTop: '6px' }}>
+              Verified engineers for laptops, cameras, audio gear, and precision electronics.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
               onClick={() => navigateTo('repairs')}
-              className="btn btn-outline"
-              style={{ fontSize: '13px', height: '38px' }}
+              className="btn btn-outline btn-sm"
+              style={{ borderRadius: '999px', padding: '0 16px' }}
             >
-              <span>Explore All Technicians</span>
+              <span>All Technicians</span>
               <ArrowRight size={14} />
             </button>
             <button
               onClick={() => openModal('becomeTechnician')}
-              className="btn btn-orange"
-              style={{ fontSize: '13px', height: '38px' }}
+              className="btn btn-orange btn-sm"
+              style={{ borderRadius: '999px', padding: '0 16px' }}
             >
               <Wrench size={14} />
-              <span>Join as Technician</span>
+              <span>Become a Technician</span>
             </button>
           </div>
         </div>
@@ -90,85 +74,84 @@ export default function VerifiedTechnicians() {
         {/* Cards or Empty State */}
         {approvedTechs.length === 0 ? (
           <div style={{
-            background: 'rgba(14, 19, 48, 0.5)',
-            backdropFilter: 'blur(12px)',
+            background: '#F7F7F7',
             borderRadius: '20px',
-            border: '1px dashed rgba(255, 255, 255, 0.12)',
-            padding: '60px 24px',
+            border: '1px dashed #CBD5E1',
+            padding: '56px 24px',
             textAlign: 'center',
-            maxWidth: '560px',
+            maxWidth: '520px',
             margin: '0 auto'
           }}>
-            <div style={{ fontSize: '48px', marginBottom: '16px' }}>🔧</div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#F8FAFC', marginBottom: '8px' }}>
-              No verified technicians yet.
+            <div style={{
+              width: '52px',
+              height: '52px',
+              borderRadius: '14px',
+              background: '#F4F4F5',
+              color: '#171717',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 16px'
+            }}>
+              <Wrench size={24} />
+            </div>
+            <h3 style={{ fontSize: '19px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
+              No verified technicians available yet.
             </h3>
-            <p style={{ fontSize: '14.5px', color: '#94A3B8', lineHeight: 1.5, marginBottom: '24px' }}>
-              Become one of the first professionals on RentiPair.
+            <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.55, marginBottom: '22px' }}>
+              Are you a skilled electronics or device repair specialist? Apply to join RentiPair.
             </p>
             <button
               onClick={() => openModal('becomeTechnician')}
               className="btn btn-orange"
-              style={{ padding: '12px 28px', fontSize: '14.5px', fontWeight: 700 }}
+              style={{ borderRadius: '12px' }}
             >
-              Become a Technician
+              <Wrench size={16} />
+              <span>Become a Technician</span>
             </button>
           </div>
         ) : (
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(275px, 1fr))',
             gap: '20px'
           }}>
-            {approvedTechs.map(tech => (
+            {approvedTechs.map((tech) => (
               <div
                 key={tech.id}
+                className="card"
                 style={{
                   padding: '22px',
-                  borderRadius: '18px',
-                  background: 'rgba(14, 19, 48, 0.5)',
-                  backdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  height: '100%',
-                  transition: 'all 0.25s ease'
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(249, 115, 22, 0.2)';
-                  e.currentTarget.style.transform = 'translateY(-4px)';
-                  e.currentTarget.style.boxShadow = '0 20px 48px -8px rgba(0, 0, 0, 0.4)';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'none';
+                  height: '100%'
                 }}
               >
                 <div>
                   {/* Profile Header */}
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px' }}>
-                    <div style={{ position: 'relative' }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '14px' }}>
+                    <div style={{ position: 'relative', flexShrink: 0 }}>
                       {tech.avatar ? (
                         <img
                           src={tech.avatar}
                           alt={tech.name}
                           style={{
-                            width: '56px',
-                            height: '56px',
+                            width: '54px',
+                            height: '54px',
                             borderRadius: '14px',
                             objectFit: 'cover',
-                            border: '2px solid rgba(255, 255, 255, 0.1)'
+                            border: '1px solid #E2E8F0'
                           }}
                         />
                       ) : (
                         <div style={{
-                          width: '56px',
-                          height: '56px',
+                          width: '54px',
+                          height: '54px',
                           borderRadius: '14px',
-                          background: 'linear-gradient(135deg, #F97316, #EA580C)',
-                          color: '#FFFFFF',
+                          background: '#F4F4F5',
+                          color: '#171717',
+                          border: '1px solid #E5E5E5',
                           fontWeight: 800,
                           fontSize: '18px',
                           display: 'flex',
@@ -182,7 +165,7 @@ export default function VerifiedTechnicians() {
                         position: 'absolute',
                         bottom: '-3px',
                         right: '-3px',
-                        background: '#10B981',
+                        background: '#171717',
                         color: '#FFFFFF',
                         borderRadius: '50%',
                         width: '18px',
@@ -190,48 +173,55 @@ export default function VerifiedTechnicians() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        border: '2px solid #0E1330'
+                        border: '2px solid #FFFFFF'
                       }}>
-                        <CheckCircle2 size={11} />
+                        <CheckCircle2 size={10} />
                       </div>
                     </div>
 
-                    <div>
-                      <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#F8FAFC' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h3 style={{
+                        fontSize: '16px',
+                        fontWeight: 700,
+                        color: '#111827',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}>
                         {tech.name}
                       </h3>
                       <div style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: '#34D399',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        color: '#171717',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '3px',
+                        gap: '4px',
                         marginTop: '2px'
                       }}>
-                        <ShieldCheck size={12} /> Verified Tech
+                        <ShieldCheck size={12} /> Verified Technician
                       </div>
                       <div style={{
-                        fontSize: '11.5px',
+                        fontSize: '12px',
                         color: '#64748B',
                         marginTop: '2px',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '3px'
+                        gap: '4px'
                       }}>
-                        <MapPin size={11} /> {tech.city}
+                        <MapPin size={11} /> {tech.city || 'India'}
                       </div>
                     </div>
                   </div>
 
                   {/* Specialization */}
                   <p style={{
-                    fontSize: '12.5px',
-                    color: '#CBD5E1',
-                    fontWeight: 600,
-                    marginBottom: '14px',
-                    lineHeight: 1.4,
-                    minHeight: '34px',
+                    fontSize: '13px',
+                    color: '#475569',
+                    fontWeight: 500,
+                    marginBottom: '12px',
+                    lineHeight: 1.45,
+                    minHeight: '38px',
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
@@ -240,64 +230,58 @@ export default function VerifiedTechnicians() {
                     {tech.title}
                   </p>
 
-                  {/* Metrics */}
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: '4px',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    padding: '10px',
-                    borderRadius: '12px',
-                    marginBottom: '14px',
-                    textAlign: 'center',
-                    border: '1px solid rgba(255, 255, 255, 0.04)'
-                  }}>
-                    <div>
-                      <div style={{
-                        fontSize: '13px',
-                        fontWeight: 800,
-                        color: '#FBBF24',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '2px'
-                      }}>
-                        <Star size={11} fill="#FBBF24" color="#FBBF24" /> {tech.rating || 0}
-                      </div>
-                      <div style={{ fontSize: '10px', color: '#64748B' }}>{tech.reviewsCount || 0} reviews</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '13px', fontWeight: 800, color: '#F8FAFC' }}>
-                        {tech.jobsCompleted || 0}
-                      </div>
-                      <div style={{ fontSize: '10px', color: '#64748B' }}>Jobs Done</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '13px', fontWeight: 800, color: '#60A5FA' }}>
-                        {tech.yearsExperience || 0} yrs
-                      </div>
-                      <div style={{ fontSize: '10px', color: '#64748B' }}>Experience</div>
-                    </div>
-                  </div>
-
-                  {/* Service Tags */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '16px' }}>
+                  {/* Skills */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
                     {Array.isArray(tech.categories) && tech.categories.slice(0, 2).map((c, i) => (
-                      <span
-                        key={i}
-                        style={{
-                          fontSize: '10.5px',
-                          background: 'rgba(249, 115, 22, 0.1)',
-                          color: '#FB923C',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          fontWeight: 600,
-                          border: '1px solid rgba(249, 115, 22, 0.15)'
-                        }}
-                      >
+                      <span key={i} className="badge badge-orange">
                         {c}
                       </span>
                     ))}
+                  </div>
+
+                  {/* Experience, Starting Price, and Rating (only when reviews exist) */}
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    background: '#F7F7F7',
+                    padding: '10px 12px',
+                    borderRadius: '12px',
+                    marginBottom: '16px',
+                    fontSize: '12px',
+                    border: '1px solid #F1F5F9'
+                  }}>
+                    <div>
+                      <div style={{ color: '#64748B', fontSize: '11px' }}>Experience</div>
+                      <div style={{ fontWeight: 700, color: '#111827' }}>{tech.yearsExperience || 0} yrs</div>
+                    </div>
+
+                    {tech.startingPrice ? (
+                      <div>
+                        <div style={{ color: '#64748B', fontSize: '11px' }}>Starting at</div>
+                        <div style={{ fontWeight: 700, color: '#111827' }}>₹{tech.startingPrice}</div>
+                      </div>
+                    ) : null}
+
+                    {Number(tech.reviewsCount) > 0 && (
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{
+                          fontWeight: 700,
+                          color: '#111827',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'flex-end',
+                          gap: '3px'
+                        }}>
+                          <Star size={12} fill="#525252" color="#525252" />
+                          <span>{tech.rating}</span>
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#64748B' }}>
+                          {tech.reviewsCount} reviews
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -307,7 +291,7 @@ export default function VerifiedTechnicians() {
                   alignItems: 'center',
                   gap: '8px',
                   paddingTop: '14px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.06)'
+                  borderTop: '1px solid #F1F5F9'
                 }}>
                   <button
                     onClick={() => openModal('techProfile', tech)}

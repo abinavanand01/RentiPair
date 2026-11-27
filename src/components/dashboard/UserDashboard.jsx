@@ -41,13 +41,20 @@ import {
 export default function UserDashboard() {
   const {
     currentUser,
+    userRoles,
     userCapabilities,
+    isApprovedSeller,
+    isApprovedTechnician,
+    mySellerApplication,
+    myTechnicianApplication,
     rentals,
     repairs,
     equipment,
     technicians,
     updateRentalStatus,
     updateRepairStatus,
+    updateEquipmentItem,
+    deleteEquipment,
     openModal,
     showToast,
     navigateTo,
@@ -85,17 +92,17 @@ export default function UserDashboard() {
   const [notifFilter, setNotifFilter] = useState('all'); // 'all' or 'unread'
   const profilePhotoInputRef = useRef(null);
 
-  // Capability Flags
-  const hasRenter = userCapabilities.includes('RENTER') || userCapabilities.length === 0;
-  const hasOwner = userCapabilities.includes('EQUIPMENT_OWNER');
+  // Capability & Role Flags (Authoritative DB-backed RBAC)
+  const hasRenter = userRoles?.includes('USER') || userCapabilities.includes('RENTER') || userCapabilities.length === 0;
   const hasRepairCustomer = userCapabilities.includes('REPAIR_CUSTOMER');
-  const hasTechnician = userCapabilities.includes('TECHNICIAN');
 
   // Filter user specific data based on authenticated user ID
-  const userRentals = rentals.filter(r => r.renterId === currentUser?.id);
-  const userRepairs = repairs.filter(r => r.userId === currentUser?.id);
-  const userEquipment = equipment.filter(e => e.owner?.id === currentUser?.id);
-  const userTechProfile = technicians.find(t => t.userId === currentUser?.id);
+  const userRentals = rentals.filter(r => r.renterId === currentUser?.id || r.renter_id === currentUser?.id);
+  const userRepairs = repairs.filter(r => r.userId === currentUser?.id || r.customer_id === currentUser?.id);
+  const userEquipment = equipment.filter(e => e.owner?.id === currentUser?.id || e.owner_id === currentUser?.id);
+  const sellerEquipmentIds = new Set(userEquipment.map(e => e.id));
+  const sellerRentals = rentals.filter(r => sellerEquipmentIds.has(r.equipmentId || r.equipment_id || r.equipment?.id));
+  const userTechProfile = technicians.find(t => t.userId === currentUser?.id || t.user_id === currentUser?.id);
   const userWishlistItems = equipment.filter(e => wishlist.includes(e.id));
   const userCompareItems = equipment.filter(e => compareList.includes(e.id));
   const userReferrals = referrals.filter(r => r.referrerId === currentUser?.id);
@@ -132,17 +139,18 @@ export default function UserDashboard() {
     setTimeout(() => setCopiedCode(false), 2500);
   };
 
-  // Dynamic Navigation Items adapted to user capabilities
+  // Dynamic Navigation Items adapted to authoritative RBAC roles
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    ...(isApprovedSeller ? [{ id: 'seller', label: 'Seller Dashboard', icon: Layers, count: sellerRentals.filter(r => r.status === 'PENDING' || r.status === 'Pending').length }] : []),
+    ...(isApprovedTechnician ? [{ id: 'technician', label: 'Technician Dashboard', icon: Wrench, count: userTechProfile?.jobsCompleted || 0 }] : []),
     ...(hasRenter ? [{ id: 'rentals', label: 'My Rentals', icon: Box, count: userRentals.length }] : []),
-    ...(hasOwner || userEquipment.length > 0 ? [{ id: 'equipment', label: 'My Equipment', icon: Layers, count: userEquipment.length }] : []),
+    ...(isApprovedSeller ? [{ id: 'equipment', label: 'My Equipment', icon: Layers, count: userEquipment.length }] : []),
     { id: 'wishlist', label: 'My Wishlist', icon: Heart, count: userWishlistItems.length },
     { id: 'compare', label: 'Compare Gadgets', icon: GitCompare, count: userCompareItems.length },
     { id: 'messages', label: 'Messages', icon: MessageSquare, count: unreadMessagesCount },
     { id: 'notifications', label: 'Notifications', icon: Bell, count: unreadNotifCount },
     ...(hasRepairCustomer || userRepairs.length > 0 ? [{ id: 'repairs', label: 'Repair Requests', icon: Wrench, count: userRepairs.length }] : []),
-    ...(hasTechnician ? [{ id: 'technician', label: 'Technician Portal', icon: Wrench, count: userTechProfile?.jobsCompleted || 0 }] : []),
     { id: 'referrals', label: 'Referrals & Rewards', icon: Share2 },
     { id: 'student', label: 'Student Benefits', icon: GraduationCap },
     { id: 'payments', label: 'Payments & Escrow', icon: CreditCard },
@@ -171,9 +179,9 @@ export default function UserDashboard() {
           justifyContent: 'center',
           marginBottom: '16px'
         }}>
-          <User size={30} color="#1677FF" />
+          <User size={30} color="#111111" />
         </div>
-        <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#0B1533', marginBottom: '8px' }}>
+        <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#F7F7F7', marginBottom: '8px' }}>
           Please Log In to View Your Dashboard
         </h2>
         <p style={{ fontSize: '14px', color: '#64748B', maxWidth: '400px', marginBottom: '24px' }}>
@@ -187,12 +195,12 @@ export default function UserDashboard() {
   }
 
   return (
-    <div style={{ background: '#050816', minHeight: 'calc(100vh - 76px)', padding: '28px 0 80px', position: 'relative' }}>
+    <div style={{ background: '#F7F7F7', minHeight: 'calc(100vh - 76px)', padding: '28px 0 80px', position: 'relative' }}>
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
 
         {/* TOP PROFILE GREETING BANNER */}
         <div style={{
-          background: 'linear-gradient(135deg, #0B1533 0%, #111D42 60%, #0F1A3A 100%)',
+          background: 'linear-gradient(135deg, #F7F7F7 0%, #FFFFFF 60%, #FFFFFF 100%)',
           borderRadius: '20px',
           padding: '24px 28px',
           color: '#FFFFFF',
@@ -215,7 +223,7 @@ export default function UserDashboard() {
                   height: '60px',
                   borderRadius: '50%',
                   objectFit: 'cover',
-                  border: '2.5px solid rgba(255,255,255,0.25)'
+                  border: '2.5px solid #E2E8F0'
                 }}
               />
             ) : (
@@ -223,8 +231,8 @@ export default function UserDashboard() {
                 width: '60px',
                 height: '60px',
                 borderRadius: '50%',
-                background: '#1677FF',
-                color: '#FFFFFF',
+                background: '#111111',
+                color: '#111827',
                 fontWeight: 800,
                 fontSize: '22px',
                 display: 'flex',
@@ -239,15 +247,15 @@ export default function UserDashboard() {
 
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#FFFFFF', margin: 0 }}>
+                <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', margin: 0 }}>
                   {currentUser.name}
                 </h1>
 
-                {hasTechnician ? (
+                {isApprovedSeller && (
                   <span style={{
-                    background: 'rgba(249, 115, 22, 0.2)',
-                    color: '#FB923C',
-                    border: '1px solid rgba(249, 115, 22, 0.4)',
+                    background: '#F4F4F5',
+                    color: '#111111',
+                    border: '1px solid #D4D4D4',
                     padding: '2px 9px',
                     borderRadius: '999px',
                     fontSize: '11px',
@@ -256,13 +264,29 @@ export default function UserDashboard() {
                     alignItems: 'center',
                     gap: '4px'
                   }}>
-                    <Wrench size={11} /> Technician Applicant
+                    <ShieldCheck size={11} /> Approved Seller
+                  </span>
+                )}
+                {isApprovedTechnician ? (
+                  <span style={{
+                    background: '#F4F4F5',
+                    color: '#171717',
+                    border: '1px solid #D4D4D4',
+                    padding: '2px 9px',
+                    borderRadius: '999px',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}>
+                    <Wrench size={11} /> Verified Technician
                   </span>
                 ) : (
                   <span style={{
-                    background: 'rgba(16, 185, 129, 0.2)',
-                    color: '#34D399',
-                    border: '1px solid rgba(16, 185, 129, 0.4)',
+                    background: '#F4F4F5',
+                    color: '#171717',
+                    border: '1px solid #E5E5E5',
                     padding: '2px 9px',
                     borderRadius: '999px',
                     fontSize: '11px',
@@ -276,25 +300,48 @@ export default function UserDashboard() {
                 )}
               </div>
 
-              <div style={{ fontSize: '12.5px', color: '#94A3B8', marginTop: '4px' }}>
+              <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '4px' }}>
                 {currentUser.email} • {currentUser.city} • Joined {currentUser.joinedDate}
               </div>
             </div>
           </div>
 
-          {/* Quick Actions */}
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button
-              onClick={() => openModal('listEquipment')}
-              className="btn btn-outline-white btn-sm"
-              style={{ borderRadius: '8px' }}
-            >
-              <PlusCircle size={14} />
-              <span>List Gear</span>
-            </button>
+          {/* Role-Based Quick Actions */}
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            {isApprovedSeller ? (
+              <button
+                onClick={() => openModal('listEquipment')}
+                className="btn btn-primary btn-sm"
+                style={{ borderRadius: '8px' }}
+              >
+                <PlusCircle size={14} />
+                <span>+ List Equipment</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => openModal('becomeSeller')}
+                className="btn btn-primary btn-sm"
+                style={{ borderRadius: '8px' }}
+              >
+                <PlusCircle size={14} />
+                <span>+ Become a Seller</span>
+              </button>
+            )}
+
+            {!isApprovedTechnician && (
+              <button
+                onClick={() => openModal('becomeTechnician')}
+                className="btn btn-outline btn-sm"
+                style={{ borderRadius: '8px' }}
+              >
+                <Wrench size={14} />
+                <span>Become a Technician</span>
+              </button>
+            )}
+
             <button
               onClick={() => openModal('repairRequest')}
-              className="btn btn-orange btn-sm"
+              className="btn btn-outline btn-sm"
               style={{ borderRadius: '8px' }}
             >
               <Wrench size={14} />
@@ -313,13 +360,13 @@ export default function UserDashboard() {
 
           {/* Navigation Sidebar */}
           <div style={{
-            background: 'rgba(14, 19, 48, 0.75)',
+            background: '#FFFFFF',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid #E2E8F0',
             borderRadius: '16px',
             padding: '10px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+            boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)'
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               {navItems.map(item => (
@@ -334,22 +381,22 @@ export default function UserDashboard() {
                     borderRadius: '10px',
                     fontSize: '13.5px',
                     fontWeight: activeTab === item.id ? 700 : 500,
-                    background: activeTab === item.id ? 'rgba(59, 130, 246, 0.15)' : 'transparent',
-                    color: activeTab === item.id ? '#60A5FA' : '#94A3B8',
-                    border: activeTab === item.id ? '1px solid rgba(59, 130, 246, 0.3)' : '1px solid transparent',
+                    background: activeTab === item.id ? 'rgba(17, 17, 17, 0.15)' : 'transparent',
+                    color: activeTab === item.id ? '#111111' : '#94A3B8',
+                    border: activeTab === item.id ? '1px solid rgba(17, 17, 17, 0.3)' : '1px solid transparent',
                     textAlign: 'left',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <item.icon size={16} color={activeTab === item.id ? '#3B82F6' : '#64748B'} />
+                    <item.icon size={16} color={activeTab === item.id ? '#111111' : '#64748B'} />
                     <span>{item.label}</span>
                   </div>
                   {item.count !== undefined && item.count > 0 && (
                     <span style={{
                       fontSize: '11px',
-                      background: activeTab === item.id ? '#3B82F6' : 'rgba(255, 255, 255, 0.08)',
+                      background: activeTab === item.id ? '#111111' : '#E2E8F0',
                       color: activeTab === item.id ? '#FFFFFF' : '#94A3B8',
                       padding: '1px 7px',
                       borderRadius: '999px',
@@ -373,20 +420,20 @@ export default function UserDashboard() {
 
           {/* Tab Content Panes */}
           <div style={{
-            background: 'rgba(14, 19, 48, 0.85)',
+            background: '#FFFFFF',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid #E2E8F0',
             borderRadius: '18px',
             padding: '28px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
+            boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)',
             minHeight: '480px'
           }}>
 
             {/* TAB: OVERVIEW */}
             {activeTab === 'overview' && (
               <div>
-                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0B1533', marginBottom: '18px' }}>
+                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#F7F7F7', marginBottom: '18px' }}>
                   Welcome, {currentUser.name}
                 </h3>
 
@@ -404,27 +451,64 @@ export default function UserDashboard() {
                     </div>
                   </div>
 
-                  <div style={{ background: '#F8FAFC', padding: '18px', borderRadius: '14px', border: '1.5px solid #CBD5E1' }}>
-                    <div style={{ fontSize: '12.5px', color: '#475569', fontWeight: 600 }}>Listed Equipment</div>
-                    <div style={{ fontSize: '28px', fontWeight: 800, color: '#0B1533', marginTop: '4px' }}>
+                  <div style={{ background: '#F7F7F7', padding: '18px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
+                    <div style={{ fontSize: '12.5px', color: '#525252', fontWeight: 600 }}>Listed Equipment</div>
+                    <div style={{ fontSize: '28px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
                       {userEquipment.length}
                     </div>
                   </div>
 
-                  <div style={{ background: '#FFF4EB', padding: '18px', borderRadius: '14px', border: '1.5px solid #FED7AA' }}>
+                  <div style={{ background: '#FFF4EB', padding: '18px', borderRadius: '14px', border: '1.5px solid #E5E5E5' }}>
                     <div style={{ fontSize: '12.5px', color: '#9A3412', fontWeight: 600 }}>Repair Requests</div>
                     <div style={{ fontSize: '28px', fontWeight: 800, color: '#7C2D12', marginTop: '4px' }}>
                       {userRepairs.length}
                     </div>
                   </div>
 
-                  <div style={{ background: '#F5F3FF', padding: '18px', borderRadius: '14px', border: '1.5px solid #DDD6FE' }}>
-                    <div style={{ fontSize: '12.5px', color: '#6D28D9', fontWeight: 600 }}>Technician Status</div>
-                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#5B21B6', marginTop: '8px' }}>
-                      {userTechProfile ? userTechProfile.status : 'Not Registered'}
+                  <div style={{ background: '#F7F7F7', padding: '18px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
+                    <div style={{ fontSize: '12.5px', color: '#525252', fontWeight: 600 }}>Roles & Access</div>
+                    <div style={{ fontSize: '15px', fontWeight: 800, color: '#111111', marginTop: '8px' }}>
+                      {userRoles.join(' • ')}
                     </div>
                   </div>
                 </div>
+
+                {/* Application Status Cards */}
+                {(mySellerApplication || myTechnicianApplication) && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginBottom: '24px' }}>
+                    {mySellerApplication && (
+                      <div style={{ background: '#FFFFFF', border: '1px solid #E5E5E5', borderRadius: '14px', padding: '16px 18px' }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#525252', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Seller Application
+                        </div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                          Status: {mySellerApplication.application_status}
+                        </div>
+                        <p style={{ fontSize: '13px', color: '#525252', marginTop: '4px' }}>
+                          {mySellerApplication.application_status === 'APPROVED'
+                            ? 'Congratulations! Your seller account is active.'
+                            : mySellerApplication.admin_notes || 'Your application is being reviewed by the RentiPair team.'}
+                        </p>
+                      </div>
+                    )}
+
+                    {myTechnicianApplication && (
+                      <div style={{ background: '#FFFFFF', border: '1px solid #E5E5E5', borderRadius: '14px', padding: '16px 18px' }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#525252', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Technician Application
+                        </div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                          Status: {myTechnicianApplication.application_status}
+                        </div>
+                        <p style={{ fontSize: '13px', color: '#525252', marginTop: '4px' }}>
+                          {myTechnicianApplication.application_status === 'APPROVED'
+                            ? 'Congratulations! Your technician account is now active.'
+                            : myTechnicianApplication.admin_notes || 'Your application is being reviewed by the RentiPair team.'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Recent Activity & Useful Empty States */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -435,7 +519,7 @@ export default function UserDashboard() {
                         Active Rentals
                       </h4>
                       {userRentals.length > 0 && (
-                        <button onClick={() => setActiveTab('rentals')} style={{ background: 'none', border: 'none', color: '#1677FF', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
+                        <button onClick={() => setActiveTab('rentals')} style={{ background: 'none', border: 'none', color: '#111111', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
                           View All ({userRentals.length})
                         </button>
                       )}
@@ -445,7 +529,7 @@ export default function UserDashboard() {
                       <div style={{
                         padding: '24px',
                         borderRadius: '12px',
-                        background: '#F8FAFC',
+                        background: '#111827',
                         border: '1.5px dashed #E2E8F0',
                         textAlign: 'center'
                       }}>
@@ -490,8 +574,8 @@ export default function UserDashboard() {
                               fontWeight: 700,
                               padding: '3px 10px',
                               borderRadius: '999px',
-                              background: r.status === 'Active' ? '#ECFDF5' : '#F1F5F9',
-                              color: r.status === 'Active' ? '#059669' : '#475569'
+                              background: r.status === 'Active' ? '#F4F4F5' : '#F1F5F9',
+                              color: r.status === 'Active' ? '#171717' : '#475569'
                             }}>
                               {r.status}
                             </span>
@@ -508,7 +592,7 @@ export default function UserDashboard() {
                         Listed Equipment
                       </h4>
                       {userEquipment.length > 0 && (
-                        <button onClick={() => setActiveTab('equipment')} style={{ background: 'none', border: 'none', color: '#1677FF', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
+                        <button onClick={() => setActiveTab('equipment')} style={{ background: 'none', border: 'none', color: '#111111', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
                           View All ({userEquipment.length})
                         </button>
                       )}
@@ -518,7 +602,7 @@ export default function UserDashboard() {
                       <div style={{
                         padding: '24px',
                         borderRadius: '12px',
-                        background: '#F8FAFC',
+                        background: '#111827',
                         border: '1.5px dashed #E2E8F0',
                         textAlign: 'center'
                       }}>
@@ -565,7 +649,7 @@ export default function UserDashboard() {
                         Repair Requests
                       </h4>
                       {userRepairs.length > 0 && (
-                        <button onClick={() => setActiveTab('repairs')} style={{ background: 'none', border: 'none', color: '#EA580C', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
+                        <button onClick={() => setActiveTab('repairs')} style={{ background: 'none', border: 'none', color: '#171717', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>
                           View All ({userRepairs.length})
                         </button>
                       )}
@@ -575,8 +659,8 @@ export default function UserDashboard() {
                       <div style={{
                         padding: '24px',
                         borderRadius: '12px',
-                        background: '#FFF7ED',
-                        border: '1.5px dashed #FED7AA',
+                        background: '#F4F4F5',
+                        border: '1.5px dashed #E5E5E5',
                         textAlign: 'center'
                       }}>
                         <p style={{ color: '#9A3412', fontSize: '13.5px', marginBottom: '12px' }}>
@@ -615,6 +699,118 @@ export default function UserDashboard() {
               </div>
             )}
 
+            {/* TAB: SELLER DASHBOARD (Approved Sellers Only) */}
+            {activeTab === 'seller' && isApprovedSeller && (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                  <div>
+                    <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111111' }}>Seller Dashboard</h3>
+                    <p style={{ fontSize: '13px', color: '#525252' }}>Manage your equipment listings, incoming rental requests, and earnings.</p>
+                  </div>
+                  <button onClick={() => openModal('listEquipment')} className="btn btn-primary btn-sm">
+                    <PlusCircle size={15} />
+                    <span>+ Add New Equipment</span>
+                  </button>
+                </div>
+
+                {/* Real Seller Stats */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '14px', marginBottom: '24px' }}>
+                  <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
+                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>My Listings</div>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>{userEquipment.length}</div>
+                  </div>
+                  <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
+                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Rental Requests</div>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                      {sellerRentals.filter(r => r.status === 'PENDING' || r.status === 'Pending').length}
+                    </div>
+                  </div>
+                  <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
+                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Active Rentals</div>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                      {sellerRentals.filter(r => r.status === 'ACTIVE' || r.status === 'Active').length}
+                    </div>
+                  </div>
+                  <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
+                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Total Earnings</div>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                      ₹{sellerRentals.filter(r => r.status === 'COMPLETED' || r.status === 'Completed').reduce((sum, r) => sum + Number(r.rental_price || r.totalAmount || 0), 0).toLocaleString('en-IN')}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Incoming Rental Requests */}
+                <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>
+                  Rental Requests & Bookings ({sellerRentals.length})
+                </h4>
+                {sellerRentals.length === 0 ? (
+                  <div style={{ padding: '24px', borderRadius: '14px', background: '#F7F7F7', border: '1px dashed #D4D4D4', textAlign: 'center', marginBottom: '24px', fontSize: '13.5px', color: '#525252' }}>
+                    No rental requests received yet.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+                    {sellerRentals.map(r => (
+                      <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '14px 16px', borderRadius: '12px', border: '1px solid #E5E5E5', background: '#FFFFFF' }}>
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '14px', color: '#111111' }}>{r.equipment?.title || r.equipmentTitle || `Rental #${String(r.id).slice(0, 8)}`}</div>
+                          <div style={{ fontSize: '12.5px', color: '#525252' }}>
+                            Status: <strong>{r.status}</strong> • ₹{Number(r.rental_price || r.totalAmount || 0).toLocaleString('en-IN')}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          {(r.status === 'PENDING' || r.status === 'Pending') && (
+                            <>
+                              <button onClick={() => updateRentalStatus(r.id, 'Active')} className="btn btn-primary btn-sm">Accept</button>
+                              <button onClick={() => updateRentalStatus(r.id, 'Cancelled')} className="btn btn-outline btn-sm">Reject</button>
+                            </>
+                          )}
+                          {(r.status === 'ACTIVE' || r.status === 'Active') && (
+                            <button onClick={() => updateRentalStatus(r.id, 'Completed')} className="btn btn-outline btn-sm">Mark Completed</button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Seller Listings Management */}
+                <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>
+                  My Equipment Listings ({userEquipment.length})
+                </h4>
+                {userEquipment.length === 0 ? (
+                  <div style={{ padding: '24px', borderRadius: '14px', background: '#F7F7F7', border: '1px dashed #D4D4D4', textAlign: 'center', fontSize: '13.5px', color: '#525252' }}>
+                    You haven&apos;t listed any equipment yet. Click &ldquo;+ Add New Equipment&rdquo; above to publish your first listing.
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' }}>
+                    {userEquipment.map(item => (
+                      <div key={item.id} className="card" style={{ padding: '14px' }}>
+                        <div style={{ fontWeight: 700, fontSize: '14.5px', color: '#111111', marginBottom: '4px' }}>{item.title}</div>
+                        <div style={{ fontSize: '12.5px', color: '#525252', marginBottom: '10px' }}>
+                          ₹{item.dailyRate}/day • Deposit ₹{item.securityDeposit || 0} • <strong>{item.status}</strong>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          <button
+                            onClick={() => updateEquipmentItem(item.id, { isAvailable: !item.isAvailable })}
+                            className="btn btn-outline btn-sm"
+                          >
+                            {item.isAvailable ? 'Mark Unavailable' : 'Mark Available'}
+                          </button>
+                          <button
+                            onClick={() => deleteEquipment(item.id)}
+                            className="btn btn-ghost btn-sm"
+                            style={{ color: '#DC2626' }}
+                          >
+                            <Trash2 size={14} /> Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* TAB: MY RENTALS */}
             {activeTab === 'rentals' && (
               <div>
@@ -636,7 +832,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#F8FAFC'
+                    background: '#111827'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>📦</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -678,8 +874,8 @@ export default function UserDashboard() {
                           </div>
 
                           <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: '18px', fontWeight: 800, color: '#1677FF' }}>₹{r.totalPaid}</div>
-                            <div style={{ fontSize: '11px', color: '#059669', fontWeight: 600 }}>
+                            <div style={{ fontSize: '18px', fontWeight: 800, color: '#111111' }}>₹{r.totalPaid}</div>
+                            <div style={{ fontSize: '11px', color: '#171717', fontWeight: 600 }}>
                               ₹{r.securityDeposit} Escrow Deposit
                             </div>
                           </div>
@@ -695,8 +891,8 @@ export default function UserDashboard() {
                           gap: '10px'
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#475569' }}>
-                            <Clock size={14} color="#1677FF" />
-                            <span>Status: <strong style={{ color: r.status === 'Active' ? '#059669' : '#0F172A' }}>{r.status}</strong></span>
+                            <Clock size={14} color="#111111" />
+                            <span>Status: <strong style={{ color: r.status === 'Active' ? '#171717' : '#0F172A' }}>{r.status}</strong></span>
                           </div>
 
                           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -712,7 +908,7 @@ export default function UserDashboard() {
                               }}
                               className="btn btn-outline btn-sm"
                             >
-                              <MessageSquare size={13} color="#1677FF" />
+                              <MessageSquare size={13} color="#111111" />
                               <span>Message Owner</span>
                             </button>
 
@@ -730,7 +926,7 @@ export default function UserDashboard() {
                               <button
                                 onClick={() => updateRentalStatus(r.id, 'Completed')}
                                 className="btn btn-outline btn-sm"
-                                style={{ color: '#059669' }}
+                                style={{ color: '#171717' }}
                               >
                                 <CheckCircle2 size={13} /> Confirm Handover Completed
                               </button>
@@ -763,7 +959,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#F8FAFC'
+                    background: '#111827'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>🧰</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -808,8 +1004,8 @@ export default function UserDashboard() {
                           fontWeight: 700,
                           padding: '3px 10px',
                           borderRadius: '999px',
-                          background: (item.status === 'Approved' || item.status === 'APPROVED') ? '#ECFDF5' : '#FEF3C7',
-                          color: (item.status === 'Approved' || item.status === 'APPROVED') ? '#059669' : '#B45309'
+                          background: (item.status === 'Approved' || item.status === 'APPROVED') ? '#F4F4F5' : '#FEF3C7',
+                          color: (item.status === 'Approved' || item.status === 'APPROVED') ? '#171717' : '#B45309'
                         }}>
                           {(item.status === 'Approved' || item.status === 'APPROVED') ? 'LIVE & PUBLISHED' : 'MODERATION PENDING'}
                         </span>
@@ -838,7 +1034,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#F8FAFC'
+                    background: '#111827'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>♡</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -906,8 +1102,8 @@ export default function UserDashboard() {
                               fontWeight: 700,
                               padding: '2px 7px',
                               borderRadius: '999px',
-                              background: item.isAvailable ? '#ECFDF5' : '#FEF3C7',
-                              color: item.isAvailable ? '#059669' : '#B45309'
+                              background: item.isAvailable ? '#F4F4F5' : '#FEF3C7',
+                              color: item.isAvailable ? '#171717' : '#B45309'
                             }}>
                               {item.isAvailable ? 'Available' : 'Rented'}
                             </span>
@@ -957,7 +1153,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#F8FAFC'
+                    background: '#111827'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>⚖️</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1007,7 +1203,7 @@ export default function UserDashboard() {
                           >
                             ×
                           </button>
-                          <div style={{ width: '100%', height: '110px', borderRadius: '8px', overflow: 'hidden', background: '#F8FAFC' }}>
+                          <div style={{ width: '100%', height: '110px', borderRadius: '8px', overflow: 'hidden', background: '#111827' }}>
                             <EquipmentImage item={item} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           </div>
                           <div style={{ fontWeight: 700, fontSize: '13px', color: '#0F172A' }}>{item.title}</div>
@@ -1054,7 +1250,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#F8FAFC'
+                    background: '#111827'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>🔧</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1094,8 +1290,8 @@ export default function UserDashboard() {
                             fontWeight: 700,
                             padding: '3px 10px',
                             borderRadius: '999px',
-                            background: rep.status === 'Completed' ? '#ECFDF5' : '#FFF4EB',
-                            color: rep.status === 'Completed' ? '#059669' : '#EA580C'
+                            background: rep.status === 'Completed' ? '#F4F4F5' : '#FFF4EB',
+                            color: rep.status === 'Completed' ? '#171717' : '#171717'
                           }}>
                             {rep.status}
                           </span>
@@ -1139,7 +1335,7 @@ export default function UserDashboard() {
                               }}
                               className="btn btn-outline btn-sm"
                             >
-                              <MessageSquare size={13} color="#1677FF" /> Chat with Tech
+                              <MessageSquare size={13} color="#111111" /> Chat with Tech
                             </button>
                             {rep.status !== 'Completed' && (
                               <button
@@ -1174,8 +1370,8 @@ export default function UserDashboard() {
                   <div>
                     {/* Status Badge Banner */}
                     <div style={{
-                      background: '#FFF7ED',
-                      border: '1.5px solid #FED7AA',
+                      background: '#F4F4F5',
+                      border: '1.5px solid #E5E5E5',
                       borderRadius: '12px',
                       padding: '16px 20px',
                       display: 'flex',
@@ -1187,7 +1383,7 @@ export default function UserDashboard() {
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#FFEDD5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <Clock size={20} color="#EA580C" />
+                          <Clock size={20} color="#171717" />
                         </div>
                         <div>
                           <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#9A3412' }}>
@@ -1200,10 +1396,10 @@ export default function UserDashboard() {
                       </div>
 
                       <div style={{ display: 'flex', gap: '6px' }}>
-                        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', background: '#FFFFFF', color: '#059669', border: '1px solid #BBF7D0' }}>
+                        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', background: '#FFFFFF', color: '#171717', border: '1px solid #BBF7D0' }}>
                           ✓ Identity Protected
                         </span>
-                        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', background: '#FFFFFF', color: '#1677FF', border: '1px solid #BFDBFE' }}>
+                        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', background: '#FFFFFF', color: '#111111', border: '1px solid #BFDBFE' }}>
                           ✓ Skills Screened
                         </span>
                       </div>
@@ -1211,21 +1407,21 @@ export default function UserDashboard() {
 
                     {/* Jobs & Service Metrics */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>Completed Jobs</div>
                         <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginTop: '4px' }}>
                           {userTechProfile.jobsCompleted || 0}
                         </div>
                       </div>
 
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>Rating</div>
                         <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginTop: '4px' }}>
                           {userTechProfile.rating || '5.0'} ★
                         </div>
                       </div>
 
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#ECFDF5', border: '1px solid #BBF7D0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F4F4F5', border: '1px solid #BBF7D0' }}>
                         <div style={{ fontSize: '12px', color: '#065F46', fontWeight: 600 }}>Total Service Payouts</div>
                         <div style={{ fontSize: '24px', fontWeight: 800, color: '#047857', marginTop: '4px' }}>
                           ₹0
@@ -1244,7 +1440,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#FFF7ED'
+                    background: '#F4F4F5'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>🛠️</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#9A3412', marginBottom: '6px' }}>
@@ -1284,7 +1480,7 @@ export default function UserDashboard() {
                     padding: '56px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#F8FAFC'
+                    background: '#111827'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>💬</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1308,7 +1504,7 @@ export default function UserDashboard() {
                     overflow: 'hidden'
                   }} className="dashboard-chat-box">
                     {/* Conversations List */}
-                    <div style={{ borderRight: '1px solid #E2E8F0', overflowY: 'auto', background: '#F8FAFC' }}>
+                    <div style={{ borderRight: '1px solid #E2E8F0', overflowY: 'auto', background: '#111827' }}>
                       <div style={{ padding: '12px 14px', borderBottom: '1px solid #E2E8F0', fontSize: '12px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
                         Active Threads ({userConversations.length})
                       </div>
@@ -1324,13 +1520,13 @@ export default function UserDashboard() {
                               borderBottom: '1px solid #F1F5F9',
                               cursor: 'pointer',
                               background: isSelected ? '#EFF6FF' : 'transparent',
-                              borderLeft: isSelected ? '3px solid #1677FF' : '3px solid transparent',
+                              borderLeft: isSelected ? '3px solid #111111' : '3px solid transparent',
                               transition: 'all 0.15s'
                             }}
                           >
                             <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0F172A' }}>{otherP.name}</div>
                             {conv.equipmentTitle && (
-                              <div style={{ fontSize: '11px', color: '#1677FF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              <div style={{ fontSize: '11px', color: '#111111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                 📦 {conv.equipmentTitle}
                               </div>
                             )}
@@ -1351,8 +1547,8 @@ export default function UserDashboard() {
                               <div style={{ fontWeight: 800, fontSize: '14px', color: '#0F172A' }}>
                                 {currentChatConv.participants?.find(p => p.id !== currentUser?.id)?.name || currentChatConv.title}
                               </div>
-                              <div style={{ fontSize: '11px', color: '#059669', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981' }} /> Active in Supabase Realtime
+                              <div style={{ fontSize: '11px', color: '#171717', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#171717' }} /> Active in Supabase Realtime
                               </div>
                             </div>
                             {currentChatConv.equipmentTitle && (
@@ -1376,7 +1572,7 @@ export default function UserDashboard() {
                                     style={{
                                       alignSelf: isMe ? 'flex-end' : 'flex-start',
                                       maxWidth: '75%',
-                                      background: isMe ? '#1677FF' : '#F1F5F9',
+                                      background: isMe ? '#111111' : '#F1F5F9',
                                       color: isMe ? '#FFFFFF' : '#0F172A',
                                       padding: '10px 14px',
                                       borderRadius: isMe ? '14px 14px 2px 14px' : '14px 14px 14px 2px',
@@ -1394,7 +1590,7 @@ export default function UserDashboard() {
                             )}
                           </div>
 
-                          <form onSubmit={handleSendDashboardMessage} style={{ display: 'flex', gap: '8px', padding: '12px', borderTop: '1px solid #E2E8F0', background: '#F8FAFC' }}>
+                          <form onSubmit={handleSendDashboardMessage} style={{ display: 'flex', gap: '8px', padding: '12px', borderTop: '1px solid #E2E8F0', background: '#111827' }}>
                             <input
                               type="text"
                               className="form-input"
@@ -1470,7 +1666,7 @@ export default function UserDashboard() {
                         padding: '48px 24px',
                         borderRadius: '16px',
                         border: '1.5px dashed #CBD5E1',
-                        background: '#F8FAFC'
+                        background: '#111827'
                       }}>
                         <div style={{ fontSize: '40px', marginBottom: '12px' }}>🔔</div>
                         <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1505,11 +1701,11 @@ export default function UserDashboard() {
                             width: '32px',
                             height: '32px',
                             borderRadius: '50%',
-                            background: notif.read ? '#F1F5F9' : '#DBEAFE',
+                            background: notif.read ? '#F1F5F9' : '#E5E5E5',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: '#1677FF',
+                            color: '#111111',
                             flexShrink: 0
                           }}>
                             <Bell size={16} />
@@ -1550,7 +1746,7 @@ export default function UserDashboard() {
 
                 {/* Referral Code & Share Card */}
                 <div style={{
-                  background: 'linear-gradient(135deg, #0B1533 0%, #162456 100%)',
+                  background: 'linear-gradient(135deg, #F7F7F7 0%, #162456 100%)',
                   borderRadius: '16px',
                   padding: '24px',
                   color: '#FFFFFF',
@@ -1562,7 +1758,7 @@ export default function UserDashboard() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginTop: '10px' }}>
                     <div>
-                      <div style={{ fontSize: '28px', fontWeight: 900, letterSpacing: '0.08em', color: '#FFFFFF', fontFamily: 'monospace' }}>
+                      <div style={{ fontSize: '28px', fontWeight: 900, letterSpacing: '0.08em', color: '#111827', fontFamily: 'monospace' }}>
                         {referralCode}
                       </div>
                       <div style={{ fontSize: '12.5px', color: '#94A3B8', marginTop: '4px' }}>
@@ -1575,7 +1771,7 @@ export default function UserDashboard() {
                       className="btn"
                       style={{
                         background: '#0066FF',
-                        color: '#FFFFFF',
+                        color: '#111827',
                         border: 'none',
                         padding: '10px 18px',
                         borderRadius: '10px',
@@ -1599,7 +1795,7 @@ export default function UserDashboard() {
                   gap: '14px',
                   marginBottom: '28px'
                 }}>
-                  <div style={{ background: '#F8FAFC', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                  <div style={{ background: '#111827', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
                     <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>Friends Invited</div>
                     <div style={{ fontSize: '26px', fontWeight: 800, color: '#0F172A', marginTop: '4px' }}>
                       {userReferrals.length}
@@ -1608,14 +1804,14 @@ export default function UserDashboard() {
 
                   <div style={{ background: '#EFF6FF', padding: '16px', borderRadius: '12px', border: '1px solid #BFDBFE' }}>
                     <div style={{ fontSize: '12px', color: '#1E40AF', fontWeight: 600 }}>Successful Referrals</div>
-                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#1D4ED8', marginTop: '4px' }}>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#000000', marginTop: '4px' }}>
                       {userReferrals.filter(r => r.status === 'QUALIFIED' || r.status === 'REWARDED').length}
                     </div>
                   </div>
 
-                  <div style={{ background: '#ECFDF5', padding: '16px', borderRadius: '12px', border: '1px solid #BBF7D0' }}>
+                  <div style={{ background: '#F4F4F5', padding: '16px', borderRadius: '12px', border: '1px solid #BBF7D0' }}>
                     <div style={{ fontSize: '12px', color: '#065F46', fontWeight: 600 }}>Available Credit</div>
-                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#059669', marginTop: '4px' }}>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#171717', marginTop: '4px' }}>
                       ₹{currentUser?.walletBalance || (userReferrals.filter(r => r.status === 'QUALIFIED' || r.status === 'REWARDED').length * 100)}
                     </div>
                   </div>
@@ -1627,7 +1823,7 @@ export default function UserDashboard() {
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '24px' }}>
                   <div style={{ background: '#FFFFFF', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#EFF6FF', color: '#1677FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '10px' }}>1</div>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#EFF6FF', color: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '10px' }}>1</div>
                     <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0F172A' }}>Share Unique Link</div>
                     <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0', lineHeight: 1.4 }}>
                       Send your link to classmates, colleagues, or studio teams.
@@ -1635,7 +1831,7 @@ export default function UserDashboard() {
                   </div>
 
                   <div style={{ background: '#FFFFFF', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#EFF6FF', color: '#1677FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '10px' }}>2</div>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#EFF6FF', color: '#111111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '10px' }}>2</div>
                     <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0F172A' }}>First Qualifying Rental</div>
                     <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0', lineHeight: 1.4 }}>
                       Reward is unlocked when the referred user completes their first legitimate rental transaction.
@@ -1643,7 +1839,7 @@ export default function UserDashboard() {
                   </div>
 
                   <div style={{ background: '#FFFFFF', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#ECFDF5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '10px' }}>3</div>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#F4F4F5', color: '#171717', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, marginBottom: '10px' }}>3</div>
                     <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0F172A' }}>₹100 Wallet Credit</div>
                     <p style={{ fontSize: '12px', color: '#64748B', margin: '4px 0 0', lineHeight: 1.4 }}>
                       Credit is credited directly to your RentiPair wallet and applied at checkout.
@@ -1652,7 +1848,7 @@ export default function UserDashboard() {
                 </div>
 
                 {userReferrals.length === 0 && (
-                  <div style={{ textAlign: 'center', padding: '24px', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '13px', color: '#64748B' }}>
+                  <div style={{ textAlign: 'center', padding: '24px', background: '#111827', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '13px', color: '#64748B' }}>
                     You haven't invited anyone yet. Copy your referral link above and share it with friends!
                   </div>
                 )}
@@ -1684,7 +1880,7 @@ export default function UserDashboard() {
                 {isUserStudent ? (
                   <div>
                     <div style={{
-                      background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
+                      background: 'linear-gradient(135deg, #F4F4F5 0%, #D1FAE5 100%)',
                       border: '1.5px solid #6EE7B7',
                       borderRadius: '16px',
                       padding: '24px',
@@ -1700,7 +1896,7 @@ export default function UserDashboard() {
                           width: '54px',
                           height: '54px',
                           borderRadius: '50%',
-                          background: '#059669',
+                          background: '#171717',
                           color: '#FFFFFF',
                           display: 'flex',
                           alignItems: 'center',
@@ -1714,7 +1910,7 @@ export default function UserDashboard() {
                             <span style={{ fontSize: '18px', fontWeight: 900, color: '#065F46' }}>
                               🎓 Student Verified
                             </span>
-                            <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#059669', color: '#FFFFFF' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#171717', color: '#FFFFFF' }}>
                               ACTIVE
                             </span>
                           </div>
@@ -1724,8 +1920,8 @@ export default function UserDashboard() {
                         </div>
                       </div>
 
-                      <div style={{ background: '#FFFFFF', padding: '10px 16px', borderRadius: '10px', border: '1px solid #A7F3D0', textAlign: 'right' }}>
-                        <div style={{ fontSize: '11px', color: '#059669', fontWeight: 600 }}>Active Benefit</div>
+                      <div style={{ background: '#FFFFFF', padding: '10px 16px', borderRadius: '10px', border: '1px solid #E5E5E5', textAlign: 'right' }}>
+                        <div style={{ fontSize: '11px', color: '#171717', fontWeight: 600 }}>Active Benefit</div>
                         <div style={{ fontSize: '16px', fontWeight: 800, color: '#065F46' }}>10% – 20% Off Eligible Gear</div>
                       </div>
                     </div>
@@ -1734,7 +1930,7 @@ export default function UserDashboard() {
                       Your Unlocked Student Privileges
                     </h4>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
                           ⚡ Automatic Student Rates
                         </div>
@@ -1743,7 +1939,7 @@ export default function UserDashboard() {
                         </p>
                       </div>
 
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
                           📅 Semester Rental Flexibility
                         </div>
@@ -1752,7 +1948,7 @@ export default function UserDashboard() {
                         </p>
                       </div>
 
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
                           🛡️ Escrow Protected Security
                         </div>
@@ -1768,7 +1964,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#F8FAFC'
+                    background: '#111827'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>🎓</div>
                     <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1796,20 +1992,20 @@ export default function UserDashboard() {
                 </h3>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-                  <div style={{ padding: '16px', borderRadius: '12px', background: '#ECFDF5', border: '1px solid #A7F3D0' }}>
+                  <div style={{ padding: '16px', borderRadius: '12px', background: '#F4F4F5', border: '1px solid #E5E5E5' }}>
                     <div style={{ fontSize: '12px', color: '#065F46', fontWeight: 600 }}>Active Escrow Held</div>
                     <div style={{ fontSize: '24px', fontWeight: 800, color: '#047857', marginTop: '4px' }}>
                       ₹{userRentals.filter(r => r.status === 'Active').reduce((sum, r) => sum + (r.securityDeposit || 0), 0)}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#059669', marginTop: '4px' }}>Refunds automatically upon safe return</div>
+                    <div style={{ fontSize: '11px', color: '#171717', marginTop: '4px' }}>Refunds automatically upon safe return</div>
                   </div>
 
                   <div style={{ padding: '16px', borderRadius: '12px', background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
                     <div style={{ fontSize: '12px', color: '#1E40AF', fontWeight: 600 }}>Completed Transactions</div>
-                    <div style={{ fontSize: '24px', fontWeight: 800, color: '#1D4ED8', marginTop: '4px' }}>
+                    <div style={{ fontSize: '24px', fontWeight: 800, color: '#000000', marginTop: '4px' }}>
                       {userRentals.filter(r => r.status === 'Completed').length}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#2563EB', marginTop: '4px' }}>100% secured transactions</div>
+                    <div style={{ fontSize: '11px', color: '#111111', marginTop: '4px' }}>100% secured transactions</div>
                   </div>
                 </div>
 
@@ -1848,8 +2044,8 @@ export default function UserDashboard() {
                       width: '64px',
                       height: '64px',
                       borderRadius: '50%',
-                      background: '#1677FF',
-                      color: '#FFFFFF',
+                      background: '#111111',
+                      color: '#111827',
                       fontWeight: 800,
                       fontSize: '22px',
                       display: 'flex',
@@ -1890,14 +2086,14 @@ export default function UserDashboard() {
                 </div>
 
                 <div style={{
-                  background: '#F8FAFC',
+                  background: '#111827',
                   borderRadius: '12px',
                   border: '1px solid #E2E8F0',
                   padding: '20px',
                   fontSize: '13.5px',
                   lineHeight: 1.7
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#059669', fontWeight: 700, marginBottom: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#171717', fontWeight: 700, marginBottom: '10px' }}>
                     <CheckCircle2 size={18} /> Account Status: Verified
                   </div>
                   <p style={{ color: '#475569', marginBottom: '14px' }}>

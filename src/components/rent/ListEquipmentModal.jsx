@@ -277,7 +277,7 @@ export default function ListEquipmentModal() {
         style={{
           padding: '28px',
           maxWidth: '780px',
-          background: '#0E1330',
+          background: '#FFFFFF',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.7)'
         }}
@@ -285,10 +285,10 @@ export default function ListEquipmentModal() {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#3B82F6', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#111111', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Equipment Listing • Step {Math.min(step, 4)} of 4
             </div>
-            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#FFFFFF' }}>
+            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#111827' }}>
               {step === 5 ? 'Listing Published Successfully' : 'List Your Equipment on RentiPair'}
             </h3>
           </div>
@@ -308,7 +308,7 @@ export default function ListEquipmentModal() {
             border: '1px solid rgba(239, 68, 68, 0.3)',
             borderRadius: '8px',
             fontSize: '13px',
-            color: '#F87171',
+            color: '#DC2626',
             marginBottom: '16px'
           }}>
             <AlertCircle size={16} />
@@ -332,7 +332,7 @@ export default function ListEquipmentModal() {
                 style={{ borderColor: fieldErrors.title ? '#EF4444' : undefined }}
               />
               {fieldErrors.title && (
-                <span style={{ color: '#F87171', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                <span style={{ color: '#DC2626', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                   {fieldErrors.title}
                 </span>
               )}
@@ -348,7 +348,7 @@ export default function ListEquipmentModal() {
                   onChange={handleChange}
                 >
                   {RENTAL_CATEGORIES.filter(c => c.id !== 'all').map(c => (
-                    <option key={c.id} value={c.name} style={{ background: '#0E1330', color: '#FFF' }}>{c.name}</option>
+                    <option key={c.id} value={c.name} style={{ background: '#FFFFFF', color: '#111827' }}>{c.name}</option>
                   ))}
                 </select>
               </div>
@@ -408,8 +408,8 @@ export default function ListEquipmentModal() {
         {step === 2 && (
           <div>
             <div style={{
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '2px dashed rgba(255, 255, 255, 0.15)',
+              background: '#F7F7F7',
+              border: '2px dashed #E2E8F0',
               borderRadius: '12px',
               padding: '24px',
               textAlign: 'center',
@@ -428,17 +428,17 @@ export default function ListEquipmentModal() {
                 width: '48px',
                 height: '48px',
                 borderRadius: '50%',
-                background: 'rgba(59, 130, 246, 0.15)',
+                background: 'rgba(17, 17, 17, 0.15)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 10px',
-                color: '#60A5FA'
+                color: '#111111'
               }}>
                 <Upload size={24} />
               </div>
 
-              <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '4px' }}>
+              <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '4px' }}>
                 Upload Equipment Photos *
               </h4>
               <p style={{ fontSize: '12.5px', color: '#94A3B8', maxWidth: '420px', margin: '0 auto 14px' }}>
@@ -457,7 +457,7 @@ export default function ListEquipmentModal() {
             {/* Photo Previews */}
             {formData.images.length > 0 ? (
               <div style={{ marginBottom: '18px' }}>
-                <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#CBD5E1', marginBottom: '8px' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#475569', marginBottom: '8px' }}>
                   Uploaded Photos ({formData.images.length})
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: '10px' }}>
@@ -469,7 +469,7 @@ export default function ListEquipmentModal() {
                         height: '80px',
                         borderRadius: '8px',
                         overflow: 'hidden',
-                        border: idx === 0 ? '2px solid #3B82F6' : '1px solid rgba(255, 255, 255, 0.1)',
+                        border: idx === 0 ? '2px solid #111111' : '1px solid rgba(255, 255, 255, 0.1)',
                         background: '#0F172A'
                       }}
                     >
@@ -483,7 +483,7 @@ export default function ListEquipmentModal() {
                           position: 'absolute',
                           bottom: '3px',
                           left: '3px',
-                          background: '#3B82F6',
+                          background: '#111111',
                           color: '#FFFFFF',
                           fontSize: '9px',
                           fontWeight: 700,
@@ -501,7 +501,7 @@ export default function ListEquipmentModal() {
                           top: '3px',
                           right: '3px',
                           background: 'rgba(239, 68, 68, 0.9)',
-                          color: '#FFFFFF',
+                          color: '#111827',
                           border: 'none',
                           borderRadius: '50%',
                           width: '20px',
@@ -542,9 +542,9 @@ export default function ListEquipmentModal() {
                   value={formData.condition}
                   onChange={handleChange}
                 >
-                  <option value="Like New" style={{ background: '#0E1330', color: '#FFF' }}>Like New (Mint, flawless)</option>
-                  <option value="Excellent" style={{ background: '#0E1330', color: '#FFF' }}>Excellent (Minor cosmetic signs)</option>
-                  <option value="Good" style={{ background: '#0E1330', color: '#FFF' }}>Good (Fully functional, normal wear)</option>
+                  <option value="Like New" style={{ background: '#FFFFFF', color: '#111827' }}>Like New (Mint, flawless)</option>
+                  <option value="Excellent" style={{ background: '#FFFFFF', color: '#111827' }}>Excellent (Minor cosmetic signs)</option>
+                  <option value="Good" style={{ background: '#FFFFFF', color: '#111827' }}>Good (Fully functional, normal wear)</option>
                 </select>
               </div>
 
@@ -598,7 +598,7 @@ export default function ListEquipmentModal() {
                   style={{ borderColor: fieldErrors.dailyRate ? '#EF4444' : undefined }}
                 />
                 {fieldErrors.dailyRate && (
-                  <span style={{ color: '#F87171', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                  <span style={{ color: '#DC2626', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                     {fieldErrors.dailyRate}
                   </span>
                 )}
@@ -617,7 +617,7 @@ export default function ListEquipmentModal() {
                   style={{ borderColor: fieldErrors.securityDeposit ? '#EF4444' : undefined }}
                 />
                 {fieldErrors.securityDeposit && (
-                  <span style={{ color: '#F87171', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                  <span style={{ color: '#DC2626', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                     {fieldErrors.securityDeposit}
                   </span>
                 )}
@@ -638,7 +638,7 @@ export default function ListEquipmentModal() {
                   style={{ borderColor: fieldErrors.pickupLocation ? '#EF4444' : undefined }}
                 />
                 {fieldErrors.pickupLocation && (
-                  <span style={{ color: '#F87171', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                  <span style={{ color: '#DC2626', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                     {fieldErrors.pickupLocation}
                   </span>
                 )}
@@ -647,12 +647,12 @@ export default function ListEquipmentModal() {
               <div className="form-group">
                 <label className="form-label">City</label>
                 <select name="city" className="form-select" value={formData.city} onChange={handleChange}>
-                  <option value="Chennai" style={{ background: '#0E1330', color: '#FFF' }}>Chennai</option>
-                  <option value="Bengaluru" style={{ background: '#0E1330', color: '#FFF' }}>Bengaluru</option>
-                  <option value="Hyderabad" style={{ background: '#0E1330', color: '#FFF' }}>Hyderabad</option>
-                  <option value="Mumbai" style={{ background: '#0E1330', color: '#FFF' }}>Mumbai</option>
-                  <option value="Delhi" style={{ background: '#0E1330', color: '#FFF' }}>Delhi</option>
-                  <option value="Pune" style={{ background: '#0E1330', color: '#FFF' }}>Pune</option>
+                  <option value="Chennai" style={{ background: '#FFFFFF', color: '#111827' }}>Chennai</option>
+                  <option value="Bengaluru" style={{ background: '#FFFFFF', color: '#111827' }}>Bengaluru</option>
+                  <option value="Hyderabad" style={{ background: '#FFFFFF', color: '#111827' }}>Hyderabad</option>
+                  <option value="Mumbai" style={{ background: '#FFFFFF', color: '#111827' }}>Mumbai</option>
+                  <option value="Delhi" style={{ background: '#FFFFFF', color: '#111827' }}>Delhi</option>
+                  <option value="Pune" style={{ background: '#FFFFFF', color: '#111827' }}>Pune</option>
                 </select>
               </div>
             </div>
@@ -673,18 +673,18 @@ export default function ListEquipmentModal() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
               {/* Student Discount Toggle Card */}
               <div style={{
-                background: formData.studentDiscountEnabled ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255, 255, 255, 0.03)',
-                border: formData.studentDiscountEnabled ? '1.5px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
+                background: formData.studentDiscountEnabled ? 'rgba(16, 185, 129, 0.1)' : '#F7F7F7',
+                border: formData.studentDiscountEnabled ? '1.5px solid rgba(16, 185, 129, 0.35)' : '1px solid #E2E8F0',
                 borderRadius: '12px',
                 padding: '14px'
               }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px', color: '#FFFFFF' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px', color: '#111827' }}>
                   <input
                     type="checkbox"
                     name="studentDiscountEnabled"
                     checked={formData.studentDiscountEnabled}
                     onChange={handleChange}
-                    style={{ accentColor: '#10B981', width: '16px', height: '16px' }}
+                    style={{ accentColor: '#171717', width: '16px', height: '16px' }}
                   />
                   <span>🎓 Enable Student Discount</span>
                 </label>
@@ -693,7 +693,7 @@ export default function ListEquipmentModal() {
                 </p>
                 {formData.studentDiscountEnabled && (
                   <div>
-                    <label style={{ fontSize: '11px', fontWeight: 600, color: '#CBD5E1', display: 'block', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '11px', fontWeight: 600, color: '#475569', display: 'block', marginBottom: '4px' }}>
                       Discount Percentage (%)
                     </label>
                     <input
@@ -708,7 +708,7 @@ export default function ListEquipmentModal() {
                       style={{ fontSize: '13px', padding: '6px 10px' }}
                     />
                     {formData.dailyRate && (
-                      <div style={{ fontSize: '11px', color: '#34D399', fontWeight: 600, marginTop: '4px' }}>
+                      <div style={{ fontSize: '11px', color: '#171717', fontWeight: 600, marginTop: '4px' }}>
                         Student Price: ₹{Math.round(Number(formData.dailyRate) * (1 - (Number(formData.studentDiscountPercent || 10) / 100)))}/day
                       </div>
                     )}
@@ -718,12 +718,12 @@ export default function ListEquipmentModal() {
 
               {/* Rent-to-Buy Toggle Card */}
               <div style={{
-                background: formData.rentToBuyEnabled ? 'rgba(139, 92, 246, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                border: formData.rentToBuyEnabled ? '1.5px solid rgba(139, 92, 246, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
+                background: formData.rentToBuyEnabled ? 'rgba(139, 92, 246, 0.12)' : '#F7F7F7',
+                border: formData.rentToBuyEnabled ? '1.5px solid rgba(139, 92, 246, 0.35)' : '1px solid #E2E8F0',
                 borderRadius: '12px',
                 padding: '14px'
               }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px', color: '#FFFFFF' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px', color: '#111827' }}>
                   <input
                     type="checkbox"
                     name="rentToBuyEnabled"
@@ -739,7 +739,7 @@ export default function ListEquipmentModal() {
                 {formData.rentToBuyEnabled && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div>
-                      <label style={{ fontSize: '11px', fontWeight: 600, color: '#CBD5E1', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '11px', fontWeight: 600, color: '#475569', display: 'block', marginBottom: '4px' }}>
                         Outright Purchase Price (₹) *
                       </label>
                       <input
@@ -755,7 +755,7 @@ export default function ListEquipmentModal() {
                       />
                     </div>
                     <div>
-                      <label style={{ fontSize: '11px', fontWeight: 600, color: '#CBD5E1', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '11px', fontWeight: 600, color: '#475569', display: 'block', marginBottom: '4px' }}>
                         Rent-to-Buy Terms
                       </label>
                       <input
@@ -801,15 +801,15 @@ export default function ListEquipmentModal() {
 
             {/* Live Preview Card */}
             <div style={{
-              background: 'rgba(14, 19, 48, 0.9)',
-              border: '2px solid #3B82F6',
+              background: '#FFFFFF',
+              border: '2px solid #111111',
               borderRadius: '16px',
               padding: '18px',
               display: 'flex',
               gap: '16px',
               alignItems: 'center',
               marginBottom: '20px',
-              boxShadow: '0 8px 30px rgba(59, 130, 246, 0.2)'
+              boxShadow: '0 8px 30px rgba(17, 17, 17, 0.2)'
             }}>
               <div style={{ width: '100px', height: '100px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, background: '#0F172A' }}>
                 <img
@@ -823,13 +823,13 @@ export default function ListEquipmentModal() {
                   <span className="badge badge-blue">{formData.category}</span>
                   <span className="badge badge-green">{formData.condition}</span>
                 </div>
-                <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#FFFFFF', marginBottom: '4px' }}>
+                <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#111827', marginBottom: '4px' }}>
                   {formData.title}
                 </h4>
                 <div style={{ fontSize: '12.5px', color: '#94A3B8', marginBottom: '6px' }}>
                   📍 {formData.pickupLocation}, {formData.city} • Owner: {currentUser?.name}
                 </div>
-                <div style={{ fontSize: '16px', fontWeight: 800, color: '#3B82F6' }}>
+                <div style={{ fontSize: '16px', fontWeight: 800, color: '#111111' }}>
                   ₹{formData.dailyRate}/day {formData.securityDeposit ? <span style={{ fontSize: '11px', color: '#94A3B8' }}>(Deposit: ₹{formData.securityDeposit})</span> : null}
                 </div>
               </div>
@@ -880,13 +880,13 @@ export default function ListEquipmentModal() {
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              border: '2px solid #10B981',
+              border: '2px solid #171717',
               boxShadow: '0 0 25px rgba(16, 185, 129, 0.35)'
             }}>
-              <CheckCircle size={32} color="#10B981" />
+              <CheckCircle size={32} color="#171717" />
             </div>
 
-            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#FFFFFF', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
               Equipment Listed Successfully!
             </h3>
 

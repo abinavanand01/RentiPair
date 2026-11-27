@@ -20,8 +20,8 @@ export default function DatabaseSchemaModal() {
           padding: 0,
           overflow: 'hidden',
           background: 'linear-gradient(180deg, #0B1028 0%, #060919 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(59, 130, 246, 0.15)',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12), 0 0 40px rgba(17, 17, 17, 0.15)',
           borderRadius: '20px'
         }}
       >
@@ -33,7 +33,7 @@ export default function DatabaseSchemaModal() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid rgba(255,255,255,0.08)'
+          borderBottom: '1px solid #E2E8F0'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -46,10 +46,10 @@ export default function DatabaseSchemaModal() {
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <Database size={22} color="#60A5FA" />
+              <Database size={22} color="#111111" />
             </div>
             <div>
-              <div style={{ fontSize: '18px', fontWeight: 800, letterSpacing: '-0.02em', color: '#FFFFFF' }}>
+              <div style={{ fontSize: '18px', fontWeight: 800, letterSpacing: '-0.02em', color: '#111827' }}>
                 RentiPair Relational Database Architecture
               </div>
               <div style={{ fontSize: '12.5px', color: '#94A3B8' }}>
@@ -62,8 +62,8 @@ export default function DatabaseSchemaModal() {
             onClick={() => closeModal('schemaDoc')}
             style={{
               color: '#94A3B8',
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: '#F7F7F7',
+              border: '1px solid #E2E8F0',
               padding: '6px',
               borderRadius: '8px',
               cursor: 'pointer',
@@ -84,7 +84,7 @@ export default function DatabaseSchemaModal() {
           {/* Table List Sidebar */}
           <div style={{
             background: 'rgba(11, 16, 40, 0.85)',
-            borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRight: '1px solid #E2E8F0',
             padding: '16px 12px',
             overflowY: 'auto'
           }}>
@@ -102,10 +102,10 @@ export default function DatabaseSchemaModal() {
                   borderRadius: '8px',
                   fontSize: '13.5px',
                   fontWeight: selectedTable === item.table ? 700 : 500,
-                  background: selectedTable === item.table ? 'linear-gradient(90deg, #2563EB 0%, #1D4ED8 100%)' : 'transparent',
+                  background: selectedTable === item.table ? 'linear-gradient(90deg, #111111 0%, #000000 100%)' : 'transparent',
                   color: selectedTable === item.table ? '#FFFFFF' : '#94A3B8',
                   border: selectedTable === item.table ? '1px solid rgba(96, 165, 250, 0.4)' : '1px solid transparent',
-                  boxShadow: selectedTable === item.table ? '0 0 12px rgba(37, 99, 235, 0.3)' : 'none',
+                  boxShadow: selectedTable === item.table ? '0 0 12px rgba(17, 17, 17, 0.3)' : 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -118,7 +118,7 @@ export default function DatabaseSchemaModal() {
                 <span style={{
                   fontSize: '11px',
                   opacity: 0.85,
-                  background: selectedTable === item.table ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.06)',
+                  background: selectedTable === item.table ? 'rgba(255,255,255,0.2)' : '#F7F7F7',
                   padding: '1px 6px',
                   borderRadius: '4px',
                   color: selectedTable === item.table ? '#FFFFFF' : '#64748B'
@@ -135,7 +135,7 @@ export default function DatabaseSchemaModal() {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                   <div>
-                    <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Server size={20} color="#38BDF8" />
                       TABLE {currentTableData.table}
                     </h3>
@@ -147,7 +147,7 @@ export default function DatabaseSchemaModal() {
                     fontSize: '12px',
                     padding: '4px 10px',
                     background: 'rgba(16, 185, 129, 0.12)',
-                    color: '#34D399',
+                    color: '#171717',
                     borderRadius: '6px',
                     fontWeight: 600,
                     border: '1px solid rgba(52, 211, 153, 0.3)'
@@ -157,7 +157,7 @@ export default function DatabaseSchemaModal() {
                 </div>
 
                 <div style={{
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid #E2E8F0',
                   borderRadius: '12px',
                   overflow: 'hidden',
                   marginTop: '16px',
@@ -165,7 +165,7 @@ export default function DatabaseSchemaModal() {
                 }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
                     <thead>
-                      <tr style={{ background: 'rgba(255, 255, 255, 0.04)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', color: '#94A3B8', fontWeight: 700 }}>
+                      <tr style={{ background: '#F7F7F7', borderBottom: '1px solid #E2E8F0', color: '#94A3B8', fontWeight: 700 }}>
                         <th style={{ padding: '10px 14px' }}>Column</th>
                         <th style={{ padding: '10px 14px' }}>Type & Constraints</th>
                         <th style={{ padding: '10px 14px' }}>Description & Relational Note</th>
@@ -176,15 +176,15 @@ export default function DatabaseSchemaModal() {
                         <tr
                           key={idx}
                           style={{
-                            borderBottom: idx === currentTableData.columns.length - 1 ? 'none' : '1px solid rgba(255, 255, 255, 0.05)',
-                            background: idx % 2 === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.02)'
+                            borderBottom: idx === currentTableData.columns.length - 1 ? 'none' : '1px solid #F7F7F7',
+                            background: idx % 2 === 0 ? 'transparent' : '#F7F7F7'
                           }}
                         >
-                          <td style={{ padding: '10px 14px', fontWeight: 600, color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            {col.name === 'id' ? <Key size={13} color="#F59E0B" /> : <div style={{ width: 13 }} />}
+                          <td style={{ padding: '10px 14px', fontWeight: 600, color: '#111827', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {col.name === 'id' ? <Key size={13} color="#525252" /> : <div style={{ width: 13 }} />}
                             <code>{col.name}</code>
                           </td>
-                          <td style={{ padding: '10px 14px', color: '#60A5FA', fontFamily: 'monospace', fontSize: '12px' }}>
+                          <td style={{ padding: '10px 14px', color: '#111111', fontFamily: 'monospace', fontSize: '12px' }}>
                             {col.type}
                           </td>
                           <td style={{ padding: '10px 14px', color: '#94A3B8' }}>
@@ -209,7 +209,7 @@ export default function DatabaseSchemaModal() {
                 }}>
                   <Shield size={20} color="#38BDF8" style={{ flexShrink: 0, marginTop: '2px' }} />
                   <div style={{ fontSize: '12.5px', color: '#BAE6FD', lineHeight: 1.5 }}>
-                    <strong style={{ color: '#FFFFFF' }}>Security Rule Enforced:</strong> Sensitive fields like <code>encrypted_file_path</code>, Aadhaar/Govt ID documents and PAN details are encrypted at rest with AES-256-GCM. Public technician profiles only display masked document hashes (e.g. <code>****-9204</code>) and never render raw documents to client applications.
+                    <strong style={{ color: '#111827' }}>Security Rule Enforced:</strong> Sensitive fields like <code>encrypted_file_path</code>, Aadhaar/Govt ID documents and PAN details are encrypted at rest with AES-256-GCM. Public technician profiles only display masked document hashes (e.g. <code>****-9204</code>) and never render raw documents to client applications.
                   </div>
                 </div>
               </div>
@@ -221,7 +221,7 @@ export default function DatabaseSchemaModal() {
         <div style={{
           padding: '14px 24px',
           background: 'rgba(11, 16, 40, 0.85)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid #E2E8F0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',

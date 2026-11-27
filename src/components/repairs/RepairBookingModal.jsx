@@ -66,7 +66,7 @@ export default function RepairBookingModal() {
         style={{
           padding: '28px',
           maxWidth: '620px',
-          background: '#0E1330',
+          background: '#FFFFFF',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.7)'
         }}
@@ -74,10 +74,10 @@ export default function RepairBookingModal() {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
           <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#F97316', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#171717', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               SERVICE REQUEST INTAKE
             </div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827' }}>
               {submittedBooking ? 'Repair Request Confirmed' : 'Request Certified Technician'}
             </h3>
           </div>
@@ -93,41 +93,41 @@ export default function RepairBookingModal() {
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'rgba(249, 115, 22, 0.15)',
+              background: 'rgba(17, 17, 17, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              border: '2px solid #F97316',
-              boxShadow: '0 0 25px rgba(249, 115, 22, 0.35)'
+              border: '2px solid #171717',
+              boxShadow: '0 0 25px rgba(17, 17, 17, 0.35)'
             }}>
-              <CheckCircle size={36} color="#F97316" />
+              <CheckCircle size={36} color="#171717" />
             </div>
 
-            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#FFFFFF', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
               Repair Ticket #{submittedBooking.id} Created
             </h3>
 
             <p style={{ fontSize: '14px', color: '#94A3B8', marginBottom: '20px' }}>
-              Status: <span style={{ color: '#FB923C', fontWeight: 700 }}>
+              Status: <span style={{ color: '#171717', fontWeight: 700 }}>
                 {submittedBooking.status}
               </span>
             </p>
 
             <div style={{
-              background: 'rgba(255, 255, 255, 0.03)',
+              background: '#F7F7F7',
               borderRadius: '12px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: '1px solid #E2E8F0',
               padding: '16px',
               textAlign: 'left',
               fontSize: '13px',
               marginBottom: '24px'
             }}>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#FFFFFF' }}>Device:</strong> <span style={{ color: '#CBD5E1' }}>{deviceBrand} {deviceModel}</span></div>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#FFFFFF' }}>Service Slot:</strong> <span style={{ color: '#CBD5E1' }}>{preferredDate} ({timeSlot})</span></div>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#FFFFFF' }}>Location:</strong> <span style={{ color: '#CBD5E1' }}>{preferredLocation}</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Device:</strong> <span style={{ color: '#475569' }}>{deviceBrand} {deviceModel}</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Service Slot:</strong> <span style={{ color: '#475569' }}>{preferredDate} ({timeSlot})</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Location:</strong> <span style={{ color: '#475569' }}>{preferredLocation}</span></div>
               {initialTech && (
-                <div><strong style={{ color: '#FFFFFF' }}>Assigned Tech:</strong> <span style={{ color: '#CBD5E1' }}>{initialTech.name} ({initialTech.title})</span></div>
+                <div><strong style={{ color: '#111827' }}>Assigned Tech:</strong> <span style={{ color: '#475569' }}>{initialTech.name} ({initialTech.title})</span></div>
               )}
             </div>
 
@@ -161,14 +161,14 @@ export default function RepairBookingModal() {
                 alignItems: 'center',
                 gap: '12px',
                 padding: '10px 14px',
-                background: 'rgba(249, 115, 22, 0.12)',
+                background: 'rgba(17, 17, 17, 0.12)',
                 borderRadius: '10px',
-                border: '1px solid rgba(249, 115, 22, 0.3)',
+                border: '1px solid rgba(17, 17, 17, 0.3)',
                 marginBottom: '16px'
               }}>
                 <img src={initialTech.avatar} alt="tech" style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover' }} />
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#FB923C' }}>Booking with: {initialTech.name}</div>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#171717' }}>Booking with: {initialTech.name}</div>
                   <div style={{ fontSize: '11.5px', color: '#FDBA74' }}>{initialTech.title}</div>
                 </div>
               </div>
@@ -182,13 +182,13 @@ export default function RepairBookingModal() {
                   onChange={e => setDeviceType(e.target.value)}
                   className="form-select"
                 >
-                  <option value="Laptop" style={{ background: '#0E1330', color: '#FFF' }}>Laptop / MacBook</option>
-                  <option value="Smartphone" style={{ background: '#0E1330', color: '#FFF' }}>Smartphone / iPhone</option>
-                  <option value="Tablet" style={{ background: '#0E1330', color: '#FFF' }}>Tablet / iPad</option>
-                  <option value="PC" style={{ background: '#0E1330', color: '#FFF' }}>PC / Desktop</option>
-                  <option value="Camera" style={{ background: '#0E1330', color: '#FFF' }}>Camera / Optical</option>
-                  <option value="Electronics" style={{ background: '#0E1330', color: '#FFF' }}>Lab / Electronics</option>
-                  <option value="CCTV" style={{ background: '#0E1330', color: '#FFF' }}>CCTV / Networking</option>
+                  <option value="Laptop" style={{ background: '#FFFFFF', color: '#111827' }}>Laptop / MacBook</option>
+                  <option value="Smartphone" style={{ background: '#FFFFFF', color: '#111827' }}>Smartphone / iPhone</option>
+                  <option value="Tablet" style={{ background: '#FFFFFF', color: '#111827' }}>Tablet / iPad</option>
+                  <option value="PC" style={{ background: '#FFFFFF', color: '#111827' }}>PC / Desktop</option>
+                  <option value="Camera" style={{ background: '#FFFFFF', color: '#111827' }}>Camera / Optical</option>
+                  <option value="Electronics" style={{ background: '#FFFFFF', color: '#111827' }}>Lab / Electronics</option>
+                  <option value="CCTV" style={{ background: '#FFFFFF', color: '#111827' }}>CCTV / Networking</option>
                 </select>
               </div>
 
@@ -242,9 +242,9 @@ export default function RepairBookingModal() {
                       borderRadius: '8px',
                       fontSize: '12.5px',
                       fontWeight: 600,
-                      background: preferredLocation === loc ? 'rgba(249, 115, 22, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                      color: preferredLocation === loc ? '#FB923C' : '#94A3B8',
-                      border: preferredLocation === loc ? '1.5px solid #F97316' : '1px solid rgba(255, 255, 255, 0.08)',
+                      background: preferredLocation === loc ? 'rgba(17, 17, 17, 0.15)' : '#F7F7F7',
+                      color: preferredLocation === loc ? '#171717' : '#94A3B8',
+                      border: preferredLocation === loc ? '1.5px solid #171717' : '1px solid #E2E8F0',
                       textAlign: 'center',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease'
@@ -288,10 +288,10 @@ export default function RepairBookingModal() {
                   onChange={e => setTimeSlot(e.target.value)}
                   className="form-select"
                 >
-                  <option value="09:00 AM - 11:00 AM" style={{ background: '#0E1330', color: '#FFF' }}>09:00 AM - 11:00 AM</option>
-                  <option value="11:00 AM - 01:00 PM" style={{ background: '#0E1330', color: '#FFF' }}>11:00 AM - 01:00 PM</option>
-                  <option value="02:00 PM - 04:00 PM" style={{ background: '#0E1330', color: '#FFF' }}>02:00 PM - 04:00 PM</option>
-                  <option value="04:00 PM - 06:00 PM" style={{ background: '#0E1330', color: '#FFF' }}>04:00 PM - 06:00 PM</option>
+                  <option value="09:00 AM - 11:00 AM" style={{ background: '#FFFFFF', color: '#111827' }}>09:00 AM - 11:00 AM</option>
+                  <option value="11:00 AM - 01:00 PM" style={{ background: '#FFFFFF', color: '#111827' }}>11:00 AM - 01:00 PM</option>
+                  <option value="02:00 PM - 04:00 PM" style={{ background: '#FFFFFF', color: '#111827' }}>02:00 PM - 04:00 PM</option>
+                  <option value="04:00 PM - 06:00 PM" style={{ background: '#FFFFFF', color: '#111827' }}>04:00 PM - 06:00 PM</option>
                 </select>
               </div>
             </div>

@@ -99,8 +99,8 @@ export default function ChatModal() {
           padding: 0,
           overflow: 'hidden',
           background: 'linear-gradient(180deg, #0B1028 0%, #060919 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(59, 130, 246, 0.15)',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12), 0 0 40px rgba(17, 17, 17, 0.15)',
           borderRadius: '20px'
         }}
       >
@@ -111,7 +111,7 @@ export default function ChatModal() {
           <div
             style={{
               width: '320px',
-              borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRight: '1px solid #E2E8F0',
               display: 'flex',
               flexDirection: 'column',
               background: 'rgba(11, 16, 40, 0.95)'
@@ -121,7 +121,7 @@ export default function ChatModal() {
             {/* Header */}
             <div style={{
               padding: '16px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid #E2E8F0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -142,20 +142,20 @@ export default function ChatModal() {
                   <MessageSquare size={17} />
                 </div>
                 <div>
-                  <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.01em' }}>Messages</h4>
+                  <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#111827', letterSpacing: '-0.01em' }}>Messages</h4>
                   <span style={{ fontSize: '11px', color: '#94A3B8' }}>Direct In-App Communication</span>
                 </div>
               </div>
             </div>
 
             {/* Search conversations */}
-            <div style={{ padding: '10px 14px', background: 'transparent', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+            <div style={{ padding: '10px 14px', background: 'transparent', borderBottom: '1px solid #F7F7F7' }}>
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#F7F7F7',
+                border: '1px solid #E2E8F0',
                 padding: '6px 10px',
                 borderRadius: '8px'
               }}>
@@ -170,7 +170,7 @@ export default function ChatModal() {
                     background: 'transparent',
                     fontSize: '12.5px',
                     width: '100%',
-                    color: '#FFFFFF',
+                    color: '#111827',
                     outline: 'none'
                   }}
                 />
@@ -182,7 +182,7 @@ export default function ChatModal() {
               {filteredConversations.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '36px 14px', color: '#94A3B8' }}>
                   <MessageSquare size={28} style={{ opacity: 0.3, margin: '0 auto 8px', color: '#38BDF8' }} />
-                  <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#FFFFFF' }}>No conversations yet</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#111827' }}>No conversations yet</div>
                   <div style={{ fontSize: '12px', marginTop: '4px', color: '#64748B' }}>
                     Messages with equipment owners and verified technicians will appear here.
                   </div>
@@ -225,7 +225,7 @@ export default function ChatModal() {
                               width: '40px',
                               height: '40px',
                               borderRadius: '50%',
-                              background: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
+                              background: 'linear-gradient(135deg, #111111 0%, #000000 100%)',
                               color: '#FFFFFF',
                               display: 'flex',
                               alignItems: 'center',
@@ -243,14 +243,14 @@ export default function ChatModal() {
                             width: '9px',
                             height: '9px',
                             borderRadius: '50%',
-                            background: '#10B981',
+                            background: '#171717',
                             border: '1.5px solid #0B1028'
                           }} />
                         </div>
 
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-                            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {other?.name || conv.title}
                             </div>
                             {convUnread > 0 && (
@@ -306,7 +306,7 @@ export default function ChatModal() {
                 {/* Active Chat Header */}
                 <div style={{
                   padding: '14px 20px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderBottom: '1px solid #E2E8F0',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -320,11 +320,11 @@ export default function ChatModal() {
                       className="chat-back-btn"
                       style={{
                         display: 'none',
-                        background: 'rgba(255, 255, 255, 0.06)',
+                        background: '#F7F7F7',
                         border: 'none',
                         padding: '6px',
                         borderRadius: '6px',
-                        color: '#CBD5E1',
+                        color: '#475569',
                         cursor: 'pointer'
                       }}
                     >
@@ -333,7 +333,7 @@ export default function ChatModal() {
 
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '15px', fontWeight: 800, color: '#FFFFFF' }}>
+                        <span style={{ fontSize: '15px', fontWeight: 800, color: '#111827' }}>
                           {otherParticipant?.name || activeConversation.title}
                         </span>
                         <span style={{
@@ -341,7 +341,7 @@ export default function ChatModal() {
                           alignItems: 'center',
                           gap: '3px',
                           fontSize: '11px',
-                          color: '#34D399',
+                          color: '#171717',
                           fontWeight: 600
                         }}>
                           ● Active
@@ -360,8 +360,8 @@ export default function ChatModal() {
                     onClick={() => closeModal('chat')}
                     style={{
                       color: '#94A3B8',
-                      background: 'rgba(255, 255, 255, 0.06)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      background: '#F7F7F7',
+                      border: '1px solid #E2E8F0',
                       padding: '6px',
                       borderRadius: '8px',
                       cursor: 'pointer',
@@ -381,7 +381,7 @@ export default function ChatModal() {
                   flex: 1,
                   overflowY: 'auto',
                   padding: '20px',
-                  background: 'rgba(5, 8, 22, 0.95)',
+                  background: '#F7F7F7',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px'
@@ -389,7 +389,7 @@ export default function ChatModal() {
                   {conversationMessages.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94A3B8' }}>
                       <div style={{ fontSize: '36px', marginBottom: '8px' }}>💬</div>
-                      <div style={{ fontWeight: 700, color: '#FFFFFF', fontSize: '15px', marginBottom: '4px' }}>
+                      <div style={{ fontWeight: 700, color: '#111827', fontSize: '15px', marginBottom: '4px' }}>
                         No messages yet
                       </div>
                       <div style={{ fontSize: '13px', maxWidth: '320px', margin: '0 auto', color: '#94A3B8' }}>
@@ -415,10 +415,10 @@ export default function ChatModal() {
                           <div style={{
                             padding: '10px 14px',
                             borderRadius: isMe ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
-                            background: isMe ? 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)' : 'rgba(18, 26, 60, 0.85)',
+                            background: isMe ? 'linear-gradient(135deg, #111111 0%, #000000 100%)' : 'rgba(18, 26, 60, 0.85)',
                             color: '#FFFFFF',
-                            border: isMe ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
-                            boxShadow: isMe ? '0 4px 14px rgba(37, 99, 235, 0.35)' : '0 2px 8px rgba(0, 0, 0, 0.25)',
+                            border: isMe ? 'none' : '1px solid #E2E8F0',
+                            boxShadow: isMe ? '0 4px 14px rgba(17, 17, 17, 0.35)' : '0 2px 8px rgba(0, 0, 0, 0.25)',
                             fontSize: '13.5px',
                             lineHeight: 1.45,
                             wordBreak: 'break-word'
@@ -450,7 +450,7 @@ export default function ChatModal() {
                 {/* Message Input Box */}
                 <form onSubmit={handleSend} style={{
                   padding: '14px 20px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderTop: '1px solid #E2E8F0',
                   background: 'rgba(11, 16, 40, 0.9)',
                   display: 'flex',
                   alignItems: 'center',
@@ -463,13 +463,13 @@ export default function ChatModal() {
                     onChange={e => setInputMessage(e.target.value)}
                     style={{
                       flex: 1,
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      border: '1px solid #E2E8F0',
                       borderRadius: '12px',
                       padding: '10px 16px',
                       fontSize: '14px',
                       outline: 'none',
-                      color: '#FFFFFF',
-                      background: 'rgba(255, 255, 255, 0.04)'
+                      color: '#111827',
+                      background: '#F7F7F7'
                     }}
                   />
                   <button
@@ -512,7 +512,7 @@ export default function ChatModal() {
                 }}>
                   <MessageSquare size={30} />
                 </div>
-                <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', marginBottom: '6px' }}>
+                <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#111827', marginBottom: '6px' }}>
                   Select a Conversation
                 </h4>
                 <p style={{ fontSize: '14px', maxWidth: '340px', textAlign: 'center', color: '#94A3B8' }}>

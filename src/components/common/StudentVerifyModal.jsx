@@ -57,8 +57,8 @@ export default function StudentVerifyModal() {
           maxWidth: '520px',
           padding: '28px',
           background: 'linear-gradient(180deg, #0B1028 0%, #060919 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 35px rgba(139, 92, 246, 0.15)',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12), 0 0 35px rgba(139, 92, 246, 0.15)',
           borderRadius: '20px'
         }}
       >
@@ -82,7 +82,7 @@ export default function StudentVerifyModal() {
               <div style={{ fontSize: '11px', fontWeight: 800, color: '#A78BFA', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                 EDUCATION PARTNERSHIP
               </div>
-              <h3 style={{ fontSize: '19px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', marginTop: '2px' }}>
+              <h3 style={{ fontSize: '19px', fontWeight: 800, color: '#111827', letterSpacing: '-0.02em', marginTop: '2px' }}>
                 Student Discount Verification
               </h3>
             </div>
@@ -93,8 +93,8 @@ export default function StudentVerifyModal() {
             onClick={() => closeModal('studentVerify')}
             style={{
               color: '#94A3B8',
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: '#F7F7F7',
+              border: '1px solid #E2E8F0',
               padding: '6px',
               borderRadius: '8px',
               cursor: 'pointer',
@@ -112,7 +112,7 @@ export default function StudentVerifyModal() {
 
         {/* Benefits Box */}
         <div style={{
-          background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%)',
+          background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(17, 17, 17, 0.08) 100%)',
           borderRadius: '14px',
           border: '1px solid rgba(167, 139, 250, 0.25)',
           padding: '14px 16px',
@@ -129,7 +129,7 @@ export default function StudentVerifyModal() {
         <form onSubmit={handleSubmit}>
           {/* Institution */}
           <div className="form-group">
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#CBD5E1' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
               <Building size={14} color="#A78BFA" /> College / University / School Name *
             </label>
             <input
@@ -140,16 +140,16 @@ export default function StudentVerifyModal() {
               value={institutionName}
               onChange={e => setInstitutionName(e.target.value)}
               style={{
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#FFFFFF'
+                background: '#F7F7F7',
+                border: '1px solid #E2E8F0',
+                color: '#111827'
               }}
             />
           </div>
 
           {/* Student Email */}
           <div className="form-group">
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#CBD5E1' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
               <Mail size={14} color="#A78BFA" /> Student Email (.edu / college domain)
             </label>
             <input
@@ -159,16 +159,16 @@ export default function StudentVerifyModal() {
               value={studentEmail}
               onChange={e => setStudentEmail(e.target.value)}
               style={{
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#FFFFFF'
+                background: '#F7F7F7',
+                border: '1px solid #E2E8F0',
+                color: '#111827'
               }}
             />
           </div>
 
           {/* Upload Student ID Photo */}
           <div className="form-group">
-            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#CBD5E1' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#475569' }}>
               <FileText size={14} color="#A78BFA" /> Student ID Card / Bonafide Certificate
             </label>
 
@@ -177,7 +177,7 @@ export default function StudentVerifyModal() {
                 position: 'relative',
                 borderRadius: '12px',
                 overflow: 'hidden',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
+                border: '1px solid #E2E8F0',
                 height: '140px',
                 background: 'rgba(0,0,0,0.4)'
               }}>
@@ -194,7 +194,7 @@ export default function StudentVerifyModal() {
                     top: '8px',
                     right: '8px',
                     background: 'rgba(0,0,0,0.7)',
-                    color: '#FFFFFF',
+                    color: '#111827',
                     border: '1px solid rgba(255, 255, 255, 0.2)',
                     borderRadius: '6px',
                     padding: '4px 8px',
@@ -207,7 +207,7 @@ export default function StudentVerifyModal() {
               </div>
             ) : (
               <label style={{
-                border: '2px dashed rgba(255, 255, 255, 0.18)',
+                border: '2px dashed #E2E8F0',
                 borderRadius: '12px',
                 padding: '24px 16px',
                 textAlign: 'center',
@@ -216,11 +216,11 @@ export default function StudentVerifyModal() {
                 alignItems: 'center',
                 gap: '8px',
                 cursor: 'pointer',
-                background: 'rgba(255, 255, 255, 0.02)',
+                background: '#F7F7F7',
                 transition: 'border-color 0.2s'
               }}>
                 <Upload size={22} color="#A78BFA" />
-                <span style={{ fontSize: '13px', fontWeight: 600, color: '#FFFFFF' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: '#111827' }}>
                   Upload Student ID Card Photo
                 </span>
                 <span style={{ fontSize: '11.5px', color: '#94A3B8' }}>
@@ -244,9 +244,9 @@ export default function StudentVerifyModal() {
               className="btn btn-outline"
               style={{
                 flex: 1,
-                background: 'rgba(255, 255, 255, 0.04)',
+                background: '#F7F7F7',
                 border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#CBD5E1'
+                color: '#475569'
               }}
             >
               Cancel
@@ -257,7 +257,7 @@ export default function StudentVerifyModal() {
               disabled={isSubmitting}
               style={{
                 flex: 1.5,
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+                background: 'linear-gradient(135deg, #8B5CF6 0%, #262626 100%)',
                 border: 'none',
                 boxShadow: '0 4px 14px rgba(139, 92, 246, 0.4)'
               }}

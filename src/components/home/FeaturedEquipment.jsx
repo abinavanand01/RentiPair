@@ -1,16 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import EquipmentImage from '../common/EquipmentImage';
-import {
-  Star,
-  MapPin,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
-  CheckCircle2,
-  Clock,
-  Layers
-} from 'lucide-react';
+import { MapPin, ArrowRight, PlusCircle, Box } from 'lucide-react';
 
 export default function FeaturedEquipment() {
   const { equipment, openModal, navigateTo } = useApp();
@@ -18,16 +9,20 @@ export default function FeaturedEquipment() {
 
   const filterOptions = ['All', 'Scientific Calculators', 'Cameras', 'Laptops', 'Electronics', 'Tools'];
 
-  const filteredItems = equipment
-    .filter(item => item.status === 'Approved' || item.status === 'APPROVED')
-    .filter(item => selectedFilter === 'All' || item.category === selectedFilter)
+  const approvedItems = (equipment || []).filter(
+    (item) => item.status === 'Approved' || item.status === 'APPROVED'
+  );
+
+  const filteredItems = approvedItems
+    .filter((item) => selectedFilter === 'All' || item.category === selectedFilter)
     .slice(0, 6);
 
   return (
     <section style={{
-      padding: '80px 0',
-      background: 'linear-gradient(180deg, #0C1128 0%, #0A0F24 50%, #0C1128 100%)',
-      position: 'relative'
+      padding: '72px 0',
+      background: '#F7F7F7',
+      borderTop: '1px solid #F1F5F9',
+      borderBottom: '1px solid #F1F5F9'
     }}>
       <div className="container">
         {/* Section Header */}
@@ -36,37 +31,35 @@ export default function FeaturedEquipment() {
           flexWrap: 'wrap',
           alignItems: 'flex-end',
           justifyContent: 'space-between',
-          gap: '20px',
-          marginBottom: '28px'
+          gap: '16px',
+          marginBottom: '24px'
         }}>
           <div>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '11.5px',
+            <span style={{
+              display: 'inline-block',
+              fontSize: '12px',
               fontWeight: 700,
-              color: '#60A5FA',
+              color: '#111111',
               textTransform: 'uppercase',
               letterSpacing: '0.06em',
-              marginBottom: '8px'
+              marginBottom: '6px'
             }}>
-              <Sparkles size={13} /> QUALITY TESTED & VERIFIED
-            </div>
-            <h2 style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', fontWeight: 800, color: '#F8FAFC' }}>
-              Explore Equipment
+              Marketplace
+            </span>
+            <h2 style={{ fontSize: 'clamp(24px, 3vw, 32px)', fontWeight: 800, color: '#111827' }}>
+              Recently Listed Equipment
             </h2>
-            <p style={{ fontSize: '14.5px', color: '#94A3B8', marginTop: '6px' }}>
-              Real gear from verified community owners. Ready for immediate pickup or rental.
+            <p style={{ fontSize: '14.5px', color: '#64748B', marginTop: '6px' }}>
+              Real equipment shared by verified owners, ready for rental.
             </p>
           </div>
 
           <button
             onClick={() => navigateTo('rent')}
-            className="btn btn-outline"
-            style={{ fontSize: '13px', height: '38px' }}
+            className="btn btn-outline btn-sm"
+            style={{ borderRadius: '999px', padding: '0 16px' }}
           >
-            <span>View All Equipment ({equipment.filter(e => e.status === 'Approved').length})</span>
+            <span>View All ({approvedItems.length})</span>
             <ArrowRight size={14} />
           </button>
         </div>
@@ -74,131 +67,114 @@ export default function FeaturedEquipment() {
         {/* Filter Pills */}
         <div style={{
           display: 'flex',
-          gap: '6px',
+          gap: '8px',
           overflowX: 'auto',
-          paddingBottom: '12px',
+          paddingBottom: '8px',
           marginBottom: '24px'
         }}>
-          {filterOptions.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setSelectedFilter(cat)}
-              style={{
-                padding: '7px 16px',
-                borderRadius: '999px',
-                fontSize: '12.5px',
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                background: selectedFilter === cat
-                  ? 'linear-gradient(135deg, #3B82F6, #2563EB)'
-                  : 'rgba(255, 255, 255, 0.04)',
-                color: selectedFilter === cat ? '#FFFFFF' : '#94A3B8',
-                border: selectedFilter === cat
-                  ? '1px solid #3B82F6'
-                  : '1px solid rgba(255, 255, 255, 0.06)',
-                boxShadow: selectedFilter === cat ? '0 4px 12px rgba(59, 130, 246, 0.3)' : 'none',
-                transition: 'all 0.18s ease'
-              }}
-            >
-              {cat}
-            </button>
-          ))}
+          {filterOptions.map((cat) => {
+            const active = selectedFilter === cat;
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedFilter(cat)}
+                style={{
+                  padding: '7px 15px',
+                  borderRadius: '999px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  background: active ? '#111111' : '#FFFFFF',
+                  color: active ? '#FFFFFF' : '#64748B',
+                  border: active ? '1px solid #111111' : '1px solid #E2E8F0',
+                  boxShadow: active ? '0 4px 12px rgba(17, 17, 17, 0.2)' : 'var(--shadow-xs)',
+                  transition: 'all 0.18s ease'
+                }}
+              >
+                {cat}
+              </button>
+            );
+          })}
         </div>
 
         {/* Equipment Cards or Empty State */}
         {filteredItems.length === 0 ? (
           <div style={{
-            background: 'rgba(14, 19, 48, 0.5)',
-            backdropFilter: 'blur(12px)',
+            background: '#FFFFFF',
             borderRadius: '20px',
-            border: '1px dashed rgba(255, 255, 255, 0.12)',
-            padding: '60px 24px',
+            border: '1px dashed #CBD5E1',
+            padding: '56px 24px',
             textAlign: 'center',
-            maxWidth: '560px',
-            margin: '0 auto'
+            maxWidth: '520px',
+            margin: '0 auto',
+            boxShadow: 'var(--shadow-xs)'
           }}>
-            <div style={{ fontSize: '48px', marginBottom: '16px' }}>📦</div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#F8FAFC', marginBottom: '8px' }}>
-              No equipment has been listed yet.
+            <div style={{
+              width: '52px',
+              height: '52px',
+              borderRadius: '14px',
+              background: '#F4F4F5',
+              color: '#111111',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 16px'
+            }}>
+              <Box size={24} />
+            </div>
+            <h3 style={{ fontSize: '19px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
+              No equipment listed yet.
             </h3>
-            <p style={{ fontSize: '14.5px', color: '#94A3B8', lineHeight: 1.5, marginBottom: '24px' }}>
-              Be the first person to list equipment on RentiPair.
+            <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.55, marginBottom: '22px' }}>
+              Be the first to list your tech gear and start earning securely on RentiPair.
             </p>
             <button
               onClick={() => openModal('listEquipment')}
               className="btn btn-primary"
-              style={{ padding: '12px 28px', fontSize: '14.5px', fontWeight: 700 }}
+              style={{ borderRadius: '12px' }}
             >
-              List Your Equipment
+              <PlusCircle size={16} />
+              <span>List Your Equipment</span>
             </button>
           </div>
         ) : (
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-            gap: '20px'
+            gap: '22px'
           }}>
-            {filteredItems.map(item => (
+            {filteredItems.map((item) => (
               <div
                 key={item.id}
+                className="card rp-equip-card"
+                onClick={() => openModal('details', item)}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  borderRadius: '18px',
-                  background: 'rgba(14, 19, 48, 0.5)',
-                  backdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
                   height: '100%',
-                  overflow: 'hidden',
-                  transition: 'all 0.25s ease',
                   cursor: 'pointer'
                 }}
-                onClick={() => openModal('details', item)}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.2)';
-                  e.currentTarget.style.transform = 'translateY(-4px)';
-                  e.currentTarget.style.boxShadow = '0 20px 48px -8px rgba(0, 0, 0, 0.4)';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'none';
-                }}
               >
-                {/* Image */}
+                {/* Product Image */}
                 <div className="equipment-card-img-wrapper">
                   <EquipmentImage item={item} alt={item.title} loading="lazy" />
 
-                  <div style={{ position: 'absolute', top: '10px', left: '10px' }}>
-                    <span className="badge badge-blue">{item.category}</span>
-                  </div>
-
-                  <div style={{ position: 'absolute', top: '10px', right: '10px' }}>
-                    <span style={{
-                      background: 'rgba(0, 0, 0, 0.6)',
-                      color: '#FFFFFF',
-                      backdropFilter: 'blur(4px)',
-                      fontSize: '10.5px',
-                      fontWeight: 600,
-                      padding: '3px 8px',
-                      borderRadius: '999px'
-                    }}>
-                      {item.condition}
+                  <div style={{ position: 'absolute', top: '12px', left: '12px' }}>
+                    <span className="badge badge-blue" style={{ background: 'rgba(255, 255, 255, 0.94)', backdropFilter: 'blur(6px)' }}>
+                      {item.category}
                     </span>
                   </div>
 
-                  <div style={{ position: 'absolute', bottom: '10px', left: '10px' }}>
-                    <span className="rating-pill">
-                      <Star size={11} fill="#FBBF24" color="#FBBF24" />
-                      <span>{item.rating || 0}</span>
-                      <span style={{ color: '#D97706', fontWeight: 500, fontSize: '10.5px' }}>
-                        ({item.reviewsCount || 0})
-                      </span>
+                  <div style={{ position: 'absolute', top: '12px', right: '12px' }}>
+                    <span className={`badge ${item.isAvailable ? 'badge-green' : 'badge-neutral'}`} style={{
+                      background: item.isAvailable ? 'rgba(236, 253, 245, 0.95)' : 'rgba(255, 255, 255, 0.95)'
+                    }}>
+                      {item.isAvailable ? 'Available' : 'Rented'}
                     </span>
                   </div>
                 </div>
 
-                {/* Info */}
+                {/* Details */}
                 <div style={{
                   padding: '18px',
                   flex: 1,
@@ -208,12 +184,11 @@ export default function FeaturedEquipment() {
                 }}>
                   <div>
                     <h3 style={{
-                      fontSize: '15px',
+                      fontSize: '16px',
                       fontWeight: 700,
-                      color: '#F8FAFC',
+                      color: '#111827',
                       lineHeight: 1.35,
-                      marginBottom: '5px',
-                      minHeight: '40px',
+                      marginBottom: '6px',
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
@@ -222,80 +197,36 @@ export default function FeaturedEquipment() {
                       {item.title}
                     </h3>
 
-                    <p style={{
-                      fontSize: '12.5px',
-                      color: '#94A3B8',
-                      lineHeight: 1.45,
-                      marginBottom: '12px',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden'
-                    }}>
-                      {item.description}
-                    </p>
-
                     <div style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      fontSize: '12px',
+                      gap: '5px',
+                      fontSize: '12.5px',
                       color: '#64748B',
                       marginBottom: '12px'
                     }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                        <MapPin size={12} color="#64748B" /> {item.city}
-                      </span>
-                      <span style={{
-                        color: item.isAvailable ? '#34D399' : '#F87171',
-                        fontWeight: 600
-                      }}>
-                        {item.isAvailable ? '✓ Available' : 'Rented'}
-                      </span>
-                    </div>
-
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '6px 10px',
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      borderRadius: '8px',
-                      marginBottom: '14px',
-                      fontSize: '11px',
-                      border: '1px solid rgba(255, 255, 255, 0.05)'
-                    }}>
-                      <span style={{ color: '#CBD5E1' }}>Owner: <strong>{item.owner?.name ? item.owner.name.split(' ')[0] : 'Member'}</strong></span>
-                      <span style={{
-                        color: '#60A5FA',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '2px',
-                        fontWeight: 700
-                      }}>
-                        <CheckCircle2 size={11} /> Verified
-                      </span>
+                      <MapPin size={13} color="#64748B" />
+                      <span>{item.city || item.location || 'India'}</span>
                     </div>
                   </div>
 
-                  {/* Price & CTA */}
+                  {/* Price & View Details */}
                   <div style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     paddingTop: '14px',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.06)'
+                    borderTop: '1px solid #F1F5F9'
                   }}>
-                    <div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: '#60A5FA' }}>
-                        ₹{item.dailyRate}
-                        <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 500 }}>/day</span>
-                      </div>
+                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#111827' }}>
+                      ₹{item.dailyRate}
+                      <span style={{ fontSize: '12px', color: '#64748B', fontWeight: 500 }}>/day</span>
                     </div>
 
                     <button
                       onClick={(e) => { e.stopPropagation(); openModal('details', item); }}
-                      className="btn btn-primary btn-sm"
+                      className="btn btn-primary btn-sm rp-card-cta"
+                      style={{ borderRadius: '10px' }}
                     >
                       View Details
                     </button>
@@ -306,6 +237,18 @@ export default function FeaturedEquipment() {
           </div>
         )}
       </div>
+
+      <style>{`
+        .rp-equip-card .rp-card-cta {
+          opacity: 0.92;
+          transform: translateY(0);
+          transition: opacity 0.2s ease, transform 0.2s ease, background 0.18s ease;
+        }
+        .rp-equip-card:hover .rp-card-cta {
+          opacity: 1;
+          transform: translateY(-1px);
+        }
+      `}</style>
     </section>
   );
 }

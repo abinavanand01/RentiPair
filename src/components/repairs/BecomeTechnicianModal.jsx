@@ -199,7 +199,7 @@ export default function BecomeTechnicianModal() {
         style={{
           padding: '28px',
           maxWidth: '720px',
-          background: '#0E1330',
+          background: '#FFFFFF',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.7)'
         }}
@@ -207,10 +207,10 @@ export default function BecomeTechnicianModal() {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#F97316', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#171717', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               TECHNICIAN ONBOARDING PROTOCOL • STEP {Math.min(7, currentStep)} OF 7
             </div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827' }}>
               {currentStep === 8 ? 'Verification Application Submitted' : 'Become a RentiPair Verified Technician'}
             </h3>
           </div>
@@ -229,7 +229,7 @@ export default function BecomeTechnicianModal() {
                   flex: 1,
                   height: '4px',
                   borderRadius: '2px',
-                  background: currentStep >= s ? '#F97316' : 'rgba(255, 255, 255, 0.08)',
+                  background: currentStep >= s ? '#171717' : '#E2E8F0',
                   transition: 'background 0.2s'
                 }}
               />
@@ -240,7 +240,7 @@ export default function BecomeTechnicianModal() {
         {/* STEP 1: Personal Information */}
         {currentStep === 1 && (
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
               Step 1: Personal & Contact Information
             </h4>
 
@@ -250,12 +250,12 @@ export default function BecomeTechnicianModal() {
                 width: '64px',
                 height: '64px',
                 borderRadius: '50%',
-                background: 'rgba(255, 255, 255, 0.04)',
+                background: '#F7F7F7',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 overflow: 'hidden',
-                border: '2px solid rgba(255, 255, 255, 0.12)'
+                border: '2px solid #E2E8F0'
               }}>
                 {formData.avatar ? (
                   <img src={formData.avatar} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -298,7 +298,7 @@ export default function BecomeTechnicianModal() {
                   style={{ borderColor: fieldErrors.fullName ? '#EF4444' : undefined }}
                 />
                 {fieldErrors.fullName && (
-                  <span style={{ color: '#F87171', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                  <span style={{ color: '#DC2626', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                     {fieldErrors.fullName}
                   </span>
                 )}
@@ -316,7 +316,7 @@ export default function BecomeTechnicianModal() {
                   style={{ borderColor: fieldErrors.email ? '#EF4444' : undefined }}
                 />
                 {fieldErrors.email && (
-                  <span style={{ color: '#F87171', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                  <span style={{ color: '#DC2626', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                     {fieldErrors.email}
                   </span>
                 )}
@@ -334,7 +334,7 @@ export default function BecomeTechnicianModal() {
                   style={{ borderColor: fieldErrors.phone ? '#EF4444' : undefined }}
                 />
                 {fieldErrors.phone && (
-                  <span style={{ color: '#F87171', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                  <span style={{ color: '#DC2626', fontSize: '12px', marginTop: '4px', display: 'block' }}>
                     {fieldErrors.phone}
                   </span>
                 )}
@@ -347,11 +347,11 @@ export default function BecomeTechnicianModal() {
                   value={formData.city}
                   onChange={e => setFormData({ ...formData, city: e.target.value })}
                 >
-                  <option value="Chennai" style={{ background: '#0E1330', color: '#FFF' }}>Chennai</option>
-                  <option value="Bengaluru" style={{ background: '#0E1330', color: '#FFF' }}>Bengaluru</option>
-                  <option value="Hyderabad" style={{ background: '#0E1330', color: '#FFF' }}>Hyderabad</option>
-                  <option value="Mumbai" style={{ background: '#0E1330', color: '#FFF' }}>Mumbai</option>
-                  <option value="Pune" style={{ background: '#0E1330', color: '#FFF' }}>Pune</option>
+                  <option value="Chennai" style={{ background: '#FFFFFF', color: '#111827' }}>Chennai</option>
+                  <option value="Bengaluru" style={{ background: '#FFFFFF', color: '#111827' }}>Bengaluru</option>
+                  <option value="Hyderabad" style={{ background: '#FFFFFF', color: '#111827' }}>Hyderabad</option>
+                  <option value="Mumbai" style={{ background: '#FFFFFF', color: '#111827' }}>Mumbai</option>
+                  <option value="Pune" style={{ background: '#FFFFFF', color: '#111827' }}>Pune</option>
                 </select>
               </div>
             </div>
@@ -371,7 +371,7 @@ export default function BecomeTechnicianModal() {
         {/* STEP 2: Skills & Services */}
         {currentStep === 2 && (
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
               Step 2: Service Specialties & Categories
             </h4>
 
@@ -391,9 +391,9 @@ export default function BecomeTechnicianModal() {
                         fontSize: '13px',
                         fontWeight: 600,
                         textAlign: 'left',
-                        background: selected ? 'rgba(249, 115, 22, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                        color: selected ? '#FB923C' : '#94A3B8',
-                        border: selected ? '1.5px solid #F97316' : '1px solid rgba(255, 255, 255, 0.08)',
+                        background: selected ? 'rgba(17, 17, 17, 0.15)' : '#F7F7F7',
+                        color: selected ? '#171717' : '#94A3B8',
+                        border: selected ? '1.5px solid #171717' : '1px solid #E2E8F0',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -402,7 +402,7 @@ export default function BecomeTechnicianModal() {
                       }}
                     >
                       <span>{srv.name}</span>
-                      {selected && <CheckCircle size={15} color="#F97316" />}
+                      {selected && <CheckCircle size={15} color="#171717" />}
                     </button>
                   );
                 })}
@@ -434,7 +434,7 @@ export default function BecomeTechnicianModal() {
         {/* STEP 3: Experience */}
         {currentStep === 3 && (
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
               Step 3: Industry Experience & Workshop
             </h4>
 
@@ -488,7 +488,7 @@ export default function BecomeTechnicianModal() {
         {/* STEP 4: Service Area */}
         {currentStep === 4 && (
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
               Step 4: Operational Service Area & Coverage
             </h4>
 
@@ -502,12 +502,12 @@ export default function BecomeTechnicianModal() {
               />
             </div>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', cursor: 'pointer', marginTop: '10px', color: '#E2E8F0' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13.5px', cursor: 'pointer', marginTop: '10px', color: '#111827' }}>
               <input
                 type="checkbox"
                 checked={formData.onSiteAvailable}
                 onChange={e => setFormData({ ...formData, onSiteAvailable: e.target.checked })}
-                style={{ accentColor: '#F97316', width: '18px', height: '18px' }}
+                style={{ accentColor: '#171717', width: '18px', height: '18px' }}
               />
               <span>Available for on-site / doorstep customer visits</span>
             </label>
@@ -526,7 +526,7 @@ export default function BecomeTechnicianModal() {
         {/* STEP 5: Verification Documents (Masked & Protected) */}
         {currentStep === 5 && (
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '8px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
               Step 5: Identity & Skill Verification Documents
             </h4>
 
@@ -542,9 +542,9 @@ export default function BecomeTechnicianModal() {
               alignItems: 'center',
               gap: '10px'
             }}>
-              <Lock size={18} color="#34D399" />
+              <Lock size={18} color="#171717" />
               <span>
-                <strong style={{ color: '#FFFFFF' }}>Privacy Protected:</strong> Uploaded government IDs and certificates are stored in private encrypted storage. Document numbers are masked and NEVER displayed publicly.
+                <strong style={{ color: '#111827' }}>Privacy Protected:</strong> Uploaded government IDs and certificates are stored in private encrypted storage. Document numbers are masked and NEVER displayed publicly.
               </span>
             </div>
 
@@ -556,10 +556,10 @@ export default function BecomeTechnicianModal() {
                   value={formData.idType}
                   onChange={e => setFormData({ ...formData, idType: e.target.value })}
                 >
-                  <option value="Aadhaar Card" style={{ background: '#0E1330', color: '#FFF' }}>Aadhaar Card</option>
-                  <option value="Driving License" style={{ background: '#0E1330', color: '#FFF' }}>Driving License</option>
-                  <option value="Passport" style={{ background: '#0E1330', color: '#FFF' }}>Passport</option>
-                  <option value="PAN Card" style={{ background: '#0E1330', color: '#FFF' }}>PAN Card</option>
+                  <option value="Aadhaar Card" style={{ background: '#FFFFFF', color: '#111827' }}>Aadhaar Card</option>
+                  <option value="Driving License" style={{ background: '#FFFFFF', color: '#111827' }}>Driving License</option>
+                  <option value="Passport" style={{ background: '#FFFFFF', color: '#111827' }}>Passport</option>
+                  <option value="PAN Card" style={{ background: '#FFFFFF', color: '#111827' }}>PAN Card</option>
                 </select>
               </div>
 
@@ -599,23 +599,23 @@ export default function BecomeTechnicianModal() {
               <div
                 onClick={() => docInputRef.current?.click()}
                 style={{
-                  border: '2px dashed rgba(255, 255, 255, 0.15)',
+                  border: '2px dashed #E2E8F0',
                   borderRadius: '10px',
                   padding: '16px',
                   textAlign: 'center',
                   cursor: 'pointer',
-                  background: verificationDocFile ? 'rgba(16, 185, 129, 0.08)' : 'rgba(255, 255, 255, 0.02)',
+                  background: verificationDocFile ? 'rgba(16, 185, 129, 0.08)' : '#F7F7F7',
                   transition: 'border-color 0.2s'
                 }}
               >
                 {verificationDocFile ? (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#10B981' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#171717' }}>
                     <FileCheck size={20} />
                     <span style={{ fontSize: '13px', fontWeight: 600 }}>{verificationDocFile.name} ({(verificationDocFile.size / 1024).toFixed(1)} KB)</span>
                   </div>
                 ) : (
                   <div style={{ color: '#94A3B8' }}>
-                    <Upload size={20} style={{ margin: '0 auto 6px', display: 'block', color: '#3B82F6' }} />
+                    <Upload size={20} style={{ margin: '0 auto 6px', display: 'block', color: '#111111' }} />
                     <span style={{ fontSize: '12.5px', fontWeight: 600 }}>Click to upload PDF or image scan (Max 10MB)</span>
                   </div>
                 )}
@@ -636,7 +636,7 @@ export default function BecomeTechnicianModal() {
         {/* STEP 6: Portfolio / Work Samples */}
         {currentStep === 6 && (
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
               Step 6: Work Samples & Repair Experience
             </h4>
 
@@ -665,15 +665,15 @@ export default function BecomeTechnicianModal() {
               <div
                 onClick={() => portfolioInputRef.current?.click()}
                 style={{
-                  border: '2px dashed rgba(255, 255, 255, 0.15)',
+                  border: '2px dashed #E2E8F0',
                   borderRadius: '10px',
                   padding: '14px',
                   textAlign: 'center',
                   cursor: 'pointer',
-                  background: 'rgba(255, 255, 255, 0.02)'
+                  background: '#F7F7F7'
                 }}
               >
-                <ImageIcon size={18} style={{ margin: '0 auto 4px', display: 'block', color: '#F97316' }} />
+                <ImageIcon size={18} style={{ margin: '0 auto 4px', display: 'block', color: '#171717' }} />
                 <span style={{ fontSize: '12px', color: '#94A3B8' }}>Click to add photos of repairs or workbench</span>
               </div>
 
@@ -705,26 +705,26 @@ export default function BecomeTechnicianModal() {
         {/* STEP 7: Final Review & Submission */}
         {currentStep === 7 && (
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
               Step 7: Final Review & Submission
             </h4>
 
             <div style={{
-              background: 'rgba(255, 255, 255, 0.03)',
+              background: '#F7F7F7',
               borderRadius: '12px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: '1px solid #E2E8F0',
               padding: '16px',
               fontSize: '13px',
               lineHeight: 1.6,
               marginBottom: '20px',
-              color: '#CBD5E1'
+              color: '#475569'
             }}>
-              <div><strong style={{ color: '#FFFFFF' }}>Name:</strong> {formData.fullName} ({formData.phone || 'Phone not set'})</div>
-              <div><strong style={{ color: '#FFFFFF' }}>Specialization:</strong> {formData.specialization || 'General Tech'}</div>
-              <div><strong style={{ color: '#FFFFFF' }}>Services:</strong> {formData.selectedServices.join(', ') || 'General Repair'}</div>
-              <div><strong style={{ color: '#FFFFFF' }}>Experience:</strong> {formData.yearsExperience || '0'} Years ({formData.workshopName || 'Independent'})</div>
-              <div><strong style={{ color: '#FFFFFF' }}>Coverage:</strong> {formData.serviceArea || formData.city} ({formData.city})</div>
-              <div><strong style={{ color: '#FFFFFF' }}>Document Mask:</strong> {formData.idType} ({formData.idNumberMasked || 'Provided'})</div>
+              <div><strong style={{ color: '#111827' }}>Name:</strong> {formData.fullName} ({formData.phone || 'Phone not set'})</div>
+              <div><strong style={{ color: '#111827' }}>Specialization:</strong> {formData.specialization || 'General Tech'}</div>
+              <div><strong style={{ color: '#111827' }}>Services:</strong> {formData.selectedServices.join(', ') || 'General Repair'}</div>
+              <div><strong style={{ color: '#111827' }}>Experience:</strong> {formData.yearsExperience || '0'} Years ({formData.workshopName || 'Independent'})</div>
+              <div><strong style={{ color: '#111827' }}>Coverage:</strong> {formData.serviceArea || formData.city} ({formData.city})</div>
+              <div><strong style={{ color: '#111827' }}>Document Mask:</strong> {formData.idType} ({formData.idNumberMasked || 'Provided'})</div>
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -765,22 +765,22 @@ export default function BecomeTechnicianModal() {
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'rgba(249, 115, 22, 0.15)',
+              background: 'rgba(17, 17, 17, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              border: '2px solid #F97316',
-              boxShadow: '0 0 25px rgba(249, 115, 22, 0.35)'
+              border: '2px solid #171717',
+              boxShadow: '0 0 25px rgba(17, 17, 17, 0.35)'
             }}>
-              <CheckCircle size={32} color="#F97316" />
+              <CheckCircle size={32} color="#171717" />
             </div>
 
             <div style={{
               display: 'inline-block',
-              background: 'rgba(249, 115, 22, 0.15)',
-              color: '#FB923C',
-              border: '1px solid rgba(249, 115, 22, 0.3)',
+              background: 'rgba(17, 17, 17, 0.15)',
+              color: '#171717',
+              border: '1px solid rgba(17, 17, 17, 0.3)',
               padding: '4px 14px',
               borderRadius: '999px',
               fontSize: '12.5px',
@@ -791,7 +791,7 @@ export default function BecomeTechnicianModal() {
               PENDING ADMIN VERIFICATION
             </div>
 
-            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#FFFFFF', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
               Application Successfully Submitted!
             </h3>
 

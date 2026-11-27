@@ -27,15 +27,14 @@ export default function Navbar() {
   const {
     currentPage,
     navigateTo,
-    currentRole,
-    setCurrentRole,
     currentUser,
-    userCapabilities,
+    isMasterAdmin,
+    isApprovedSeller,
+    isApprovedTechnician,
     logout,
     unreadNotifCount,
     unreadMessagesCount,
-    openModal,
-    showToast
+    openModal
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -43,12 +42,11 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleScroll = () => setScrolled(window.scrollY > 16);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close profile dropdown on click outside
   useEffect(() => {
     if (!profileDropdownOpen) return;
     const handler = (e) => {
@@ -60,10 +58,7 @@ export default function Navbar() {
     return () => document.removeEventListener('click', handler);
   }, [profileDropdownOpen]);
 
-  const isTechnician = Boolean(
-    userCapabilities?.includes('TECHNICIAN') ||
-    currentRole === 'technician'
-  );
+  const isTechnician = isApprovedTechnician;
 
   const getInitials = (name) => {
     if (!name) return 'U';
@@ -77,32 +72,45 @@ export default function Navbar() {
     navigateTo('dashboard', { tab });
   };
 
+  const handleHowItWorksClick = () => {
+    setMobileMenuOpen(false);
+    if (currentPage !== 'home') {
+      navigateTo('home');
+      setTimeout(() => {
+        document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    } else {
+      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const handleLogout = async () => {
     setProfileDropdownOpen(false);
     await logout();
   };
 
   const navLinkStyle = (page) => ({
-    padding: '8px 16px',
-    borderRadius: '10px',
-    fontWeight: currentPage === page ? 700 : 600,
-    color: currentPage === page ? '#60A5FA' : '#CBD5E1',
-    background: currentPage === page ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-    fontSize: '14px',
+    padding: '7px 14px',
+    borderRadius: '999px',
+    fontWeight: currentPage === page ? 700 : 500,
+    color: currentPage === page ? '#111111' : '#475569',
+    background: currentPage === page ? '#F4F4F5' : 'transparent',
+    fontSize: '13.5px',
     transition: 'all 0.18s ease',
-    letterSpacing: '-0.01em'
+    letterSpacing: '-0.01em',
+    whiteSpace: 'nowrap'
   });
 
   const iconBtnStyle = {
-    width: '38px',
-    height: '38px',
-    borderRadius: '10px',
-    border: '1px solid rgba(255, 255, 255, 0.08)',
+    width: '36px',
+    height: '36px',
+    borderRadius: '999px',
+    border: '1px solid #E2E8F0',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#CBD5E1',
-    background: 'rgba(255, 255, 255, 0.04)',
+    color: '#475569',
+    background: '#FFFFFF',
     position: 'relative',
     cursor: 'pointer',
     transition: 'all 0.18s ease'
@@ -113,13 +121,13 @@ export default function Navbar() {
     display: 'flex',
     alignItems: 'center',
     gap: '10px',
-    padding: '9px 14px',
-    borderRadius: '8px',
+    padding: '9px 12px',
+    borderRadius: '10px',
     fontSize: '13px',
-    color: '#CBD5E1',
+    color: '#334155',
     fontWeight: 500,
     textAlign: 'left',
-    transition: 'all 0.15s ease'
+    transition: 'background 0.15s ease, color 0.15s ease'
   };
 
   const notifBadge = (count, color = '#EF4444') => count > 0 && (
@@ -130,15 +138,15 @@ export default function Navbar() {
       background: color,
       color: '#FFFFFF',
       borderRadius: '999px',
-      width: '17px',
+      minWidth: '17px',
       height: '17px',
+      padding: '0 4px',
       fontSize: '10px',
       fontWeight: 700,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      border: '2px solid #0A0F24',
-      boxShadow: `0 0 8px ${color}40`
+      border: '2px solid #FFFFFF'
     }}>
       {count}
     </span>
@@ -146,671 +154,758 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Premium Floating Dark Navbar */}
-      <header style={{
+      {/* Floating Navbar Layout: Independent Brand (Left) + Floating Pill (Right) */}
+      <div style={{
         position: 'fixed',
-        top: scrolled ? '0px' : '12px',
-        left: scrolled ? '0px' : '16px',
-        right: scrolled ? '0px' : '16px',
+        top: scrolled ? '10px' : '14px',
+        left: 0,
+        right: 0,
         zIndex: 900,
-        background: scrolled
-          ? 'rgba(10, 15, 36, 0.92)'
-          : 'rgba(14, 19, 48, 0.65)',
-        backdropFilter: 'blur(24px) saturate(1.4)',
-        WebkitBackdropFilter: 'blur(24px) saturate(1.4)',
-        borderRadius: scrolled ? '0px' : '16px',
-        border: scrolled
-          ? 'none'
-          : '1px solid rgba(255, 255, 255, 0.06)',
-        borderBottom: scrolled ? '1px solid rgba(255, 255, 255, 0.06)' : undefined,
-        boxShadow: scrolled
-          ? '0 4px 24px rgba(0, 0, 0, 0.4)'
-          : '0 8px 32px -4px rgba(0, 0, 0, 0.3)',
-        transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)'
+        padding: '0 20px',
+        pointerEvents: 'none',
+        transition: 'top 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
       }}>
-        <div className="container" style={{
+        <div style={{
+          maxWidth: '1220px',
+          margin: '0 auto',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          height: '68px',
-          gap: '20px'
+          gap: '16px',
+          position: 'relative'
         }}>
-          {/* LEFT: Brand */}
+          {/* LEFT: Independent RentiPair Brand (Outside the navigation pill) */}
           <div
             onClick={() => navigateTo('home')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              cursor: 'pointer',
-              userSelect: 'none',
-              flexShrink: 0
-            }}
+            tabIndex={0}
+            role="button"
+            aria-label="RentiPair Home"
+            className="navbar-brand-btn"
           >
-            {/* Logo Icon */}
-            <div style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #0E1330 0%, #151B3B 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              border: '1px solid rgba(59, 130, 246, 0.2)',
-              boxShadow: '0 0 20px rgba(59, 130, 246, 0.1)',
-              flexShrink: 0
-            }}>
-              <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+            <div className="navbar-brand-icon">
+              <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
                 <path
                   d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14"
-                  stroke="#3B82F6"
-                  strokeWidth="4.2"
+                  stroke="#0F172A"
+                  strokeWidth="4.4"
                   strokeLinecap="round"
                 />
                 <path
                   d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34"
-                  stroke="#F97316"
-                  strokeWidth="4.2"
+                  stroke="#2563EB"
+                  strokeWidth="4.4"
                   strokeLinecap="round"
                 />
-                <circle cx="24" cy="24" r="3" fill="#FFFFFF" />
+                <circle cx="24" cy="24" r="3" fill="#0F172A" />
               </svg>
             </div>
 
-            {/* Brand Title */}
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', lineHeight: 1.15 }}>
-                <span style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontSize: '20px',
-                  fontWeight: 800,
-                  letterSpacing: '-0.03em',
-                  color: '#F8FAFC'
-                }}>
-                  Renti<span style={{ color: '#3B82F6' }}>Pair</span>
-                </span>
-                <span style={{
-                  background: 'rgba(59, 130, 246, 0.15)',
-                  color: '#60A5FA',
-                  fontSize: '9px',
-                  fontWeight: 700,
-                  padding: '2px 6px',
-                  borderRadius: '4px',
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  border: '1px solid rgba(59, 130, 246, 0.2)'
-                }}>
-                  BETA
-                </span>
-              </div>
-              <div style={{
-                fontSize: '10.5px',
-                color: '#64748B',
-                fontWeight: 500,
-                letterSpacing: '0.02em',
-                lineHeight: 1.2,
-                marginTop: '2px',
-                whiteSpace: 'nowrap'
-              }}>
-                Rent it. Repair it. RentiPair it.
-              </div>
-            </div>
+            <span className="navbar-brand-text">
+              <span className="brand-part-renti">Renti</span>
+              <span className="brand-part-pair">Pair</span>
+            </span>
           </div>
 
-          {/* CENTER: Navigation Links (Desktop) */}
-          <div style={{
-            display: 'none',
-            alignItems: 'center',
-            gap: '4px'
-          }} className="desktop-nav-center">
-            <button
-              onClick={() => navigateTo('rent')}
-              style={navLinkStyle('rent')}
-            >
-              Rent Equipment
-            </button>
-
-            <button
-              onClick={() => navigateTo('repairs')}
-              style={navLinkStyle('repairs')}
-            >
-              Repair Services
-            </button>
-
-            <button
-              onClick={() => navigateTo('dashboard')}
-              style={navLinkStyle('dashboard')}
-            >
-              Dashboard
-            </button>
-
-            {currentUser?.isAdmin && (
-              <button
-                onClick={() => navigateTo('admin')}
+          {/* RIGHT: Separate Floating Rounded Navigation Pill */}
+          <header style={{
+            pointerEvents: 'auto',
+            background: scrolled ? 'rgba(255, 255, 255, 0.94)' : 'rgba(255, 255, 255, 0.86)',
+            backdropFilter: 'blur(20px) saturate(1.4)',
+            WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
+            borderRadius: '9999px',
+            border: '1px solid #E2E8F0',
+            boxShadow: scrolled
+              ? '0 10px 30px -6px rgba(15, 23, 42, 0.10), 0 2px 8px -2px rgba(15, 23, 42, 0.04)'
+              : '0 6px 24px -4px rgba(15, 23, 42, 0.06), 0 1px 4px rgba(15, 23, 42, 0.03)',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+            maxWidth: '100%'
+          }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              height: '54px',
+              padding: '0 10px 0 14px',
+              gap: '8px'
+            }}>
+              {/* Role-Based Navigation Links (Desktop) */}
+              <nav
+                aria-label="Primary"
+                className="desktop-nav-center"
                 style={{
-                  padding: '8px 14px',
-                  borderRadius: '10px',
-                  fontWeight: 700,
-                  color: '#F87171',
-                  background: 'rgba(239, 68, 68, 0.1)',
-                  fontSize: '13px',
-                  display: 'flex',
+                  display: 'none',
                   alignItems: 'center',
-                  gap: '5px',
-                  border: '1px solid rgba(239, 68, 68, 0.15)'
+                  gap: '2px'
                 }}
               >
-                <ShieldAlert size={14} />
-                <span>Admin</span>
-              </button>
-            )}
-          </div>
+                {isMasterAdmin ? (
+                  <>
+                    <button
+                      onClick={() => navigateTo('admin', { section: 'overview' })}
+                      style={navLinkStyle('admin')}
+                    >
+                      Admin Dashboard
+                    </button>
+                    <button
+                      onClick={() => navigateTo('admin', { section: 'users' })}
+                      style={navLinkStyle('admin-users')}
+                    >
+                      Users
+                    </button>
+                    <button
+                      onClick={() => navigateTo('admin', { section: 'seller_apps' })}
+                      style={navLinkStyle('admin-apps')}
+                    >
+                      Applications
+                    </button>
+                    <button
+                      onClick={() => navigateTo('admin', { section: 'eq_approval' })}
+                      style={navLinkStyle('admin-eq')}
+                    >
+                      Equipment
+                    </button>
+                    <button
+                      onClick={() => navigateTo('admin', { section: 'settings' })}
+                      style={navLinkStyle('admin-settings')}
+                    >
+                      Settings
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => navigateTo('rent')}
+                      style={navLinkStyle('rent')}
+                    >
+                      Rent Equipment
+                    </button>
 
-          <style>{`
-            @media (min-width: 900px) {
-              .desktop-nav-center {
-                display: flex !important;
-              }
-            }
-          `}</style>
+                    <button
+                      onClick={() => navigateTo('repairs')}
+                      style={navLinkStyle('repairs')}
+                    >
+                      Repair Services
+                    </button>
 
-          {/* RIGHT: Actions */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            {/* Quick Search Button */}
-            <button
-              onClick={() => openModal('search')}
-              style={{
+                    {isApprovedSeller ? (
+                      <>
+                        <button
+                          onClick={() => navigateTo('dashboard', { tab: 'seller' })}
+                          style={navLinkStyle('seller')}
+                        >
+                          Seller Dashboard
+                        </button>
+                        <button
+                          onClick={() => openModal('listEquipment')}
+                          style={navLinkStyle('list-eq')}
+                        >
+                          List Equipment
+                        </button>
+                      </>
+                    ) : null}
+
+                    {isApprovedTechnician ? (
+                      <button
+                        onClick={() => navigateTo('dashboard', { tab: 'technician' })}
+                        style={navLinkStyle('technician')}
+                      >
+                        Technician Dashboard
+                      </button>
+                    ) : null}
+
+                    {!isApprovedSeller && !isApprovedTechnician && (
+                      <>
+                        <button
+                          onClick={handleHowItWorksClick}
+                          style={navLinkStyle('how-it-works')}
+                        >
+                          How It Works
+                        </button>
+                        <button
+                          onClick={() => navigateTo('dashboard')}
+                          style={navLinkStyle('dashboard')}
+                        >
+                          Dashboard
+                        </button>
+                      </>
+                    )}
+                  </>
+                )}
+              </nav>
+
+              {/* Divider on Desktop */}
+              <div
+                className="desktop-nav-center"
+                style={{
+                  display: 'none',
+                  width: '1px',
+                  height: '22px',
+                  background: '#E2E8F0',
+                  margin: '0 4px'
+                }}
+              />
+
+              {/* Right Actions */}
+              <div style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '7px 14px',
-                borderRadius: '999px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                background: 'rgba(255, 255, 255, 0.04)',
-                color: '#94A3B8',
-                fontSize: '13px',
-                height: '36px',
-                transition: 'all 0.18s ease',
-                backdropFilter: 'blur(8px)'
-              }}
-              aria-label="Global Search"
-            >
-              <Search size={14} />
-              <span style={{ display: 'none' }} className="nav-search-label">Search</span>
-              <kbd style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-                color: '#64748B',
-                padding: '1px 6px',
-                borderRadius: '4px',
-                fontSize: '10px',
-                fontWeight: 700,
-                fontFamily: 'monospace',
-                border: '1px solid rgba(255, 255, 255, 0.06)'
+                flexShrink: 0
               }}>
-                ⌘K
-              </kbd>
-            </button>
+              {/* Search Pill */}
+              <button
+                onClick={() => openModal('search')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  padding: '0 12px',
+                  borderRadius: '999px',
+                  border: '1px solid #E2E8F0',
+                  background: '#F7F7F7',
+                  color: '#64748B',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  height: '36px',
+                  transition: 'all 0.18s ease'
+                }}
+                aria-label="Global Search"
+              >
+                <Search size={14} color="#64748B" />
+                <span className="nav-search-label" style={{ display: 'none' }}>Search</span>
+              </button>
 
-            <style>{`
-              @media (min-width: 1040px) {
-                .nav-search-label {
-                  display: inline !important;
-                }
-              }
-            `}</style>
-
-            {/* Authenticated State */}
-            {currentUser ? (
-              <>
-                {/* Messages */}
-                <button
-                  onClick={() => openModal('chat')}
-                  style={iconBtnStyle}
-                  aria-label="In-App Messages"
-                  title="In-App Messages"
-                >
-                  <MessageSquare size={16} />
-                  {notifBadge(unreadMessagesCount, '#3B82F6')}
-                </button>
-
-                {/* Notifications Bell */}
-                <button
-                  onClick={() => openModal('notificationDrawer')}
-                  style={iconBtnStyle}
-                  aria-label="Notifications"
-                >
-                  <Bell size={16} />
-                  {notifBadge(unreadNotifCount)}
-                </button>
-
-                {/* List Equipment */}
-                <button
-                  onClick={() => openModal('listEquipment')}
-                  className="btn btn-outline btn-sm"
-                  style={{ display: 'none', height: '36px', borderRadius: '10px' }}
-                  id="nav-list-btn"
-                >
-                  <PlusCircle size={14} />
-                  <span>List Equipment</span>
-                </button>
-
-                {/* Technician Dashboard OR Become Tech */}
-                {isTechnician ? (
+              {currentUser ? (
+                <>
+                  {/* Messages */}
                   <button
-                    onClick={() => navigateTo('dashboard', { tab: 'technician' })}
-                    className="btn btn-sm"
+                    onClick={() => openModal('chat')}
+                    style={iconBtnStyle}
+                    aria-label="Messages"
+                    title="Messages"
+                  >
+                    <MessageSquare size={15} />
+                    {notifBadge(unreadMessagesCount, '#111111')}
+                  </button>
+
+                  {/* Notifications */}
+                  <button
+                    onClick={() => openModal('notificationDrawer')}
+                    style={iconBtnStyle}
+                    aria-label="Notifications"
+                    title="Notifications"
+                  >
+                    <Bell size={15} />
+                    {notifBadge(unreadNotifCount, '#EF4444')}
+                  </button>
+
+                  {/* Dashboard Quick Link (Desktop) */}
+                  <button
+                    onClick={() => navigateTo('dashboard')}
+                    className="btn btn-outline btn-sm nav-desktop-only"
                     style={{
                       display: 'none',
-                      background: 'rgba(249, 115, 22, 0.12)',
-                      color: '#FB923C',
-                      border: '1px solid rgba(249, 115, 22, 0.2)',
-                      fontWeight: 700,
                       height: '36px',
-                      borderRadius: '10px'
-                    }}
-                    id="nav-tech-btn"
-                  >
-                    <Wrench size={14} color="#FB923C" />
-                    <span>Tech Dashboard</span>
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => openModal('becomeTechnician')}
-                    className="btn btn-orange btn-sm"
-                    style={{ display: 'none', height: '36px', borderRadius: '10px' }}
-                    id="nav-tech-btn"
-                  >
-                    <Wrench size={14} />
-                    <span>Become Tech</span>
-                  </button>
-                )}
-
-                <style>{`
-                  @media (min-width: 1080px) {
-                    #nav-list-btn, #nav-tech-btn {
-                      display: inline-flex !important;
-                    }
-                  }
-                `}</style>
-
-                {/* User Profile Avatar */}
-                <div style={{ position: 'relative' }} className="profile-dropdown-zone">
-                  <button
-                    onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '7px',
-                      padding: '3px 8px 3px 3px',
                       borderRadius: '999px',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      cursor: 'pointer',
-                      transition: 'all 0.18s ease'
+                      fontSize: '12.5px',
+                      padding: '0 14px'
                     }}
-                    aria-label="User Profile Menu"
                   >
-                    {currentUser.avatar ? (
-                      <img
-                        src={currentUser.avatar}
-                        alt={currentUser.name}
-                        style={{
-                          width: '30px',
-                          height: '30px',
-                          borderRadius: '50%',
-                          objectFit: 'cover',
-                          border: '1.5px solid rgba(59, 130, 246, 0.3)'
-                        }}
-                      />
-                    ) : (
-                      <div style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #3B82F6, #8B5CF6)',
-                        color: '#FFFFFF',
-                        fontWeight: 700,
-                        fontSize: '11px',
+                    <LayoutDashboard size={14} />
+                    <span>Dashboard</span>
+                  </button>
+
+                  {/* Profile Avatar Dropdown */}
+                  <div style={{ position: 'relative' }} className="profile-dropdown-zone">
+                    <button
+                      onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                      style={{
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center'
+                        gap: '7px',
+                        padding: '3px 10px 3px 3px',
+                        borderRadius: '999px',
+                        border: '1px solid #E2E8F0',
+                        background: '#FFFFFF',
+                        cursor: 'pointer',
+                        transition: 'all 0.18s ease',
+                        height: '36px'
+                      }}
+                      aria-label="User Profile Menu"
+                    >
+                      {currentUser.avatar ? (
+                        <img
+                          src={currentUser.avatar}
+                          alt={currentUser.name}
+                          style={{
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            objectFit: 'cover'
+                          }}
+                        />
+                      ) : (
+                        <div style={{
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '50%',
+                          background: '#111111',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          fontSize: '11px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}>
+                          {getInitials(currentUser.name)}
+                        </div>
+                      )}
+
+                      <span className="nav-profile-name" style={{
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        color: '#111827',
+                        display: 'none'
                       }}>
-                        {getInitials(currentUser.name)}
+                        {currentUser.name ? currentUser.name.split(' ')[0] : 'Profile'}
+                      </span>
+                      <ChevronDown size={13} color="#64748B" />
+                    </button>
+
+                    {profileDropdownOpen && (
+                      <div style={{
+                        position: 'absolute',
+                        right: 0,
+                        top: '100%',
+                        marginTop: '10px',
+                        background: '#FFFFFF',
+                        color: '#111827',
+                        borderRadius: '18px',
+                        boxShadow: '0 20px 48px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px #E2E8F0',
+                        width: '264px',
+                        padding: '8px',
+                        zIndex: 1000,
+                        animation: 'modalFadeIn 0.2s ease forwards'
+                      }}>
+                        <div style={{
+                          padding: '10px 12px 12px',
+                          borderBottom: '1px solid #F1F5F9',
+                          marginBottom: '6px'
+                        }}>
+                          <div style={{ fontWeight: 700, fontSize: '14px', color: '#111827' }}>
+                            {currentUser.name}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                            {currentUser.email}
+                          </div>
+                          <div style={{
+                            marginTop: '8px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            color: '#171717',
+                            background: '#F4F4F5',
+                            padding: '3px 8px',
+                            borderRadius: '999px'
+                          }}>
+                            <CheckCircle2 size={11} />
+                            <span>{currentUser.city || 'Verified Member'}</span>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          <button onClick={() => handleProfileMenuClick('profile')} style={dropdownItemStyle}>
+                            <User size={15} color="#64748B" />
+                            <span>Profile & KYC</span>
+                          </button>
+                          <button onClick={() => handleProfileMenuClick('rentals')} style={dropdownItemStyle}>
+                            <Box size={15} color="#64748B" />
+                            <span>My Rentals</span>
+                          </button>
+                          <button onClick={() => handleProfileMenuClick('equipment')} style={dropdownItemStyle}>
+                            <Layers size={15} color="#64748B" />
+                            <span>My Equipment</span>
+                          </button>
+                          <button onClick={() => handleProfileMenuClick('repairs')} style={dropdownItemStyle}>
+                            <Wrench size={15} color="#64748B" />
+                            <span>Repair Requests</span>
+                          </button>
+                          {isTechnician && (
+                            <button
+                              onClick={() => handleProfileMenuClick('technician')}
+                              style={{
+                                ...dropdownItemStyle,
+                                color: '#171717',
+                                background: '#F4F4F5',
+                                fontWeight: 600
+                              }}
+                            >
+                              <Wrench size={15} color="#171717" />
+                              <span>Technician Profile</span>
+                            </button>
+                          )}
+                          <button onClick={() => handleProfileMenuClick('messages')} style={dropdownItemStyle}>
+                            <MessageSquare size={15} color="#64748B" />
+                            <span>Messages</span>
+                          </button>
+                          <button onClick={() => handleProfileMenuClick('payments')} style={dropdownItemStyle}>
+                            <CreditCard size={15} color="#64748B" />
+                            <span>Payments & Escrow</span>
+                          </button>
+                          <button onClick={() => handleProfileMenuClick('settings')} style={dropdownItemStyle}>
+                            <Settings size={15} color="#64748B" />
+                            <span>Settings</span>
+                          </button>
+                        </div>
+
+                        <div style={{
+                          borderTop: '1px solid #F1F5F9',
+                          paddingTop: '6px',
+                          marginTop: '6px'
+                        }}>
+                          <button
+                            onClick={() => { setProfileDropdownOpen(false); openModal('schemaDoc'); }}
+                            style={{ ...dropdownItemStyle, color: '#64748B', fontSize: '12px' }}
+                          >
+                            <Database size={13} />
+                            <span>Database Schema</span>
+                          </button>
+                          <button
+                            onClick={handleLogout}
+                            style={{ ...dropdownItemStyle, color: '#DC2626', fontWeight: 600 }}
+                          >
+                            <LogOut size={14} color="#DC2626" />
+                            <span>Log Out</span>
+                          </button>
+                        </div>
                       </div>
                     )}
-
-                    <span style={{
-                      fontSize: '12.5px',
+                  </div>
+                </>
+              ) : (
+                <div className="nav-auth-desktop" style={{ display: 'none', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    onClick={() => navigateTo('login')}
+                    className="btn btn-ghost btn-sm"
+                    style={{
+                      height: '36px',
+                      borderRadius: '999px',
+                      fontSize: '13px',
                       fontWeight: 600,
-                      color: '#E2E8F0',
-                      display: 'none'
-                    }} className="nav-profile-name">
-                      {currentUser.name ? currentUser.name.split(' ')[0] : 'Account'}
-                    </span>
-                    <ChevronDown size={13} color="#64748B" />
+                      color: '#334155'
+                    }}
+                  >
+                    Log In
                   </button>
 
-                  <style>{`
-                    @media (min-width: 640px) {
-                      .nav-profile-name {
-                        display: inline !important;
-                      }
-                    }
-                  `}</style>
-
-                  {/* Profile Dropdown */}
-                  {profileDropdownOpen && (
-                    <div style={{
-                      position: 'absolute',
-                      right: 0,
-                      top: '100%',
-                      marginTop: '10px',
-                      background: '#0E1330',
-                      color: '#E2E8F0',
-                      borderRadius: '16px',
-                      boxShadow: '0 16px 48px rgba(0, 0, 0, 0.5)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      width: '270px',
-                      padding: '6px',
-                      zIndex: 1000,
-                      animation: 'modalFadeIn 0.2s ease forwards'
-                    }}>
-                      {/* User Header */}
-                      <div style={{
-                        padding: '12px 14px',
-                        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-                        marginBottom: '4px'
-                      }}>
-                        <div style={{ fontWeight: 800, fontSize: '14px', color: '#F8FAFC' }}>
-                          {currentUser.name}
-                        </div>
-                        <div style={{ fontSize: '11.5px', color: '#64748B', marginTop: '2px' }}>
-                          {currentUser.email}
-                        </div>
-                        <div style={{
-                          marginTop: '8px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          color: '#34D399',
-                          background: 'rgba(16, 185, 129, 0.1)',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          border: '1px solid rgba(16, 185, 129, 0.15)'
-                        }}>
-                          <CheckCircle2 size={11} />
-                          <span>{currentUser.city || 'Verified User'}</span>
-                        </div>
-                      </div>
-
-                      {/* Navigation Links */}
-                      <div style={{ padding: '4px 0' }}>
-                        <button onClick={() => handleProfileMenuClick('profile')} style={dropdownItemStyle}>
-                          <User size={15} color="#64748B" />
-                          <span>Profile & KYC</span>
-                        </button>
-
-                        <button onClick={() => handleProfileMenuClick('rentals')} style={dropdownItemStyle}>
-                          <Box size={15} color="#64748B" />
-                          <span>My Rentals</span>
-                        </button>
-
-                        <button onClick={() => handleProfileMenuClick('equipment')} style={dropdownItemStyle}>
-                          <Layers size={15} color="#64748B" />
-                          <span>My Equipment</span>
-                        </button>
-
-                        <button onClick={() => handleProfileMenuClick('repairs')} style={dropdownItemStyle}>
-                          <Wrench size={15} color="#64748B" />
-                          <span>Repair Requests</span>
-                        </button>
-
-                        {isTechnician && (
-                          <button
-                            onClick={() => handleProfileMenuClick('technician')}
-                            style={{
-                              ...dropdownItemStyle,
-                              color: '#FB923C',
-                              background: 'rgba(249, 115, 22, 0.08)',
-                              fontWeight: 700,
-                              border: '1px solid rgba(249, 115, 22, 0.12)'
-                            }}
-                          >
-                            <Wrench size={15} color="#FB923C" />
-                            <span>Technician Profile</span>
-                          </button>
-                        )}
-
-                        <button onClick={() => handleProfileMenuClick('messages')} style={dropdownItemStyle}>
-                          <MessageSquare size={15} color="#64748B" />
-                          <span>Messages</span>
-                        </button>
-
-                        <button onClick={() => handleProfileMenuClick('payments')} style={dropdownItemStyle}>
-                          <CreditCard size={15} color="#64748B" />
-                          <span>Payments & Escrow</span>
-                        </button>
-
-                        <button onClick={() => handleProfileMenuClick('settings')} style={dropdownItemStyle}>
-                          <Settings size={15} color="#64748B" />
-                          <span>Settings</span>
-                        </button>
-                      </div>
-
-                      {/* Footer */}
-                      <div style={{
-                        borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-                        paddingTop: '6px',
-                        marginTop: '4px'
-                      }}>
-                        <button
-                          onClick={() => { setProfileDropdownOpen(false); openModal('schemaDoc'); }}
-                          style={{
-                            ...dropdownItemStyle,
-                            color: '#64748B',
-                            fontSize: '12px',
-                            gap: '8px'
-                          }}
-                        >
-                          <Database size={13} />
-                          <span>Database Schema (10 Tables)</span>
-                        </button>
-
-                        <button
-                          onClick={handleLogout}
-                          style={{
-                            ...dropdownItemStyle,
-                            color: '#F87171',
-                            fontWeight: 600,
-                            marginTop: '2px'
-                          }}
-                        >
-                          <LogOut size={14} color="#F87171" />
-                          <span>Log Out</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  <button
+                    onClick={() => navigateTo('signup')}
+                    className="btn btn-primary btn-sm"
+                    style={{
+                      height: '36px',
+                      borderRadius: '999px',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      padding: '0 16px'
+                    }}
+                  >
+                    Sign Up
+                  </button>
                 </div>
-              </>
-            ) : (
-              /* Unauthenticated Actions */
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  onClick={() => navigateTo('login')}
-                  className="btn btn-outline btn-sm"
-                  style={{
-                    height: '36px',
-                    borderRadius: '10px',
-                    fontSize: '13px',
-                    fontWeight: 600
-                  }}
-                >
-                  <LogIn size={15} />
-                  <span>Log In</span>
-                </button>
+              )}
 
-                <button
-                  onClick={() => navigateTo('signup')}
-                  className="btn btn-primary btn-sm"
-                  style={{
-                    height: '36px',
-                    borderRadius: '10px',
-                    fontSize: '13px',
-                    fontWeight: 700
-                  }}
-                >
-                  <UserPlus size={15} />
-                  <span>Sign Up</span>
-                </button>
+              {/* Mobile Hamburger */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                style={iconBtnStyle}
+                className="mobile-hamburger-btn"
+                aria-label="Toggle navigation menu"
+              >
+                {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
+              </button>
               </div>
-            )}
+            </div>
+          </header>
 
-            {/* Mobile Hamburger */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              style={{
-                ...iconBtnStyle,
-                color: '#E2E8F0'
-              }}
-              className="mobile-hamburger-btn"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
+          {/* Mobile Navigation Drawer (Floating below pill so logo & nav never overlap) */}
+          {mobileMenuOpen && (
+            <div style={{
+              pointerEvents: 'auto',
+              position: 'absolute',
+              top: '64px',
+              left: 0,
+              right: 0,
+              background: '#FFFFFF',
+              borderRadius: '20px',
+              border: '1px solid #E2E8F0',
+              boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.14)',
+              padding: '14px 16px 18px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              zIndex: 910
+            }}>
+              <button
+                onClick={() => { navigateTo('rent'); setMobileMenuOpen(false); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '11px 14px',
+                  borderRadius: '12px',
+                  background: currentPage === 'rent' ? '#F4F4F5' : '#F7F7F7',
+                  color: currentPage === 'rent' ? '#111111' : '#111827',
+                  fontWeight: 600,
+                  fontSize: '14px'
+                }}
+              >
+                <Box size={17} color="#111111" />
+                <span>Rent Equipment</span>
+              </button>
 
-            <style>{`
-              @media (min-width: 900px) {
-                .mobile-hamburger-btn {
-                  display: none !important;
-                }
-              }
-            `}</style>
-          </div>
+              <button
+                onClick={() => { navigateTo('repairs'); setMobileMenuOpen(false); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '11px 14px',
+                  borderRadius: '12px',
+                  background: currentPage === 'repairs' ? '#F4F4F5' : '#F7F7F7',
+                  color: currentPage === 'repairs' ? '#171717' : '#111827',
+                  fontWeight: 600,
+                  fontSize: '14px'
+                }}
+              >
+                <Wrench size={17} color="#171717" />
+                <span>Repair Services</span>
+              </button>
+
+              <button
+                onClick={handleHowItWorksClick}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '11px 14px',
+                  borderRadius: '12px',
+                  background: '#F7F7F7',
+                  color: '#111827',
+                  fontWeight: 600,
+                  fontSize: '14px'
+                }}
+              >
+                <Layers size={17} color="#64748B" />
+                <span>How It Works</span>
+              </button>
+
+              <button
+                onClick={() => { navigateTo('dashboard'); setMobileMenuOpen(false); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '11px 14px',
+                  borderRadius: '12px',
+                  background: currentPage === 'dashboard' ? '#F4F4F5' : '#F7F7F7',
+                  color: currentPage === 'dashboard' ? '#111111' : '#111827',
+                  fontWeight: 600,
+                  fontSize: '14px'
+                }}
+              >
+                <LayoutDashboard size={17} color="#64748B" />
+                <span>Dashboard</span>
+              </button>
+
+              {currentUser ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '6px' }}>
+                  <button
+                    onClick={() => { openModal('listEquipment'); setMobileMenuOpen(false); }}
+                    className="btn btn-outline btn-sm"
+                    style={{ height: '40px', borderRadius: '12px' }}
+                  >
+                    <PlusCircle size={15} /> List Gear
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (isTechnician) {
+                        navigateTo('dashboard', { tab: 'technician' });
+                      } else {
+                        openModal('becomeTechnician');
+                      }
+                      setMobileMenuOpen(false);
+                    }}
+                    className="btn btn-orange btn-sm"
+                    style={{ height: '40px', borderRadius: '12px' }}
+                  >
+                    <Wrench size={15} /> {isTechnician ? 'Tech Jobs' : 'Become Tech'}
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '6px' }}>
+                  <button
+                    onClick={() => { navigateTo('login'); setMobileMenuOpen(false); }}
+                    className="btn btn-outline btn-sm"
+                    style={{ height: '40px', borderRadius: '12px' }}
+                  >
+                    <LogIn size={15} /> Log In
+                  </button>
+                  <button
+                    onClick={() => { navigateTo('signup'); setMobileMenuOpen(false); }}
+                    className="btn btn-primary btn-sm"
+                    style={{ height: '40px', borderRadius: '12px' }}
+                  >
+                    <UserPlus size={15} /> Sign Up
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
+      </div>
 
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div style={{
-            padding: '16px 20px',
-            background: 'rgba(10, 15, 36, 0.98)',
-            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            borderRadius: '0 0 16px 16px'
-          }}>
-            <button
-              onClick={() => { navigateTo('rent'); setMobileMenuOpen(false); }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '12px 16px',
-                borderRadius: '12px',
-                background: currentPage === 'rent' ? 'rgba(59, 130, 246, 0.1)' : 'rgba(255, 255, 255, 0.03)',
-                color: currentPage === 'rent' ? '#60A5FA' : '#E2E8F0',
-                fontWeight: 600,
-                fontSize: '14px',
-                border: '1px solid ' + (currentPage === 'rent' ? 'rgba(59, 130, 246, 0.15)' : 'transparent')
-              }}
-            >
-              <Box size={18} color="#3B82F6" />
-              <span>Rent Equipment</span>
-            </button>
+      <style>{`
+        /* Navbar Brand Styling & Organic Smooth Join Motion */
+        .navbar-brand-btn {
+          pointer-events: auto;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          cursor: pointer;
+          user-select: none;
+          flex-shrink: 0;
+          outline: none;
+          padding: 6px 4px;
+          text-decoration: none;
+        }
 
-            <button
-              onClick={() => { navigateTo('repairs'); setMobileMenuOpen(false); }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '12px 16px',
-                borderRadius: '12px',
-                background: currentPage === 'repairs' ? 'rgba(249, 115, 22, 0.1)' : 'rgba(255, 255, 255, 0.03)',
-                color: currentPage === 'repairs' ? '#FB923C' : '#E2E8F0',
-                fontWeight: 600,
-                fontSize: '14px',
-                border: '1px solid ' + (currentPage === 'repairs' ? 'rgba(249, 115, 22, 0.15)' : 'transparent')
-              }}
-            >
-              <Wrench size={18} color="#F97316" />
-              <span>Repair Services</span>
-            </button>
+        .navbar-brand-icon {
+          width: 36px;
+          height: 36px;
+          border-radius: 11px;
+          background: #F8FAFC;
+          border: 1px solid #E2E8F0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+          transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+        }
 
-            <button
-              onClick={() => { navigateTo('dashboard'); setMobileMenuOpen(false); }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '12px 16px',
-                borderRadius: '12px',
-                background: currentPage === 'dashboard' ? 'rgba(59, 130, 246, 0.1)' : 'rgba(255, 255, 255, 0.03)',
-                color: currentPage === 'dashboard' ? '#60A5FA' : '#E2E8F0',
-                fontWeight: 600,
-                fontSize: '14px',
-                border: '1px solid ' + (currentPage === 'dashboard' ? 'rgba(59, 130, 246, 0.15)' : 'transparent')
-              }}
-            >
-              <LayoutDashboard size={18} color="#64748B" />
-              <span>User Dashboard</span>
-            </button>
+        .navbar-brand-btn:hover .navbar-brand-icon,
+        .navbar-brand-btn:focus .navbar-brand-icon {
+          transform: rotate(-5deg) scale(1.06);
+          box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+        }
 
-            {currentUser ? (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
-                <button
-                  onClick={() => { openModal('listEquipment'); setMobileMenuOpen(false); }}
-                  className="btn btn-outline"
-                  style={{ fontSize: '13px', height: '40px', borderRadius: '12px' }}
-                >
-                  <PlusCircle size={15} /> List Gear
-                </button>
-                <button
-                  onClick={() => {
-                    if (isTechnician) {
-                      navigateTo('dashboard', { tab: 'technician' });
-                    } else {
-                      openModal('becomeTechnician');
-                    }
-                    setMobileMenuOpen(false);
-                  }}
-                  className="btn btn-orange"
-                  style={{ fontSize: '13px', height: '40px', borderRadius: '12px' }}
-                >
-                  <Wrench size={15} /> {isTechnician ? 'Tech Jobs' : 'Become Tech'}
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
-                <button
-                  onClick={() => { navigateTo('login'); setMobileMenuOpen(false); }}
-                  className="btn btn-outline"
-                  style={{ fontSize: '13px', height: '40px', borderRadius: '12px' }}
-                >
-                  <LogIn size={15} /> Log In
-                </button>
-                <button
-                  onClick={() => { navigateTo('signup'); setMobileMenuOpen(false); }}
-                  className="btn btn-primary"
-                  style={{ fontSize: '13px', height: '40px', borderRadius: '12px' }}
-                >
-                  <UserPlus size={15} /> Sign Up
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </header>
+        .navbar-brand-text {
+          font-family: 'Satisfy', cursive;
+          font-size: clamp(26px, 2.7vw, 31px);
+          font-weight: 400;
+          line-height: 1.1;
+          display: inline-flex;
+          align-items: baseline;
+          position: relative;
+          letter-spacing: -0.01em;
+          white-space: nowrap;
+        }
 
-      {/* Spacer for fixed navbar */}
-      <div style={{ height: '92px' }} />
+        .brand-part-renti {
+          display: inline-block;
+          color: #0F172A;
+          transform: translateX(0);
+          transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+          will-change: transform;
+        }
+
+        .brand-part-pair {
+          display: inline-block;
+          color: #2563EB;
+          transform: translateX(0);
+          transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, text-shadow 0.35s ease;
+          will-change: transform;
+        }
+
+        /* Seamless hover/focus assemble animation */
+        .navbar-brand-btn:hover .brand-part-renti,
+        .navbar-brand-btn:focus .brand-part-renti {
+          animation: rentiJoinMotion 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .navbar-brand-btn:hover .brand-part-pair,
+        .navbar-brand-btn:focus .brand-part-pair {
+          animation: pairJoinMotion 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes rentiJoinMotion {
+          0% {
+            transform: translateX(-16px);
+            opacity: 0.75;
+          }
+          65% {
+            transform: translateX(1.5px);
+            opacity: 1;
+          }
+          100% {
+            transform: translateX(0);
+            opacity: 1;
+          }
+        }
+
+        @keyframes pairJoinMotion {
+          0% {
+            transform: translateX(16px);
+            opacity: 0.75;
+          }
+          65% {
+            transform: translateX(-1.5px);
+            opacity: 1;
+          }
+          100% {
+            transform: translateX(0);
+            opacity: 1;
+            text-shadow: 0 0 16px rgba(37, 99, 235, 0.32);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .navbar-brand-btn:hover .brand-part-renti,
+          .navbar-brand-btn:hover .brand-part-pair,
+          .navbar-brand-btn:hover .navbar-brand-icon {
+            animation: none !important;
+            transform: none !important;
+          }
+        }
+
+        @media (min-width: 920px) {
+          .desktop-nav-center {
+            display: flex !important;
+          }
+          .mobile-hamburger-btn {
+            display: none !important;
+          }
+        }
+        @media (min-width: 640px) {
+          .nav-auth-desktop {
+            display: flex !important;
+          }
+          .nav-profile-name,
+          .nav-search-label {
+            display: inline !important;
+          }
+        }
+        @media (min-width: 1100px) {
+          .nav-desktop-only {
+            display: inline-flex !important;
+          }
+        }
+      `}</style>
+
+      {/* Spacer for fixed floating navbar */}
+      <div style={{ height: '86px' }} />
 
       {/* Mobile Bottom Navigation Bar */}
       <div className="mobile-bottom-nav">

@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { Mail, Lock, ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Wrench, Box } from 'lucide-react';
 
 export default function LoginPage() {
-  const { login, navigateTo, openModal, showToast, intendedDestination } = useApp();
+  const { login, loginWithGoogle, navigateTo, openModal, intendedDestination } = useApp();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,14 +28,14 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleLogin = () => {
-    showToast('Redirecting to Google OAuth authentication...', 'info');
+  const handleGoogleLogin = async () => {
+    await loginWithGoogle();
   };
 
   return (
     <div style={{
       minHeight: 'calc(100vh - 76px)',
-      background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.15) 0%, #050816 100%)',
+      background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(17, 17, 17, 0.15) 0%, #F7F7F7 100%)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -49,7 +49,7 @@ export default function LoginPage() {
         width: '500px',
         height: '500px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(17, 17, 17, 0.12) 0%, transparent 70%)',
         top: '-100px',
         left: '-100px',
         filter: 'blur(60px)',
@@ -60,7 +60,7 @@ export default function LoginPage() {
         width: '400px',
         height: '400px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(249, 115, 22, 0.1) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(17, 17, 17, 0.1) 0%, transparent 70%)',
         bottom: '-100px',
         right: '-50px',
         filter: 'blur(60px)',
@@ -71,12 +71,12 @@ export default function LoginPage() {
       <div style={{
         width: '100%',
         maxWidth: '1000px',
-        background: 'rgba(14, 19, 48, 0.85)',
+        background: '#FFFFFF',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         borderRadius: '24px',
         border: '1px solid rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.6)',
+        boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12)',
         display: 'grid',
         gridTemplateColumns: '1.05fr 1fr',
         overflow: 'hidden',
@@ -86,14 +86,14 @@ export default function LoginPage() {
 
         {/* LEFT COLUMN: RentiPair Brand & Value Proposition */}
         <div style={{
-          background: 'linear-gradient(145deg, rgba(10, 15, 36, 0.95) 0%, rgba(14, 19, 48, 0.85) 100%)',
+          background: '#FFFFFF 0%, #FFFFFF 100%)',
           padding: '48px 40px',
-          color: '#FFFFFF',
+          color: '#111827',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           position: 'relative',
-          borderRight: '1px solid rgba(255, 255, 255, 0.08)'
+          borderRight: '1px solid #E2E8F0'
         }}>
           <div>
             {/* Logo & Brand Header */}
@@ -102,16 +102,16 @@ export default function LoginPage() {
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                background: '#0E1330',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                background: '#FFFFFF',
+                border: '1px solid #E2E8F0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 boxShadow: '0 4px 14px rgba(0,0,0,0.3)'
               }}>
                 <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
-                  <path d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14" stroke="#3B82F6" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34" stroke="#F97316" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14" stroke="#111111" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34" stroke="#171717" strokeWidth="4.2" strokeLinecap="round" />
                   <circle cx="24" cy="24" r="3" fill="#FFFFFF" />
                 </svg>
               </div>
@@ -121,10 +121,10 @@ export default function LoginPage() {
                   fontFamily: 'var(--font-heading)',
                   fontSize: '22px',
                   fontWeight: 800,
-                  color: '#FFFFFF',
+                  color: '#111827',
                   letterSpacing: '-0.02em'
                 }}>
-                  Renti<span style={{ color: '#3B82F6' }}>Pair</span>
+                  Renti<span style={{ color: '#111111' }}>Pair</span>
                 </span>
                 <div style={{ fontSize: '11px', color: '#94A3B8', fontWeight: 500 }}>
                   Rent it. Repair it. RentiPair it.
@@ -138,7 +138,7 @@ export default function LoginPage() {
               fontWeight: 800,
               lineHeight: 1.3,
               marginBottom: '14px',
-              color: '#FFFFFF'
+              color: '#111827'
             }}>
               Your complete equipment rental and repair hub.
             </h2>
@@ -153,13 +153,13 @@ export default function LoginPage() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(59, 130, 246, 0.15)',
+                  background: 'rgba(17, 17, 17, 0.15)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <Box size={17} color="#60A5FA" />
+                  <Box size={17} color="#111111" />
                 </div>
                 <div>
                   <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#F1F5F9' }}>Verified Tech & Camera Gear</div>
@@ -172,13 +172,13 @@ export default function LoginPage() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(249, 115, 22, 0.15)',
+                  background: 'rgba(17, 17, 17, 0.15)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <Wrench size={17} color="#FB923C" />
+                  <Wrench size={17} color="#171717" />
                 </div>
                 <div>
                   <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#F1F5F9' }}>Triple-Verified Technicians</div>
@@ -197,7 +197,7 @@ export default function LoginPage() {
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <ShieldCheck size={17} color="#34D399" />
+                  <ShieldCheck size={17} color="#171717" />
                 </div>
                 <div>
                   <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#F1F5F9' }}>Dynamic Multi-Capability Account</div>
@@ -210,7 +210,7 @@ export default function LoginPage() {
           <div style={{
             marginTop: '36px',
             paddingTop: '20px',
-            borderTop: '1px solid rgba(255,255,255,0.08)',
+            borderTop: '1px solid #E2E8F0',
             fontSize: '11.5px',
             color: '#64748B'
           }}>
@@ -224,13 +224,13 @@ export default function LoginPage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          background: 'rgba(10, 15, 36, 0.95)'
+          background: '#F7F7F7'
         }}>
           <div style={{ marginBottom: '24px' }}>
             <h1 style={{
               fontSize: '26px',
               fontWeight: 800,
-              color: '#FFFFFF',
+              color: '#111827',
               letterSpacing: '-0.02em',
               marginBottom: '6px'
             }}>
@@ -244,8 +244,8 @@ export default function LoginPage() {
           {/* Intended Destination Context Banner */}
           {intendedDestination && (
             <div style={{
-              background: 'rgba(59, 130, 246, 0.12)',
-              border: '1.5px solid rgba(59, 130, 246, 0.4)',
+              background: 'rgba(17, 17, 17, 0.12)',
+              border: '1.5px solid rgba(17, 17, 17, 0.4)',
               borderRadius: '12px',
               padding: '12px 14px',
               marginBottom: '18px',
@@ -253,7 +253,7 @@ export default function LoginPage() {
               alignItems: 'center',
               gap: '10px'
             }}>
-              <AlertCircle size={20} color="#60A5FA" style={{ flexShrink: 0 }} />
+              <AlertCircle size={20} color="#111111" style={{ flexShrink: 0 }} />
               <div style={{ fontSize: '13px', color: '#BFDBFE', lineHeight: 1.4 }}>
                 {intendedDestination.modal === 'listEquipment' && (
                   <span><strong>Action Required:</strong> Please log in to list your equipment. Your listing form will open immediately after login.</span>
@@ -276,7 +276,7 @@ export default function LoginPage() {
             padding: '12px 14px',
             marginBottom: '20px'
           }}>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#F87171', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#DC2626', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
               🛡️ Admin Verification & Management Access
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -312,7 +312,7 @@ export default function LoginPage() {
               border: '1px solid rgba(239, 68, 68, 0.3)',
               borderRadius: '10px',
               padding: '12px 14px',
-              color: '#F87171',
+              color: '#DC2626',
               fontSize: '13px',
               display: 'flex',
               alignItems: 'center',
@@ -327,7 +327,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             {/* Email Field */}
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#E2E8F0', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#111827', marginBottom: '6px' }}>
                 Email Address
               </label>
               <div style={{ position: 'relative' }}>
@@ -343,9 +343,9 @@ export default function LoginPage() {
                     paddingLeft: '40px',
                     height: '44px',
                     borderRadius: '10px',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    background: 'rgba(14, 19, 48, 0.8)',
-                    color: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    background: '#FFFFFF',
+                    color: '#111827',
                     fontSize: '14px'
                   }}
                 />
@@ -355,7 +355,7 @@ export default function LoginPage() {
             {/* Password Field */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 700, color: '#E2E8F0' }}>
+                <label style={{ fontSize: '13px', fontWeight: 700, color: '#111827' }}>
                   Password
                 </label>
                 <button
@@ -364,7 +364,7 @@ export default function LoginPage() {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#60A5FA',
+                    color: '#111111',
                     fontSize: '12.5px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -387,9 +387,9 @@ export default function LoginPage() {
                     paddingLeft: '40px',
                     height: '44px',
                     borderRadius: '10px',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    background: 'rgba(14, 19, 48, 0.8)',
-                    color: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    background: '#FFFFFF',
+                    color: '#111827',
                     fontSize: '14px'
                   }}
                 />
@@ -409,7 +409,7 @@ export default function LoginPage() {
                 fontWeight: 700,
                 marginTop: '4px',
                 justifyContent: 'center',
-                boxShadow: '0 0 25px rgba(59, 130, 246, 0.35)'
+                boxShadow: '0 0 25px rgba(17, 17, 17, 0.35)'
               }}
             >
               {loading ? 'Authenticating...' : 'Log In'}
@@ -418,8 +418,8 @@ export default function LoginPage() {
 
             {/* Google OAuth Option */}
             <div style={{ position: 'relative', textAlign: 'center', margin: '8px 0' }}>
-              <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '1px', background: 'rgba(255, 255, 255, 0.08)' }} />
-              <span style={{ position: 'relative', background: 'rgba(10, 15, 36, 0.95)', padding: '0 12px', fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
+              <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '1px', background: '#E2E8F0' }} />
+              <span style={{ position: 'relative', background: '#F7F7F7', padding: '0 12px', fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
                 OR
               </span>
             </div>
@@ -431,9 +431,9 @@ export default function LoginPage() {
                 width: '100%',
                 height: '44px',
                 borderRadius: '10px',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                background: 'rgba(255, 255, 255, 0.04)',
-                color: '#E2E8F0',
+                border: '1px solid #E2E8F0',
+                background: '#F7F7F7',
+                color: '#111827',
                 fontSize: '13.5px',
                 fontWeight: 600,
                 display: 'flex',
@@ -462,7 +462,7 @@ export default function LoginPage() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#60A5FA',
+                color: '#111111',
                 fontWeight: 700,
                 cursor: 'pointer',
                 padding: 0

@@ -51,7 +51,7 @@ export default function SignupPage() {
   return (
     <div style={{
       minHeight: 'calc(100vh - 76px)',
-      background: 'linear-gradient(135deg, #0B1533 0%, #0F1D46 50%, #080F26 100%)',
+      background: '#F7F7F7',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -75,7 +75,7 @@ export default function SignupPage() {
         maxWidth: '560px',
         background: '#FFFFFF',
         borderRadius: '24px',
-        boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.4)',
+        boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12)',
         padding: '40px',
         position: 'relative',
         zIndex: 10
@@ -89,7 +89,7 @@ export default function SignupPage() {
             background: '#EEF4FF',
             padding: '4px 12px',
             borderRadius: '999px',
-            color: '#1677FF',
+            color: '#111111',
             fontSize: '12px',
             fontWeight: 700,
             marginBottom: '12px'
@@ -100,7 +100,7 @@ export default function SignupPage() {
           <h1 style={{
             fontSize: '28px',
             fontWeight: 800,
-            color: '#0B1533',
+            color: '#F7F7F7',
             letterSpacing: '-0.02em',
             marginBottom: '6px'
           }}>
@@ -298,7 +298,7 @@ export default function SignupPage() {
               fontWeight: 700,
               marginTop: '8px',
               justifyContent: 'center',
-              background: '#1677FF'
+              background: '#111111'
             }}
           >
             {loading ? 'Creating Account...' : 'Create Account'}
@@ -314,7 +314,7 @@ export default function SignupPage() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#1677FF',
+              color: '#111111',
               fontWeight: 700,
               cursor: 'pointer',
               padding: 0

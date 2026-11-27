@@ -17,7 +17,7 @@ export default function CompareDock() {
       background: 'rgba(11, 21, 51, 0.95)',
       backdropFilter: 'blur(16px)',
       WebkitBackdropFilter: 'blur(16px)',
-      border: '1.5px solid rgba(255, 255, 255, 0.15)',
+      border: '1.5px solid #E2E8F0',
       borderRadius: '20px',
       padding: '10px 16px',
       boxShadow: '0 18px 40px -10px rgba(11, 21, 51, 0.5)',
@@ -28,12 +28,12 @@ export default function CompareDock() {
       animation: 'modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards'
     }}>
       {/* Icon & Count */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#FFFFFF' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#111827' }}>
         <div style={{
           width: '32px',
           height: '32px',
           borderRadius: '8px',
-          background: '#1677FF',
+          background: '#111111',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
@@ -76,7 +76,7 @@ export default function CompareDock() {
                 width: '16px',
                 height: '16px',
                 background: 'rgba(0,0,0,0.6)',
-                color: '#FFFFFF',
+                color: '#111827',
                 borderRadius: '0 0 0 6px',
                 display: 'flex',
                 alignItems: 'center',

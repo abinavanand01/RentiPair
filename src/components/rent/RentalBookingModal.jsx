@@ -102,7 +102,7 @@ export default function RentalBookingModal() {
         style={{
           padding: '28px',
           maxWidth: '600px',
-          background: '#0E1330',
+          background: '#FFFFFF',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.7)'
         }}
@@ -110,10 +110,10 @@ export default function RentalBookingModal() {
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
           <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#3B82F6', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#111111', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               STEP {step} OF 3 • RENTAL CHECKOUT
             </div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827' }}>
               {step === 4 ? 'Rental Order Confirmed!' : 'Complete Rental Booking'}
             </h3>
           </div>
@@ -132,7 +132,7 @@ export default function RentalBookingModal() {
                   flex: 1,
                   height: '4px',
                   borderRadius: '2px',
-                  background: step >= s ? '#3B82F6' : 'rgba(255, 255, 255, 0.08)',
+                  background: step >= s ? '#111111' : '#E2E8F0',
                   transition: 'background 0.2s'
                 }}
               />
@@ -148,17 +148,17 @@ export default function RentalBookingModal() {
               gap: '14px',
               padding: '14px',
               borderRadius: '12px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: '#F7F7F7',
+              border: '1px solid #E2E8F0',
               marginBottom: '20px'
             }}>
               <div style={{ width: '64px', height: '64px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, background: '#0F172A' }}>
                 <EquipmentImage item={item} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: '14.5px', color: '#FFFFFF' }}>{item.title}</div>
+                <div style={{ fontWeight: 700, fontSize: '14.5px', color: '#111827' }}>{item.title}</div>
                 <div style={{ fontSize: '12.5px', color: '#94A3B8' }}>{item.category} • ₹{item.dailyRate}/day</div>
-                <div style={{ fontSize: '12px', color: '#34D399', fontWeight: 600 }}>Owner: {item.owner?.name || 'Verified Owner'}</div>
+                <div style={{ fontSize: '12px', color: '#171717', fontWeight: 600 }}>Owner: {item.owner?.name || 'Verified Owner'}</div>
               </div>
             </div>
 
@@ -178,7 +178,7 @@ export default function RentalBookingModal() {
               }}>
                 <Sparkles size={18} color="#A78BFA" style={{ flexShrink: 0 }} />
                 <div>
-                  <strong style={{ color: '#FFFFFF' }}>Rent-to-Buy Eligible:</strong> 70% of this rental fee can be credited towards outright buyout (Purchase Price: ₹{purchasePrice.toLocaleString()}).
+                  <strong style={{ color: '#111827' }}>Rent-to-Buy Eligible:</strong> 70% of this rental fee can be credited towards outright buyout (Purchase Price: ₹{purchasePrice.toLocaleString()}).
                 </div>
               </div>
             )}
@@ -190,21 +190,21 @@ export default function RentalBookingModal() {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '12px 16px',
-                background: 'rgba(59, 130, 246, 0.1)',
+                background: 'rgba(17, 17, 17, 0.1)',
                 borderRadius: '10px',
-                border: '1px solid rgba(59, 130, 246, 0.25)'
+                border: '1px solid rgba(17, 17, 17, 0.25)'
               }}>
                 <div>
                   <div style={{ fontSize: '11px', color: '#93C5FD', fontWeight: 600 }}>START DATE</div>
-                  <div style={{ fontWeight: 700, color: '#FFFFFF' }}>{startDateStr} (Today)</div>
+                  <div style={{ fontWeight: 700, color: '#111827' }}>{startDateStr} (Today)</div>
                 </div>
-                <ArrowRight size={16} color="#60A5FA" />
+                <ArrowRight size={16} color="#111111" />
                 <div>
                   <div style={{ fontSize: '11px', color: '#93C5FD', fontWeight: 600 }}>RETURN BY</div>
-                  <div style={{ fontWeight: 700, color: '#FFFFFF' }}>{endDateStr}</div>
+                  <div style={{ fontWeight: 700, color: '#111827' }}>{endDateStr}</div>
                 </div>
                 <div style={{
-                  background: '#3B82F6',
+                  background: '#111111',
                   color: '#FFFFFF',
                   padding: '4px 10px',
                   borderRadius: '6px',
@@ -229,13 +229,13 @@ export default function RentalBookingModal() {
               ) : (
                 <div style={{
                   padding: '12px',
-                  background: 'rgba(255, 255, 255, 0.03)',
+                  background: '#F7F7F7',
                   borderRadius: '10px',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid #E2E8F0',
                   fontSize: '13px',
-                  color: '#CBD5E1'
+                  color: '#475569'
                 }}>
-                  📍 <strong style={{ color: '#FFFFFF' }}>Self Pickup Location:</strong> {item.location} (Detailed address & owner contact shared upon payment confirmation)
+                  📍 <strong style={{ color: '#111827' }}>Self Pickup Location:</strong> {item.location} (Detailed address & owner contact shared upon payment confirmation)
                 </div>
               )}
             </div>
@@ -256,9 +256,9 @@ export default function RentalBookingModal() {
           <div>
             {/* Optional Damage Protection Option Card */}
             <div style={{
-              background: damageProtection ? 'rgba(6, 182, 212, 0.1)' : 'rgba(255, 255, 255, 0.03)',
+              background: damageProtection ? 'rgba(17, 17, 17, 0.1)' : '#F7F7F7',
               borderRadius: '12px',
-              border: damageProtection ? '1.5px solid rgba(6, 182, 212, 0.4)' : '1px solid rgba(255, 255, 255, 0.08)',
+              border: damageProtection ? '1.5px solid rgba(17, 17, 17, 0.4)' : '1px solid #E2E8F0',
               padding: '16px',
               marginBottom: '16px',
               transition: 'all 0.2s'
@@ -268,15 +268,15 @@ export default function RentalBookingModal() {
                   type="checkbox"
                   checked={damageProtection}
                   onChange={e => setDamageProtection(e.target.checked)}
-                  style={{ marginTop: '3px', accentColor: '#06B6D4', width: '17px', height: '17px' }}
+                  style={{ marginTop: '3px', accentColor: '#404040', width: '17px', height: '17px' }}
                 />
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontWeight: 800, fontSize: '14px', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <ShieldCheck size={16} color="#06B6D4" />
+                    <div style={{ fontWeight: 800, fontSize: '14px', color: '#111827', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <ShieldCheck size={16} color="#404040" />
                       Add RentiPair Damage Protection
                     </div>
-                    <span style={{ fontWeight: 800, color: '#06B6D4', fontSize: '14px' }}>+₹79</span>
+                    <span style={{ fontWeight: 800, color: '#404040', fontSize: '14px' }}>+₹79</span>
                   </div>
                   <p style={{ fontSize: '12px', color: '#94A3B8', margin: '6px 0 0', lineHeight: 1.45 }}>
                     <strong>Covers:</strong> Accidental drops, liquid spills, minor casing scratches, component faults up to ₹25,000.
@@ -288,7 +288,7 @@ export default function RentalBookingModal() {
                     marginTop: '8px',
                     padding: '6px 10px',
                     borderRadius: '6px',
-                    background: 'rgba(6, 182, 212, 0.1)',
+                    background: 'rgba(17, 17, 17, 0.1)',
                     fontSize: '10.5px',
                     color: '#67E8F9',
                     lineHeight: 1.3
@@ -316,60 +316,60 @@ export default function RentalBookingModal() {
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}>
                   <GraduationCap size={16} /> 🎓 Student Verified Discount Applied ({studentDiscountPct}%)
                 </span>
-                <span style={{ fontWeight: 800, color: '#34D399' }}>-₹{studentDiscountAmount}</span>
+                <span style={{ fontWeight: 800, color: '#171717' }}>-₹{studentDiscountAmount}</span>
               </div>
             )}
 
             {/* Itemized Order Summary */}
             <div style={{
-              background: 'rgba(255, 255, 255, 0.03)',
+              background: '#F7F7F7',
               borderRadius: '12px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: '1px solid #E2E8F0',
               padding: '16px',
               marginBottom: '18px'
             }}>
-              <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#FFFFFF', marginBottom: '12px' }}>
+              <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#111827', marginBottom: '12px' }}>
                 Itemized Checkout Summary
               </h4>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#94A3B8', marginBottom: '8px' }}>
                 <span>Equipment Rental ({data.durationDays} days @ ₹{item.dailyRate})</span>
-                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>₹{data.rentalFee}</span>
+                <span style={{ fontWeight: 600, color: '#111827' }}>₹{data.rentalFee}</span>
               </div>
 
               {isStudentEligible && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#34D399', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#171717', marginBottom: '8px' }}>
                   <span>Student Discount ({studentDiscountPct}%)</span>
                   <span style={{ fontWeight: 700 }}>-₹{studentDiscountAmount}</span>
                 </div>
               )}
 
               {damageProtection && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#06B6D4', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#404040', marginBottom: '8px' }}>
                   <span>RentiPair Damage Protection</span>
                   <span style={{ fontWeight: 700 }}>₹79</span>
                 </div>
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#94A3B8', marginBottom: '8px' }}>
-                <span style={{ color: '#34D399', fontWeight: 600 }}>Refundable Security Deposit (Held in Escrow)</span>
-                <span style={{ fontWeight: 700, color: '#34D399' }}>₹{data.securityDeposit}</span>
+                <span style={{ color: '#171717', fontWeight: 600 }}>Refundable Security Deposit (Held in Escrow)</span>
+                <span style={{ fontWeight: 700, color: '#171717' }}>₹{data.securityDeposit}</span>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#94A3B8', marginBottom: '8px' }}>
                 <span>Platform Trust & Guarantee Fee</span>
-                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>₹{data.platformFee}</span>
+                <span style={{ fontWeight: 600, color: '#111827' }}>₹{data.platformFee}</span>
               </div>
 
               {data.deliveryFee > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#94A3B8', marginBottom: '8px' }}>
                   <span>Doorstep Courier Fee</span>
-                  <span style={{ fontWeight: 600, color: '#FFFFFF' }}>₹{data.deliveryFee}</span>
+                  <span style={{ fontWeight: 600, color: '#111827' }}>₹{data.deliveryFee}</span>
                 </div>
               )}
 
               <div style={{
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid #E2E8F0',
                 paddingTop: '10px',
                 marginTop: '10px',
                 display: 'flex',
@@ -377,10 +377,10 @@ export default function RentalBookingModal() {
                 alignItems: 'center'
               }}>
                 <div>
-                  <span style={{ fontWeight: 800, fontSize: '15px', color: '#FFFFFF', display: 'block' }}>Total Payable Now</span>
-                  <span style={{ fontSize: '11px', color: '#34D399' }}>Includes ₹{data.securityDeposit} refundable deposit</span>
+                  <span style={{ fontWeight: 800, fontSize: '15px', color: '#111827', display: 'block' }}>Total Payable Now</span>
+                  <span style={{ fontSize: '11px', color: '#171717' }}>Includes ₹{data.securityDeposit} refundable deposit</span>
                 </div>
-                <span style={{ fontWeight: 800, fontSize: '22px', color: '#3B82F6' }}>₹{netTotalPayable}</span>
+                <span style={{ fontWeight: 800, fontSize: '22px', color: '#111111' }}>₹{netTotalPayable}</span>
               </div>
             </div>
 
@@ -396,7 +396,7 @@ export default function RentalBookingModal() {
               fontSize: '12.5px',
               color: '#6EE7B7'
             }}>
-              <ShieldCheck size={20} color="#34D399" style={{ flexShrink: 0 }} />
+              <ShieldCheck size={20} color="#171717" style={{ flexShrink: 0 }} />
               <div>
                 <strong>Deposit Safety:</strong> ₹{data.securityDeposit} is placed in a secure bank escrow account. If returned undamaged as verified by the checklist, it is refunded automatically.
               </div>
@@ -434,8 +434,8 @@ export default function RentalBookingModal() {
                   gap: '12px',
                   padding: '12px 14px',
                   borderRadius: '10px',
-                  border: paymentMethod === 'upi' ? '2px solid #3B82F6' : '1px solid rgba(255, 255, 255, 0.1)',
-                  background: paymentMethod === 'upi' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                  border: paymentMethod === 'upi' ? '2px solid #111111' : '1px solid rgba(255, 255, 255, 0.1)',
+                  background: paymentMethod === 'upi' ? 'rgba(17, 17, 17, 0.15)' : '#F7F7F7',
                   cursor: 'pointer'
                 }}>
                   <input
@@ -443,11 +443,11 @@ export default function RentalBookingModal() {
                     name="pay"
                     checked={paymentMethod === 'upi'}
                     onChange={() => setPaymentMethod('upi')}
-                    style={{ accentColor: '#3B82F6' }}
+                    style={{ accentColor: '#111111' }}
                   />
-                  <Smartphone size={20} color="#3B82F6" />
+                  <Smartphone size={20} color="#111111" />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#FFFFFF' }}>UPI (Instant / Zero Fee)</div>
+                    <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#111827' }}>UPI (Instant / Zero Fee)</div>
                     <div style={{ fontSize: '11.5px', color: '#94A3B8' }}>Google Pay, PhonePe, Paytm, BHIM</div>
                   </div>
                 </label>
@@ -458,8 +458,8 @@ export default function RentalBookingModal() {
                   gap: '12px',
                   padding: '12px 14px',
                   borderRadius: '10px',
-                  border: paymentMethod === 'card' ? '2px solid #3B82F6' : '1px solid rgba(255, 255, 255, 0.1)',
-                  background: paymentMethod === 'card' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                  border: paymentMethod === 'card' ? '2px solid #111111' : '1px solid rgba(255, 255, 255, 0.1)',
+                  background: paymentMethod === 'card' ? 'rgba(17, 17, 17, 0.15)' : '#F7F7F7',
                   cursor: 'pointer'
                 }}>
                   <input
@@ -467,11 +467,11 @@ export default function RentalBookingModal() {
                     name="pay"
                     checked={paymentMethod === 'card'}
                     onChange={() => setPaymentMethod('card')}
-                    style={{ accentColor: '#3B82F6' }}
+                    style={{ accentColor: '#111111' }}
                   />
-                  <CreditCard size={20} color="#3B82F6" />
+                  <CreditCard size={20} color="#111111" />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#FFFFFF' }}>Credit / Debit Card</div>
+                    <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#111827' }}>Credit / Debit Card</div>
                     <div style={{ fontSize: '11.5px', color: '#94A3B8' }}>Visa, MasterCard, RuPay</div>
                   </div>
                 </label>
@@ -500,7 +500,7 @@ export default function RentalBookingModal() {
               color: '#94A3B8',
               marginBottom: '20px'
             }}>
-              <Lock size={13} color="#34D399" /> 256-Bit SSL Encrypted Escrow Transaction
+              <Lock size={13} color="#171717" /> 256-Bit SSL Encrypted Escrow Transaction
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -535,34 +535,34 @@ export default function RentalBookingModal() {
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              border: '2px solid #10B981',
+              border: '2px solid #171717',
               boxShadow: '0 0 25px rgba(16, 185, 129, 0.35)'
             }}>
-              <CheckCircle size={36} color="#10B981" />
+              <CheckCircle size={36} color="#171717" />
             </div>
 
-            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#FFFFFF', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
               Rental Confirmed!
             </h3>
 
             <p style={{ fontSize: '14px', color: '#94A3B8', marginBottom: '20px' }}>
-              Order ID: <strong style={{ color: '#FFFFFF' }}>#{createdOrder?.id}</strong><br />
-              Status: <span style={{ color: '#34D399', fontWeight: 700 }}>ACTIVE</span> • Escrow Deposit ₹{data.securityDeposit} Safely Secured
+              Order ID: <strong style={{ color: '#111827' }}>#{createdOrder?.id}</strong><br />
+              Status: <span style={{ color: '#171717', fontWeight: 700 }}>ACTIVE</span> • Escrow Deposit ₹{data.securityDeposit} Safely Secured
             </p>
 
             <div style={{
-              background: 'rgba(255, 255, 255, 0.03)',
+              background: '#F7F7F7',
               borderRadius: '12px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: '1px solid #E2E8F0',
               padding: '16px',
               textAlign: 'left',
               fontSize: '13px',
               marginBottom: '24px'
             }}>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#FFFFFF' }}>Item:</strong> <span style={{ color: '#CBD5E1' }}>{item.title}</span></div>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#FFFFFF' }}>Return Deadline:</strong> <span style={{ color: '#CBD5E1' }}>{endDateStr}</span></div>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#FFFFFF' }}>Owner Handover Contact:</strong> <span style={{ color: '#CBD5E1' }}>{item.owner?.name || 'Verified Owner'} (+91 98401 22890)</span></div>
-              <div><strong style={{ color: '#FFFFFF' }}>Tracking ID:</strong> <code style={{ color: '#60A5FA' }}>{createdOrder?.trackingId}</code></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Item:</strong> <span style={{ color: '#475569' }}>{item.title}</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Return Deadline:</strong> <span style={{ color: '#475569' }}>{endDateStr}</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Owner Handover Contact:</strong> <span style={{ color: '#475569' }}>{item.owner?.name || 'Verified Owner'} (+91 98401 22890)</span></div>
+              <div><strong style={{ color: '#FFFFFF' }}>Tracking ID:</strong> <code style={{ color: '#111111' }}>{createdOrder?.trackingId}</code></div>
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>

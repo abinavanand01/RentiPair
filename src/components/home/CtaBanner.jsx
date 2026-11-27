@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { PlusCircle, Wrench, ArrowRight, ShieldCheck, DollarSign } from 'lucide-react';
+import { PlusCircle, Wrench } from 'lucide-react';
 
 export default function CtaBanner() {
   const { openModal } = useApp();
@@ -8,96 +8,70 @@ export default function CtaBanner() {
   return (
     <section style={{
       padding: '64px 0',
-      background: 'linear-gradient(135deg, #0B1533 0%, #111D42 60%, #0F1A3A 100%)',
-      position: 'relative',
-      overflow: 'hidden'
+      background: '#FFFFFF'
     }}>
-      <div style={{
-        position: 'absolute',
-        top: 0,
-        right: '10%',
-        width: '360px',
-        height: '360px',
-        background: 'radial-gradient(circle, rgba(22, 119, 255, 0.12) 0%, transparent 70%)',
-        filter: 'blur(50px)',
-        pointerEvents: 'none'
-      }} />
-
-      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+      <div className="container">
         <div style={{
-          background: 'rgba(255, 255, 255, 0.04)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          borderRadius: '20px',
+          background: '#F4F4F5',
+          border: '1px solid #E5E5E5',
+          borderRadius: '24px',
           padding: 'clamp(28px, 4vw, 48px)',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '32px',
+          gap: '28px',
           alignItems: 'center'
         }}>
-          {/* Left Text */}
+          {/* Left Copy */}
           <div>
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              color: '#FF7A00',
-              fontSize: '11.5px',
+            <span style={{
+              display: 'inline-block',
+              fontSize: '12px',
               fontWeight: 700,
+              color: '#111111',
               textTransform: 'uppercase',
-              letterSpacing: '0.04em',
+              letterSpacing: '0.06em',
               marginBottom: '10px'
             }}>
-              <DollarSign size={14} /> MONETIZE YOUR IDLE TECH & EXPERTISE
-            </div>
+              Grow With RentiPair
+            </span>
 
             <h2 style={{
-              fontSize: 'clamp(24px, 3.2vw, 36px)',
+              fontSize: 'clamp(24px, 3vw, 34px)',
               fontWeight: 800,
-              color: '#FFFFFF',
+              color: '#111827',
               lineHeight: 1.2,
               marginBottom: '12px'
             }}>
-              Have equipment? Rent it out.<br />
-              <span style={{
-                background: 'linear-gradient(90deg, #60A5FA 0%, #FF8A3D 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent'
-              }}>
-                Have a skill? Become a technician.
-              </span>
+              Have equipment? Rent it out.
+              <br />
+              <span style={{ color: '#111111' }}>Have a skill?</span> Become a technician.
             </h2>
 
-            <p style={{ fontSize: '14.5px', color: '#94A3B8', lineHeight: 1.55, maxWidth: '500px' }}>
-              Turn your scientific calculators, cameras, and dev boards into monthly passive income, or offer certified electronics repair services with zero upfront listing fees.
+            <p style={{ fontSize: '14.5px', color: '#475569', lineHeight: 1.6, maxWidth: '480px' }}>
+              Turn idle tech gear into steady rental income, or offer certified electronics repair services to customers near you.
             </p>
           </div>
 
-          {/* Right Dual Action Cards */}
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '14px'
-          }}>
-            {/* Card 1: Equipment Owner */}
+          {/* Right Action Cards */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '14px',
-              padding: '18px',
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '16px',
+              padding: '18px 20px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '14px',
-              flexWrap: 'wrap'
+              flexWrap: 'wrap',
+              boxShadow: 'var(--shadow-xs)'
             }}>
               <div>
-                <div style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '3px' }}>
-                  List Equipment
+                <div style={{ fontSize: '15.5px', fontWeight: 700, color: '#111827', marginBottom: '2px' }}>
+                  List Your Equipment
                 </div>
-                <div style={{ fontSize: '12.5px', color: '#94A3B8' }}>
-                  Earn ₹5,000 – ₹45,000/mo renting out idle tech
+                <div style={{ fontSize: '13px', color: '#64748B' }}>
+                  Escrow-backed rentals with zero upfront listing fees
                 </div>
               </div>
 
@@ -106,28 +80,28 @@ export default function CtaBanner() {
                 className="btn btn-primary btn-sm"
               >
                 <PlusCircle size={15} />
-                <span>List an Item</span>
+                <span>List Equipment</span>
               </button>
             </div>
 
-            {/* Card 2: Technician */}
             <div style={{
-              background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '14px',
-              padding: '18px',
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '16px',
+              padding: '18px 20px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '14px',
-              flexWrap: 'wrap'
+              flexWrap: 'wrap',
+              boxShadow: 'var(--shadow-xs)'
             }}>
               <div>
-                <div style={{ fontSize: '15px', fontWeight: 700, color: '#FFFFFF', marginBottom: '3px' }}>
-                  Join as Technician
+                <div style={{ fontSize: '15.5px', fontWeight: 700, color: '#111827', marginBottom: '2px' }}>
+                  Become a Technician
                 </div>
-                <div style={{ fontSize: '12.5px', color: '#94A3B8' }}>
-                  Direct client bookings with secure payouts
+                <div style={{ fontSize: '13px', color: '#64748B' }}>
+                  Direct client bookings with verified profile badge
                 </div>
               </div>
 
@@ -136,7 +110,7 @@ export default function CtaBanner() {
                 className="btn btn-orange btn-sm"
               >
                 <Wrench size={15} />
-                <span>Onboard Now</span>
+                <span>Apply Now</span>
               </button>
             </div>
           </div>

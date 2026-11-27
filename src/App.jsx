@@ -37,13 +37,14 @@ import RepairMarketplace from './components/repairs/RepairMarketplace';
 import TechnicianProfileModal from './components/repairs/TechnicianProfileModal';
 import RepairBookingModal from './components/repairs/RepairBookingModal';
 import BecomeTechnicianModal from './components/repairs/BecomeTechnicianModal';
+import BecomeSellerModal from './components/seller/BecomeSellerModal';
 
 // Dashboards
 import UserDashboard from './components/dashboard/UserDashboard';
 import AdminDashboard from './components/admin/AdminDashboard';
 
 function MainApp() {
-  const { currentPage, currentUser, authLoading } = useApp();
+  const { currentPage, currentUser, isMasterAdmin } = useApp();
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -81,7 +82,7 @@ function MainApp() {
 
         {/* Protected Admin Route */}
         {currentPage === 'admin' && (
-          currentUser?.isAdmin ? <AdminDashboard /> : <LoginPage />
+          isMasterAdmin ? <AdminDashboard /> : <UserDashboard />
         )}
       </main>
 
@@ -95,6 +96,7 @@ function MainApp() {
       <TechnicianProfileModal />
       <RepairBookingModal />
       <BecomeTechnicianModal />
+      <BecomeSellerModal />
       <ForgotPasswordModal />
       <CompareModal />
       <ChatModal />

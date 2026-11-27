@@ -40,15 +40,15 @@ export default function CompareModal() {
           padding: 0,
           overflow: 'hidden',
           background: 'linear-gradient(180deg, #0B1028 0%, #060919 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(59, 130, 246, 0.15)',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12), 0 0 40px rgba(17, 17, 17, 0.15)',
           borderRadius: '20px'
         }}
       >
         {/* Modal Header */}
         <div style={{
           padding: '18px 26px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid #E2E8F0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -59,7 +59,7 @@ export default function CompareModal() {
             <div style={{ fontSize: '11px', fontWeight: 800, color: '#38BDF8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               SIDE-BY-SIDE EVALUATION ({compareList.length}/4)
             </div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.02em', marginTop: '2px' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827', letterSpacing: '-0.02em', marginTop: '2px' }}>
               Compare Equipment
             </h3>
           </div>
@@ -70,7 +70,7 @@ export default function CompareModal() {
                 type="button"
                 onClick={clearCompare}
                 className="btn btn-ghost btn-sm"
-                style={{ color: '#F87171', borderColor: 'rgba(239, 68, 68, 0.25)' }}
+                style={{ color: '#DC2626', borderColor: 'rgba(239, 68, 68, 0.25)' }}
               >
                 <Trash2 size={14} /> Clear All
               </button>
@@ -80,8 +80,8 @@ export default function CompareModal() {
               onClick={() => closeModal('compare')}
               style={{
                 color: '#94A3B8',
-                background: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#F7F7F7',
+                border: '1px solid #E2E8F0',
                 padding: '6px',
                 borderRadius: '8px',
                 cursor: 'pointer',
@@ -103,7 +103,7 @@ export default function CompareModal() {
           {compareList.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94A3B8' }}>
               <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚖️</div>
-              <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', marginBottom: '6px' }}>
+              <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#111827', marginBottom: '6px' }}>
                 No equipment added to compare yet
               </h4>
               <p style={{ fontSize: '14px', maxWidth: '420px', margin: '0 auto 20px', color: '#94A3B8', lineHeight: 1.5 }}>
@@ -148,8 +148,8 @@ export default function CompareModal() {
                               position: 'absolute',
                               top: '8px',
                               right: '8px',
-                              background: 'rgba(255, 255, 255, 0.08)',
-                              border: '1px solid rgba(255, 255, 255, 0.15)',
+                              background: '#E2E8F0',
+                              border: '1px solid #E2E8F0',
                               borderRadius: '50%',
                               width: '24px',
                               height: '24px',
@@ -164,11 +164,11 @@ export default function CompareModal() {
                             <X size={13} />
                           </button>
 
-                          <div style={{ width: '100%', height: '110px', borderRadius: '10px', overflow: 'hidden', marginBottom: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                          <div style={{ width: '100%', height: '110px', borderRadius: '10px', overflow: 'hidden', marginBottom: '10px', border: '1px solid #F7F7F7' }}>
                             <EquipmentImage item={item} alt={item.title} />
                           </div>
 
-                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.25, marginBottom: '4px' }}>
+                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#111827', lineHeight: 1.25, marginBottom: '4px' }}>
                             {item.title}
                           </div>
                           <div style={{ fontSize: '12px', color: '#94A3B8', marginBottom: '10px' }}>
@@ -195,11 +195,11 @@ export default function CompareModal() {
                 <tbody>
                   {/* Row: Daily Rental Price */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       Price Per Day
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7' }}>
                         <span style={{ fontSize: '19px', fontWeight: 800, color: '#38BDF8' }}>
                           ₹{item.dailyRate}
                         </span>
@@ -210,11 +210,11 @@ export default function CompareModal() {
 
                   {/* Row: Brand & Model */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       Brand & Model
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)', fontSize: '13px', fontWeight: 600, color: '#E2E8F0' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7', fontSize: '13px', fontWeight: 600, color: '#111827' }}>
                         {item.brand || '—'} {item.model ? `• ${item.model}` : ''}
                       </td>
                     ))}
@@ -222,11 +222,11 @@ export default function CompareModal() {
 
                   {/* Row: Condition */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       Condition
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7' }}>
                         <span className="badge badge-blue">
                           {item.condition || 'Good'}
                         </span>
@@ -236,17 +236,17 @@ export default function CompareModal() {
 
                   {/* Row: Availability */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       Availability
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7' }}>
                         {item.isAvailable ? (
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#34D399', fontWeight: 700, fontSize: '12.5px' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#171717', fontWeight: 700, fontSize: '12.5px' }}>
                             <CheckCircle2 size={15} /> Available Now
                           </span>
                         ) : (
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#F87171', fontWeight: 700, fontSize: '12.5px' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#DC2626', fontWeight: 700, fontSize: '12.5px' }}>
                             <XCircle size={15} /> Currently Rented
                           </span>
                         )}
@@ -256,13 +256,13 @@ export default function CompareModal() {
 
                   {/* Row: Rating */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       Owner Rating
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7' }}>
                         <span className="rating-pill">
-                          <Star size={11} fill="#F59E0B" color="#F59E0B" />
+                          <Star size={11} fill="#525252" color="#525252" />
                           <span>{item.rating || 0}</span>
                           <span style={{ fontSize: '11px', color: '#FCD34D' }}>({item.reviewsCount || 0})</span>
                         </span>
@@ -272,11 +272,11 @@ export default function CompareModal() {
 
                   {/* Row: Security Deposit */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       Refundable Deposit
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)', fontSize: '13px', fontWeight: 700, color: '#E2E8F0' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7', fontSize: '13px', fontWeight: 700, color: '#111827' }}>
                         ₹{item.securityDeposit || 0}
                       </td>
                     ))}
@@ -284,11 +284,11 @@ export default function CompareModal() {
 
                   {/* Row: Location */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       City / Location
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)', fontSize: '13px', color: '#CBD5E1' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7', fontSize: '13px', color: '#475569' }}>
                         <MapPin size={13} style={{ display: 'inline', marginRight: '4px', verticalAlign: '-1px', color: '#38BDF8' }} />
                         {item.location || item.city || 'Chennai'}
                       </td>
@@ -297,11 +297,11 @@ export default function CompareModal() {
 
                   {/* Row: Student Discount */}
                   <tr>
-                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <td style={{ fontWeight: 700, fontSize: '13px', color: '#94A3B8', padding: '14px 8px', borderBottom: '1px solid #F7F7F7' }}>
                       Student Discount
                     </td>
                     {compareList.map(item => (
-                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                      <td key={item.id} style={{ padding: '14px 12px', borderBottom: '1px solid #F7F7F7' }}>
                         {item.student_discount_enabled || item.studentDiscountEnabled ? (
                           <span style={{ fontSize: '12px', color: '#A78BFA', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                             <GraduationCap size={14} /> {item.student_discount_percent || 10}% Off

@@ -166,7 +166,7 @@ export default function RentMarketplace() {
   };
 
   return (
-    <div style={{ background: '#050816', minHeight: 'calc(100vh - 76px)', paddingBottom: '80px', position: 'relative' }}>
+    <div style={{ background: '#F7F7F7', minHeight: 'calc(100vh - 76px)', paddingBottom: '80px', position: 'relative' }}>
       {/* Ambient background glows */}
       <div style={{
         position: 'absolute',
@@ -174,17 +174,17 @@ export default function RentMarketplace() {
         left: '15%',
         width: '500px',
         height: '400px',
-        background: 'radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(17, 17, 17, 0.08) 0%, transparent 70%)',
         filter: 'blur(80px)',
         pointerEvents: 'none'
       }} />
 
       {/* COMPACT HERO */}
       <section style={{
-        background: 'linear-gradient(135deg, rgba(10, 15, 36, 0.95) 0%, rgba(14, 19, 48, 0.8) 100%)',
-        color: '#FFFFFF',
+        background: '#FFFFFF 0%, #FFFFFF 100%)',
+        color: '#111827',
         padding: '38px 0 34px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid #E2E8F0',
         position: 'relative',
         overflow: 'hidden'
       }}>
@@ -204,9 +204,9 @@ export default function RentMarketplace() {
               gap: '6px',
               fontSize: '11px',
               fontWeight: 700,
-              color: '#06B6D4',
-              background: 'rgba(6, 182, 212, 0.12)',
-              border: '1px solid rgba(6, 182, 212, 0.3)',
+              color: '#404040',
+              background: 'rgba(17, 17, 17, 0.12)',
+              border: '1px solid rgba(17, 17, 17, 0.3)',
               padding: '4px 12px',
               borderRadius: '999px',
               textTransform: 'uppercase',
@@ -219,7 +219,7 @@ export default function RentMarketplace() {
             <h1 style={{
               fontSize: 'clamp(26px, 3.5vw, 36px)',
               fontWeight: 800,
-              color: '#FFFFFF',
+              color: '#111827',
               lineHeight: 1.2,
               marginBottom: '8px',
               letterSpacing: '-0.02em'
@@ -240,7 +240,7 @@ export default function RentMarketplace() {
                 padding: '12px 24px',
                 fontSize: '14px',
                 fontWeight: 700,
-                boxShadow: '0 0 25px rgba(59, 130, 246, 0.4)'
+                boxShadow: '0 0 25px rgba(17, 17, 17, 0.4)'
               }}
             >
               + List Your Equipment
@@ -252,13 +252,13 @@ export default function RentMarketplace() {
       {/* SEARCH & TOOLBAR SECTION */}
       <div className="container" style={{ marginTop: '24px', position: 'relative', zIndex: 2 }}>
         <div style={{
-          background: 'rgba(14, 19, 48, 0.75)',
+          background: '#FFFFFF',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           borderRadius: '16px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: '1px solid #E2E8F0',
           padding: '12px 16px',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
+          boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -271,14 +271,14 @@ export default function RentMarketplace() {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            background: 'rgba(10, 15, 36, 0.85)',
+            background: '#F7F7F7',
             padding: '0 14px',
             height: '44px',
             borderRadius: '10px',
             border: '1px solid rgba(255, 255, 255, 0.1)',
             flex: '1 1 300px'
           }}>
-            <Search size={17} color="#3B82F6" />
+            <Search size={17} color="#111111" />
             <input
               type="text"
               placeholder="Search laptops, scientific calculators, cameras, oscilloscopes..."
@@ -289,7 +289,7 @@ export default function RentMarketplace() {
                 background: 'transparent',
                 width: '100%',
                 fontSize: '13.5px',
-                color: '#FFFFFF',
+                color: '#111827',
                 fontWeight: 500,
                 outline: 'none'
               }}
@@ -312,7 +312,7 @@ export default function RentMarketplace() {
               gap: '8px',
               height: '44px',
               padding: '0 12px',
-              background: 'rgba(10, 15, 36, 0.85)',
+              background: '#F7F7F7',
               border: '1px solid rgba(255, 255, 255, 0.1)',
               borderRadius: '10px'
             }}>
@@ -325,15 +325,15 @@ export default function RentMarketplace() {
                   background: 'transparent',
                   fontSize: '13px',
                   fontWeight: 600,
-                  color: '#FFFFFF',
+                  color: '#111827',
                   cursor: 'pointer',
                   outline: 'none'
                 }}
               >
-                <option value="popularity" style={{ background: '#0E1330', color: '#FFF' }}>Most Popular</option>
-                <option value="price-low" style={{ background: '#0E1330', color: '#FFF' }}>Price: Low to High</option>
-                <option value="price-high" style={{ background: '#0E1330', color: '#FFF' }}>Price: High to Low</option>
-                <option value="rating" style={{ background: '#0E1330', color: '#FFF' }}>Top Rated</option>
+                <option value="popularity" style={{ background: '#FFFFFF', color: '#111827' }}>Most Popular</option>
+                <option value="price-low" style={{ background: '#FFFFFF', color: '#111827' }}>Price: Low to High</option>
+                <option value="price-high" style={{ background: '#FFFFFF', color: '#111827' }}>Price: High to Low</option>
+                <option value="rating" style={{ background: '#FFFFFF', color: '#111827' }}>Top Rated</option>
               </select>
             </div>
 
@@ -360,13 +360,13 @@ export default function RentMarketplace() {
 
           {/* DESKTOP FILTERS SIDEBAR */}
           <aside style={{
-            background: 'rgba(14, 19, 48, 0.8)',
+            background: '#FFFFFF',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
             borderRadius: '16px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid #E2E8F0',
             padding: '20px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+            boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)'
           }} className="desktop-filters-aside">
             {/* Filter Header */}
             <div style={{
@@ -374,17 +374,17 @@ export default function RentMarketplace() {
               alignItems: 'center',
               justifyContent: 'space-between',
               paddingBottom: '12px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid #E2E8F0',
               marginBottom: '16px'
             }}>
-              <span style={{ fontWeight: 800, fontSize: '14.5px', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '7px' }}>
-                <SlidersHorizontal size={15} color="#3B82F6" /> Advanced Filters
+              <span style={{ fontWeight: 800, fontSize: '14.5px', color: '#111827', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <SlidersHorizontal size={15} color="#111111" /> Advanced Filters
               </span>
               {activeFiltersCount > 0 && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  style={{ fontSize: '12px', color: '#F87171', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}
+                  style={{ fontSize: '12px', color: '#DC2626', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   Clear All
                 </button>
@@ -410,9 +410,9 @@ export default function RentMarketplace() {
                         borderRadius: '8px',
                         fontSize: '12.5px',
                         fontWeight: active ? 700 : 500,
-                        background: active ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
-                        color: active ? '#60A5FA' : '#94A3B8',
-                        border: active ? '1px solid rgba(59, 130, 246, 0.3)' : '1px solid transparent',
+                        background: active ? 'rgba(17, 17, 17, 0.2)' : 'transparent',
+                        color: active ? '#111111' : '#94A3B8',
+                        border: active ? '1px solid rgba(17, 17, 17, 0.3)' : '1px solid transparent',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
@@ -433,7 +433,7 @@ export default function RentMarketplace() {
                 <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#64748B', letterSpacing: '0.05em' }}>
                   Daily Rate (₹)
                 </span>
-                <span style={{ fontWeight: 700, color: '#3B82F6', fontSize: '12.5px' }}>
+                <span style={{ fontWeight: 700, color: '#111111', fontSize: '12.5px' }}>
                   ₹{minPrice} – ₹{maxPrice}
                 </span>
               </div>
@@ -450,8 +450,8 @@ export default function RentMarketplace() {
                     padding: '6px 8px',
                     borderRadius: '8px',
                     border: '1px solid rgba(255, 255, 255, 0.1)',
-                    background: 'rgba(10, 15, 36, 0.85)',
-                    color: '#FFFFFF',
+                    background: '#F7F7F7',
+                    color: '#111827',
                     fontSize: '12px'
                   }}
                 />
@@ -468,8 +468,8 @@ export default function RentMarketplace() {
                     padding: '6px 8px',
                     borderRadius: '8px',
                     border: '1px solid rgba(255, 255, 255, 0.1)',
-                    background: 'rgba(10, 15, 36, 0.85)',
-                    color: '#FFFFFF',
+                    background: '#F7F7F7',
+                    color: '#111827',
                     fontSize: '12px'
                   }}
                 />
@@ -481,7 +481,7 @@ export default function RentMarketplace() {
                 step="50"
                 value={maxPrice}
                 onChange={e => setMaxPrice(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#3B82F6', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: '#111111', cursor: 'pointer' }}
               />
             </div>
 
@@ -498,13 +498,13 @@ export default function RentMarketplace() {
                   fontSize: '13px',
                   padding: '8px 10px',
                   height: '38px',
-                  background: 'rgba(10, 15, 36, 0.85)',
+                  background: '#F7F7F7',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#FFFFFF'
+                  color: '#111827'
                 }}
               >
                 {cities.map(c => (
-                  <option key={c} value={c} style={{ background: '#0E1330', color: '#FFF' }}>{c === 'all' ? 'All Operating Cities' : c}</option>
+                  <option key={c} value={c} style={{ background: '#FFFFFF', color: '#111827' }}>{c === 'all' ? 'All Operating Cities' : c}</option>
                 ))}
               </select>
             </div>
@@ -523,13 +523,13 @@ export default function RentMarketplace() {
                     fontSize: '13px',
                     padding: '8px 10px',
                     height: '38px',
-                    background: 'rgba(10, 15, 36, 0.85)',
+                    background: '#F7F7F7',
                     border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#FFFFFF'
+                    color: '#111827'
                   }}
                 >
                   {availableBrands.map(b => (
-                    <option key={b} value={b} style={{ background: '#0E1330', color: '#FFF' }}>{b === 'all' ? 'All Brands' : b}</option>
+                    <option key={b} value={b} style={{ background: '#FFFFFF', color: '#111827' }}>{b === 'all' ? 'All Brands' : b}</option>
                   ))}
                 </select>
               </div>
@@ -551,9 +551,9 @@ export default function RentMarketplace() {
                       borderRadius: '6px',
                       fontSize: '11.5px',
                       fontWeight: 600,
-                      background: minRating === rating ? '#3B82F6' : 'rgba(255, 255, 255, 0.05)',
+                      background: minRating === rating ? '#111111' : '#F7F7F7',
                       color: minRating === rating ? '#FFFFFF' : '#94A3B8',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      border: '1px solid #E2E8F0',
                       cursor: 'pointer'
                     }}
                   >
@@ -579,9 +579,9 @@ export default function RentMarketplace() {
                       borderRadius: '6px',
                       fontSize: '11.5px',
                       fontWeight: 600,
-                      background: selectedCondition === cond ? '#3B82F6' : 'rgba(255, 255, 255, 0.05)',
+                      background: selectedCondition === cond ? '#111111' : '#F7F7F7',
                       color: selectedCondition === cond ? '#FFFFFF' : '#94A3B8',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      border: '1px solid #E2E8F0',
                       cursor: 'pointer'
                     }}
                   >
@@ -592,13 +592,13 @@ export default function RentMarketplace() {
             </div>
 
             {/* 7. Special Checkbox Features */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '12px', borderTop: '1px solid #E2E8F0' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', cursor: 'pointer', color: '#94A3B8' }}>
                 <input
                   type="checkbox"
                   checked={availableOnly}
                   onChange={e => setAvailableOnly(e.target.checked)}
-                  style={{ accentColor: '#3B82F6', width: '15px', height: '15px' }}
+                  style={{ accentColor: '#111111', width: '15px', height: '15px' }}
                 />
                 <span>Available Now</span>
               </label>
@@ -608,7 +608,7 @@ export default function RentMarketplace() {
                   type="checkbox"
                   checked={rentToBuyOnly}
                   onChange={e => setRentToBuyOnly(e.target.checked)}
-                  style={{ accentColor: '#F97316', width: '15px', height: '15px' }}
+                  style={{ accentColor: '#171717', width: '15px', height: '15px' }}
                 />
                 <span>Rent-to-Buy Option</span>
               </label>
@@ -628,7 +628,7 @@ export default function RentMarketplace() {
                   type="checkbox"
                   checked={deliveryOnly}
                   onChange={e => setDeliveryOnly(e.target.checked)}
-                  style={{ accentColor: '#3B82F6', width: '15px', height: '15px' }}
+                  style={{ accentColor: '#111111', width: '15px', height: '15px' }}
                 />
                 <span>Doorstep Delivery</span>
               </label>
@@ -647,7 +647,7 @@ export default function RentMarketplace() {
               gap: '10px'
             }}>
               <div>
-                <span style={{ fontSize: '16px', fontWeight: 800, color: '#FFFFFF' }}>
+                <span style={{ fontSize: '16px', fontWeight: 800, color: '#111827' }}>
                   {filteredItems.length} Equipment Available
                 </span>
                 {activeFiltersCount > 0 && (
@@ -663,19 +663,19 @@ export default function RentMarketplace() {
               equipment.filter(e => e.status === 'Approved' || e.status === 'APPROVED').length === 0 ? (
                 /* Empty Database State */
                 <div style={{
-                  background: 'rgba(14, 19, 48, 0.7)',
+                  background: '#FFFFFF',
                   backdropFilter: 'blur(16px)',
                   WebkitBackdropFilter: 'blur(16px)',
                   borderRadius: '20px',
-                  border: '1.5px dashed rgba(255, 255, 255, 0.15)',
+                  border: '1.5px dashed #E2E8F0',
                   padding: '56px 24px',
                   textAlign: 'center',
                   maxWidth: '560px',
                   margin: '0 auto',
-                  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+                  boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)'
                 }}>
                   <div style={{ fontSize: '48px', marginBottom: '16px' }}>📦</div>
-                  <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', marginBottom: '8px' }}>
+                  <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
                     No equipment listed yet.
                   </h3>
                   <p style={{ fontSize: '14.5px', color: '#94A3B8', lineHeight: 1.5, marginBottom: '24px' }}>
@@ -692,16 +692,16 @@ export default function RentMarketplace() {
               ) : (
                 /* No Filter Matches State */
                 <div style={{
-                  background: 'rgba(14, 19, 48, 0.7)',
+                  background: '#FFFFFF',
                   backdropFilter: 'blur(16px)',
                   WebkitBackdropFilter: 'blur(16px)',
                   borderRadius: '16px',
-                  border: '1.5px dashed rgba(255, 255, 255, 0.15)',
+                  border: '1.5px dashed #E2E8F0',
                   padding: '48px 24px',
                   textAlign: 'center'
                 }}>
                   <div style={{ fontSize: '40px', marginBottom: '8px' }}>🔍</div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', marginBottom: '4px' }}>
+                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#111827', marginBottom: '4px' }}>
                     No equipment matched your filters
                   </h3>
                   <p style={{ fontSize: '13.5px', color: '#94A3B8', maxWidth: '380px', margin: '0 auto 16px' }}>
@@ -732,8 +732,8 @@ export default function RentMarketplace() {
                         display: 'flex',
                         flexDirection: 'column',
                         borderRadius: '16px',
-                        background: 'linear-gradient(180deg, rgba(14, 19, 48, 0.85) 0%, rgba(10, 15, 36, 0.95) 100%)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        background: '#FFFFFF 0%, #F7F7F7 100%)',
+                        border: '1px solid #E2E8F0',
                         boxShadow: '0 8px 30px rgba(0, 0, 0, 0.35)',
                         height: '100%',
                         position: 'relative',
@@ -767,9 +767,9 @@ export default function RentMarketplace() {
                               width: '34px',
                               height: '34px',
                               borderRadius: '50%',
-                              background: 'rgba(10, 15, 36, 0.85)',
+                              background: '#F7F7F7',
                               backdropFilter: 'blur(8px)',
-                              border: '1px solid rgba(255, 255, 255, 0.15)',
+                              border: '1px solid #E2E8F0',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -789,7 +789,7 @@ export default function RentMarketplace() {
                         {/* Bottom Left: Rating Pill */}
                         <div style={{ position: 'absolute', bottom: '10px', left: '10px', zIndex: 2 }}>
                           <span className="rating-pill">
-                            <Star size={11} fill="#F59E0B" color="#F59E0B" />
+                            <Star size={11} fill="#525252" color="#525252" />
                             <span>{item.rating || 0}</span>
                             <span style={{ fontSize: '10.5px', color: '#FCD34D' }}>({item.reviewsCount || 0})</span>
                           </span>
@@ -808,9 +808,9 @@ export default function RentMarketplace() {
                               }
                             }}
                             style={{
-                              background: itemInCompare ? '#3B82F6' : 'rgba(10, 15, 36, 0.85)',
-                              color: '#FFFFFF',
-                              border: '1px solid rgba(255, 255, 255, 0.15)',
+                              background: itemInCompare ? '#111111' : '#F7F7F7',
+                              color: '#111827',
+                              border: '1px solid #E2E8F0',
                               backdropFilter: 'blur(8px)',
                               fontSize: '11px',
                               fontWeight: 700,
@@ -858,9 +858,9 @@ export default function RentMarketplace() {
 
                             {(item.rent_to_buy_enabled || item.rentToBuyEnabled) && (
                               <span style={{
-                                background: 'rgba(249, 115, 22, 0.15)',
+                                background: 'rgba(17, 17, 17, 0.15)',
                                 color: '#FDBA74',
-                                border: '1px solid rgba(249, 115, 22, 0.3)',
+                                border: '1px solid rgba(17, 17, 17, 0.3)',
                                 padding: '2px 7px',
                                 borderRadius: '4px',
                                 fontSize: '10.5px',
@@ -875,7 +875,7 @@ export default function RentMarketplace() {
                           <h3 style={{
                             fontSize: '15px',
                             fontWeight: 700,
-                            color: '#FFFFFF',
+                            color: '#111827',
                             lineHeight: 1.35,
                             marginBottom: '4px',
                             minHeight: '40px',
@@ -914,11 +914,11 @@ export default function RentMarketplace() {
                             </span>
 
                             {item.isAvailable ? (
-                              <span style={{ color: '#34D399', fontWeight: 600 }}>
+                              <span style={{ color: '#171717', fontWeight: 600 }}>
                                 ✓ Available Now
                               </span>
                             ) : (
-                              <span style={{ color: '#F87171', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
+                              <span style={{ color: '#DC2626', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
                                 <Clock size={11} />
                                 {item.currentlyRentedUntil ? `Rented till ${new Date(item.currentlyRentedUntil).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : 'Currently Rented'}
                               </span>
@@ -931,14 +931,14 @@ export default function RentMarketplace() {
                             alignItems: 'center',
                             gap: '6px',
                             padding: '6px 10px',
-                            background: 'rgba(255, 255, 255, 0.04)',
-                            border: '1px solid rgba(255, 255, 255, 0.06)',
+                            background: '#F7F7F7',
+                            border: '1px solid #F7F7F7',
                             borderRadius: '8px',
                             marginBottom: '12px',
                             fontSize: '11px'
                           }}>
-                            <span style={{ color: '#94A3B8' }}>Owner: <strong style={{ color: '#FFFFFF' }}>{item.owner?.name?.split(' ')[0] || 'Member'}</strong></span>
-                            <span style={{ color: '#60A5FA', display: 'flex', alignItems: 'center', gap: '2px', fontWeight: 700 }}>
+                            <span style={{ color: '#94A3B8' }}>Owner: <strong style={{ color: '#111827' }}>{item.owner?.name?.split(' ')[0] || 'Member'}</strong></span>
+                            <span style={{ color: '#111111', display: 'flex', alignItems: 'center', gap: '2px', fontWeight: 700 }}>
                               <CheckCircle2 size={11} /> Verified
                             </span>
                           </div>
@@ -950,10 +950,10 @@ export default function RentMarketplace() {
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           paddingTop: '12px',
-                          borderTop: '1px solid rgba(255, 255, 255, 0.08)'
+                          borderTop: '1px solid #E2E8F0'
                         }}>
                           <div>
-                            <div style={{ fontSize: '18px', fontWeight: 800, color: '#3B82F6' }}>
+                            <div style={{ fontSize: '18px', fontWeight: 800, color: '#111111' }}>
                               ₹{item.dailyRate}<span style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: 500 }}>/day</span>
                             </div>
                             <div style={{ fontSize: '10px', color: '#64748B' }}>Deposit: ₹{item.securityDeposit}</div>
@@ -1005,12 +1005,12 @@ export default function RentMarketplace() {
               margin: 'auto 0 0 0',
               width: '100%',
               maxWidth: '100%',
-              background: '#0E1330',
-              border: '1px solid rgba(255, 255, 255, 0.12)'
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <span style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF' }}>
+              <span style={{ fontSize: '18px', fontWeight: 800, color: '#111827' }}>
                 Filter Equipment ({activeFiltersCount})
               </span>
               <button
@@ -1056,32 +1056,32 @@ export default function RentMarketplace() {
                 step="50"
                 value={maxPrice}
                 onChange={e => setMaxPrice(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#3B82F6' }}
+                style={{ width: '100%', accentColor: '#111111' }}
               />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', margin: '20px 0' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#E2E8F0' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#111827' }}>
                 <input
                   type="checkbox"
                   checked={availableOnly}
                   onChange={e => setAvailableOnly(e.target.checked)}
-                  style={{ accentColor: '#3B82F6', width: '16px', height: '16px' }}
+                  style={{ accentColor: '#111111', width: '16px', height: '16px' }}
                 />
                 <span>Available Now</span>
               </label>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#E2E8F0' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#111827' }}>
                 <input
                   type="checkbox"
                   checked={rentToBuyOnly}
                   onChange={e => setRentToBuyOnly(e.target.checked)}
-                  style={{ accentColor: '#F97316', width: '16px', height: '16px' }}
+                  style={{ accentColor: '#171717', width: '16px', height: '16px' }}
                 />
                 <span>Rent-to-Buy Option</span>
               </label>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#E2E8F0' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#111827' }}>
                 <input
                   type="checkbox"
                   checked={studentDiscountOnly}

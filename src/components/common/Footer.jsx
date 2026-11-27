@@ -1,248 +1,200 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { Shield, CheckCircle2, Lock, HelpCircle, PhoneCall, Mail, MapPin, Database } from 'lucide-react';
+import { Shield, CheckCircle2, Lock, Mail, MapPin, Database } from 'lucide-react';
 
 export default function Footer() {
   const { navigateTo, openModal } = useApp();
 
+  const linkBtnStyle = {
+    color: '#64748B',
+    textAlign: 'left',
+    fontSize: '13.5px',
+    transition: 'color 0.15s ease'
+  };
+
   return (
     <footer style={{
-      background: 'linear-gradient(180deg, #0B1533 0%, #070E22 100%)',
-      color: '#E2E8F0',
-      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+      background: '#F7F7F7',
+      color: '#111827',
+      borderTop: '1px solid #E2E8F0',
       paddingTop: '56px',
       paddingBottom: '28px'
     }}>
       <div className="container">
-        {/* Main Grid */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
           gap: '36px',
           marginBottom: '40px'
         }}>
-          {/* Brand Col */}
+          {/* Brand Column */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
               <div style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
-                background: '#111D42',
+                width: '34px',
+                height: '34px',
+                borderRadius: '10px',
+                background: '#F5F5F5',
+                border: '1px solid #E5E5E5',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                border: '1px solid rgba(255,255,255,0.1)'
+                justifyContent: 'center'
               }}>
-                <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
-                  <path d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14" stroke="#1677FF" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34" stroke="#FF7A00" strokeWidth="4.2" strokeLinecap="round" />
-                  <circle cx="24" cy="24" r="3" fill="#FFFFFF" />
+                <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
+                  <path d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14" stroke="#111111" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34" stroke="#525252" strokeWidth="4.2" strokeLinecap="round" />
+                  <circle cx="24" cy="24" r="3" fill="#111111" />
                 </svg>
               </div>
               <div>
                 <span style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontSize: '20px',
-                  fontWeight: 800,
-                  color: '#FFFFFF'
+                  fontFamily: "'Satisfy', cursive",
+                  fontSize: '25px',
+                  fontWeight: 400,
+                  fontStyle: 'normal',
+                  letterSpacing: '-0.01em',
+                  lineHeight: 1.1,
+                  color: '#0F172A'
                 }}>
-                  Renti<span style={{ color: '#1677FF' }}>Pair</span>
+                  Renti<span style={{ color: '#2563EB' }}>Pair</span>
                 </span>
-                <div style={{ fontSize: '10.5px', color: '#94A3B8', fontWeight: 500 }}>
+                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 500 }}>
                   Rent it. Repair it. RentiPair it.
                 </div>
               </div>
             </div>
 
             <p style={{
-              fontSize: '13px',
-              color: '#94A3B8',
-              lineHeight: 1.55,
+              fontSize: '13.5px',
+              color: '#64748B',
+              lineHeight: 1.6,
               marginBottom: '16px'
             }}>
-              India's premier dual marketplace connecting verified equipment owners and certified technicians.
+              Unified technology marketplace connecting verified equipment owners and skilled repair technicians.
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', color: '#94A3B8' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12.5px', color: '#64748B' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Shield size={13} color="#10B981" />
-                <span>100% Escrow-backed Security Deposits</span>
+                <Shield size={13} color="#171717" />
+                <span>Escrow-backed security deposits</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CheckCircle2 size={13} color="#1677FF" />
-                <span>Multi-stage Technician Skill Verification</span>
+                <CheckCircle2 size={13} color="#111111" />
+                <span>Verified technician credentials</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Lock size={13} color="#F59E0B" />
-                <span>Zero Public Exposure of Private KYC Docs</span>
+                <Lock size={13} color="#171717" />
+                <span>Protected user & KYC privacy</span>
               </div>
             </div>
           </div>
 
-          {/* Equipment Rental Links */}
+          {/* Rent Equipment */}
           <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
               Rent Equipment
             </h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '9px' }}>
               <li>
-                <button
-                  onClick={() => navigateTo('rent')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
+                <button onClick={() => navigateTo('rent')} style={linkBtnStyle}>
                   Browse All Equipment
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => navigateTo('rent')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
-                  Scientific Calculators (fx-991EX, TI-84)
+                <button onClick={() => navigateTo('rent', { category: 'Scientific Calculators' })} style={linkBtnStyle}>
+                  Scientific Calculators
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => navigateTo('rent')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
+                <button onClick={() => navigateTo('rent', { category: 'Laptops' })} style={linkBtnStyle}>
                   Laptops & Workstations
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => navigateTo('rent')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
-                  Cameras & Production Gear
+                <button onClick={() => navigateTo('rent', { category: 'Cameras' })} style={linkBtnStyle}>
+                  Cameras & Lenses
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => openModal('listEquipment')}
-                  style={{ color: '#1677FF', fontWeight: 600, textAlign: 'left' }}
+                  style={{ ...linkBtnStyle, color: '#111111', fontWeight: 600 }}
                 >
-                  + List Your Equipment (Earn ₹)
+                  + List Your Equipment
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Repair Services Links */}
+          {/* Repair Services */}
           <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
-              Repair Marketplace
+            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
+              Repair Services
             </h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '9px' }}>
               <li>
-                <button
-                  onClick={() => navigateTo('repairs')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
-                  Laptop & MacBook Repair
+                <button onClick={() => navigateTo('repairs')} style={linkBtnStyle}>
+                  Find a Technician
                 </button>
               </li>
               <li>
-                <button
-                  onClick={() => navigateTo('repairs')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
-                  Smartphone & Screen Replacement
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => navigateTo('repairs')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
-                  Desktop & Gaming PC Diagnostics
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => navigateTo('repairs')}
-                  style={{ color: '#94A3B8', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
-                >
-                  DSLR Camera & Lens Alignment
+                <button onClick={() => openModal('repairRequest')} style={linkBtnStyle}>
+                  Book a Repair
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => openModal('becomeTechnician')}
-                  style={{ color: '#FF7A00', fontWeight: 600, textAlign: 'left' }}
+                  style={{ ...linkBtnStyle, color: '#171717', fontWeight: 600 }}
                 >
-                  Become a Verified Technician
+                  + Become a Technician
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Platform & Trust */}
+          {/* Platform & Contact */}
           <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#FFFFFF', marginBottom: '14px' }}>
-              Platform & Trust
+            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#111827', marginBottom: '14px' }}>
+              Platform
             </h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '9px' }}>
               <li>
-                <button
-                  onClick={() => openModal('schemaDoc')}
-                  style={{ color: '#93C5FD', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '5px' }}
-                >
-                  <Database size={12} /> Relational DB Architecture
+                <button onClick={() => navigateTo('dashboard')} style={linkBtnStyle}>
+                  User Dashboard
                 </button>
               </li>
               <li>
-                <span style={{ color: '#94A3B8' }}>How RentiPair Works</span>
+                <button onClick={() => openModal('schemaDoc')} style={{ ...linkBtnStyle, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <Database size={13} />
+                  <span>System Architecture</span>
+                </button>
               </li>
-              <li>
-                <span style={{ color: '#94A3B8' }}>Condition Assessment Logs</span>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#64748B', marginTop: '4px' }}>
+                <Mail size={13} />
+                <span>support@rentipair.in</span>
               </li>
-              <li>
-                <span style={{ color: '#94A3B8' }}>Dispute Resolution Protocol</span>
-              </li>
-              <li>
-                <span style={{ color: '#94A3B8' }}>Privacy Policy & Terms</span>
+              <li style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#64748B' }}>
+                <MapPin size={13} />
+                <span>Chennai • Bengaluru • Mumbai</span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Bar */}
         <div style={{
+          borderTop: '1px solid #E2E8F0',
           paddingTop: '20px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px',
-          fontSize: '12px',
+          fontSize: '12.5px',
           color: '#64748B'
         }}>
-          <div>
-            © {new Date().getFullYear()} RentiPair Technologies Private Limited. All rights reserved.
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <span>Operating in Chennai • Bengaluru • Hyderabad • Mumbai • Delhi • Pune</span>
-          </div>
+          <div>© {new Date().getFullYear()} RentiPair. All rights reserved.</div>
+          <div>Rent what you need. Repair what you own.</div>
         </div>
       </div>
     </footer>

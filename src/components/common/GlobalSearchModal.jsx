@@ -95,7 +95,7 @@ export default function GlobalSearchModal() {
         style={{
           padding: 0,
           overflow: 'hidden',
-          background: '#0E1330',
+          background: '#FFFFFF',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           boxShadow: '0 24px 64px -16px rgba(0, 0, 0, 0.7)'
         }}
@@ -105,11 +105,11 @@ export default function GlobalSearchModal() {
           display: 'flex',
           alignItems: 'center',
           padding: '16px 20px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid #E2E8F0',
           gap: '12px',
-          background: 'rgba(10, 15, 36, 0.95)'
+          background: '#F7F7F7'
         }}>
-          <Search size={22} color="#3B82F6" />
+          <Search size={22} color="#111111" />
           <input
             type="text"
             placeholder="Search equipment to rent, verified technicians, or repair issues..."
@@ -121,7 +121,7 @@ export default function GlobalSearchModal() {
               border: 'none',
               fontSize: '17px',
               fontWeight: 500,
-              color: '#FFFFFF',
+              color: '#111827',
               background: 'transparent',
               outline: 'none'
             }}
@@ -137,7 +137,7 @@ export default function GlobalSearchModal() {
           <button
             onClick={() => closeModal('search')}
             style={{
-              background: 'rgba(255, 255, 255, 0.06)',
+              background: '#F7F7F7',
               border: '1px solid rgba(255, 255, 255, 0.1)',
               borderRadius: '6px',
               padding: '4px 10px',
@@ -156,8 +156,8 @@ export default function GlobalSearchModal() {
           display: 'flex',
           gap: '8px',
           padding: '10px 20px',
-          background: 'rgba(14, 19, 48, 0.75)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
+          background: '#FFFFFF',
+          borderBottom: '1px solid #E2E8F0'
         }}>
           {['all', 'equipment', 'technicians'].map(tab => (
             <button
@@ -169,9 +169,9 @@ export default function GlobalSearchModal() {
                 fontSize: '12.5px',
                 fontWeight: 600,
                 textTransform: 'capitalize',
-                background: activeTab === tab ? '#3B82F6' : 'rgba(255, 255, 255, 0.04)',
+                background: activeTab === tab ? '#111111' : '#F7F7F7',
                 color: activeTab === tab ? '#FFFFFF' : '#94A3B8',
-                border: activeTab === tab ? '1px solid #3B82F6' : '1px solid rgba(255, 255, 255, 0.08)',
+                border: activeTab === tab ? '1px solid #111111' : '1px solid #E2E8F0',
                 cursor: 'pointer',
                 transition: 'all 0.15s'
               }}
@@ -194,19 +194,19 @@ export default function GlobalSearchModal() {
                     key={idx}
                     onClick={() => setQuery(s.label)}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      background: '#F7F7F7',
+                      border: '1px solid #E2E8F0',
                       padding: '6px 12px',
                       borderRadius: '8px',
                       fontSize: '13px',
-                      color: '#CBD5E1',
+                      color: '#475569',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '6px',
                       cursor: 'pointer'
                     }}
                   >
-                    <Sparkles size={13} color="#3B82F6" />
+                    <Sparkles size={13} color="#111111" />
                     {s.label}
                   </button>
                 ))}
@@ -218,7 +218,7 @@ export default function GlobalSearchModal() {
           {(activeTab === 'all' || activeTab === 'equipment') && filteredEquipment.length > 0 && (
             <div style={{ marginBottom: '20px' }}>
               <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Box size={14} color="#3B82F6" /> Equipment for Rent ({filteredEquipment.length})
+                <Box size={14} color="#111111" /> Equipment for Rent ({filteredEquipment.length})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {filteredEquipment.map(item => (
@@ -231,13 +231,13 @@ export default function GlobalSearchModal() {
                       justifyContent: 'space-between',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      background: 'rgba(255, 255, 255, 0.03)',
+                      border: '1px solid #E2E8F0',
+                      background: '#F7F7F7',
                       cursor: 'pointer',
                       transition: 'all 0.15s'
                     }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.1)'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.03)'}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(17, 17, 17, 0.1)'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F7F7F7'}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <div style={{ width: '48px', height: '48px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0, background: '#0F172A' }}>
@@ -248,7 +248,7 @@ export default function GlobalSearchModal() {
                         />
                       </div>
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: '14px', color: '#FFFFFF' }}>{item.title}</div>
+                        <div style={{ fontWeight: 600, fontSize: '14px', color: '#111827' }}>{item.title}</div>
                         <div style={{ fontSize: '12px', color: '#94A3B8', display: 'flex', gap: '10px' }}>
                           <span>{item.category}</span>
                           <span>•</span>
@@ -258,10 +258,10 @@ export default function GlobalSearchModal() {
                     </div>
 
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontWeight: 700, color: '#3B82F6', fontSize: '15px' }}>
+                      <div style={{ fontWeight: 700, color: '#111111', fontSize: '15px' }}>
                         ₹{item.dailyRate}<span style={{ fontSize: '11px', color: '#94A3B8' }}>/day</span>
                       </div>
-                      <div style={{ fontSize: '11px', color: '#34D399', fontWeight: 600 }}>Available</div>
+                      <div style={{ fontSize: '11px', color: '#171717', fontWeight: 600 }}>Available</div>
                     </div>
                   </div>
                 ))}
@@ -273,7 +273,7 @@ export default function GlobalSearchModal() {
           {(activeTab === 'all' || activeTab === 'technicians') && filteredTechnicians.length > 0 && (
             <div>
               <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Wrench size={14} color="#F97316" /> Verified Technicians ({filteredTechnicians.length})
+                <Wrench size={14} color="#171717" /> Verified Technicians ({filteredTechnicians.length})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {filteredTechnicians.map(tech => (
@@ -286,13 +286,13 @@ export default function GlobalSearchModal() {
                       justifyContent: 'space-between',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      background: 'rgba(255, 255, 255, 0.03)',
+                      border: '1px solid #E2E8F0',
+                      background: '#F7F7F7',
                       cursor: 'pointer',
                       transition: 'all 0.15s'
                     }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(249, 115, 22, 0.1)'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.03)'}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(17, 17, 17, 0.1)'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F7F7F7'}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       {tech.avatar ? (
@@ -306,7 +306,7 @@ export default function GlobalSearchModal() {
                           width: '44px',
                           height: '44px',
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+                          background: 'linear-gradient(135deg, #171717 0%, #171717 100%)',
                           color: '#FFFFFF',
                           fontWeight: 800,
                           fontSize: '16px',
@@ -318,9 +318,9 @@ export default function GlobalSearchModal() {
                         </div>
                       )}
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: '14px', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ fontWeight: 600, fontSize: '14px', color: '#111827', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           {tech.name}
-                          <span style={{ fontSize: '11px', background: 'rgba(16, 185, 129, 0.15)', color: '#34D399', padding: '1px 6px', borderRadius: '4px' }}>
+                          <span style={{ fontSize: '11px', background: 'rgba(16, 185, 129, 0.15)', color: '#171717', padding: '1px 6px', borderRadius: '4px' }}>
                             ✓ Verified
                           </span>
                         </div>
@@ -332,7 +332,7 @@ export default function GlobalSearchModal() {
 
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 700, color: '#FBBF24' }}>
-                        <Star size={13} fill="#F59E0B" color="#F59E0B" /> {tech.rating}
+                        <Star size={13} fill="#525252" color="#525252" /> {tech.rating}
                       </div>
                       <div style={{ fontSize: '11px', color: '#94A3B8' }}>{tech.jobsCompleted} repairs</div>
                     </div>
@@ -346,7 +346,7 @@ export default function GlobalSearchModal() {
           {activeTab === 'equipment' && filteredEquipment.length === 0 && (
             <div style={{ padding: '36px 20px', textAlign: 'center', color: '#94A3B8' }}>
               <div style={{ fontSize: '36px', marginBottom: '8px' }}>📦</div>
-              <div style={{ fontWeight: 700, color: '#FFFFFF', marginBottom: '4px', fontSize: '15px' }}>
+              <div style={{ fontWeight: 700, color: '#111827', marginBottom: '4px', fontSize: '15px' }}>
                 No equipment listed yet.
               </div>
               <div style={{ fontSize: '13px', marginBottom: '14px' }}>
@@ -365,7 +365,7 @@ export default function GlobalSearchModal() {
           {activeTab === 'technicians' && filteredTechnicians.length === 0 && (
             <div style={{ padding: '36px 20px', textAlign: 'center', color: '#94A3B8' }}>
               <div style={{ fontSize: '36px', marginBottom: '8px' }}>🔧</div>
-              <div style={{ fontWeight: 700, color: '#FFFFFF', marginBottom: '4px', fontSize: '15px' }}>
+              <div style={{ fontWeight: 700, color: '#111827', marginBottom: '4px', fontSize: '15px' }}>
                 No technicians available yet.
               </div>
               <div style={{ fontSize: '13px', marginBottom: '14px' }}>
@@ -384,7 +384,7 @@ export default function GlobalSearchModal() {
           {activeTab === 'all' && (query || (filteredEquipment.length === 0 && filteredTechnicians.length === 0)) && filteredEquipment.length === 0 && filteredTechnicians.length === 0 && (
             <div style={{ padding: '36px 20px', textAlign: 'center', color: '#94A3B8' }}>
               <div style={{ fontSize: '36px', marginBottom: '8px' }}>🔍</div>
-              <div style={{ fontWeight: 700, color: '#FFFFFF', marginBottom: '4px', fontSize: '15px' }}>
+              <div style={{ fontWeight: 700, color: '#111827', marginBottom: '4px', fontSize: '15px' }}>
                 {query ? `No matches found for "${query}"` : 'No equipment listed yet and no technicians available yet.'}
               </div>
               <div style={{ fontSize: '13px' }}>
@@ -397,8 +397,8 @@ export default function GlobalSearchModal() {
         {/* Footer */}
         <div style={{
           padding: '12px 20px',
-          background: 'rgba(10, 15, 36, 0.95)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          background: '#F7F7F7',
+          borderTop: '1px solid #E2E8F0',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -408,7 +408,7 @@ export default function GlobalSearchModal() {
           <div>Press <strong>ESC</strong> to dismiss</div>
           <button
             onClick={() => { closeModal('search'); navigateTo('rent'); }}
-            style={{ color: '#60A5FA', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', cursor: 'pointer' }}
+            style={{ color: '#111111', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             Browse All Marketplace <ArrowRight size={13} />
           </button>

@@ -11,7 +11,8 @@ import {
   uploadEquipmentImage,
   uploadProfileAvatar,
   uploadTechnicianPortfolio,
-  uploadTechnicianVerificationDoc
+  uploadTechnicianVerificationDoc,
+  uploadSellerVerificationDoc
 } from '../lib/storageHelper';
 
 const AppContext = createContext();
@@ -24,14 +25,60 @@ export function AppProvider({ children }) {
   // Intended Destination after login (e.g. { modal: 'listEquipment' } or { modal: 'becomeTechnician' })
   const [intendedDestination, setIntendedDestination] = useState(null);
 
-  // Real Supabase Auth State
+  // Real Supabase Auth & RBAC State
   const [session, setSession] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
+  const [userRoles, setUserRoles] = useState([]); // Authoritative DB roles: 'USER', 'SELLER', 'TECHNICIAN', 'MASTER_ADMIN'
   const [userCapabilities, setUserCapabilities] = useState([]);
   const [authLoading, setAuthLoading] = useState(true);
 
-  // Active Role View Filter for Dashboard: 'user' | 'technician' | 'owner' | 'admin'
+  // Active Role View Filter for Dashboard: 'user' | 'technician' | 'seller' | 'admin'
   const [currentRole, setCurrentRole] = useState('user');
+
+  // RBAC Applications, Audit Logs, Settings & Disputes
+  const [sellerApplications, setSellerApplications] = useState(() => {
+    try {
+      const saved = localStorage.getItem('rentipair_seller_apps');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [technicianApplications, setTechnicianApplications] = useState(() => {
+    try {
+      const saved = localStorage.getItem('rentipair_tech_apps');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [auditLogs, setAuditLogs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('rentipair_audit_logs');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+
+  const [platformSettings, setPlatformSettings] = useState(() => {
+    try {
+      const saved = localStorage.getItem('rentipair_platform_settings');
+      return saved ? JSON.parse(saved) : {
+        platformCommissionPercent: 10,
+        autoApproveEquipment: false,
+        maintenanceMode: false,
+        requireOwnershipDoc: true
+      };
+    } catch {
+      return {
+        platformCommissionPercent: 10,
+        autoApproveEquipment: false,
+        maintenanceMode: false,
+        requireOwnershipDoc: true
+      };
+    }
+  });
+
+  const [allProfiles, setAllProfiles] = useState([]);
+  const [disputes, setDisputes] = useState([]);
+  const [technicianServices, setTechnicianServices] = useState([]);
 
   // Helper to filter out legacy demo data
   const isRealItem = (item) => {
@@ -233,6 +280,7 @@ export function AppProvider({ children }) {
     repairRequest: { open: false, initialCategory: null, initialTech: null },
     techProfile: { open: false, data: null },
     listEquipment: { open: false },
+    becomeSeller: { open: false },
     becomeTechnician: { open: false },
     search: { open: false },
     schemaDoc: { open: false },
@@ -248,6 +296,24 @@ export function AppProvider({ children }) {
     if (name === 'listEquipment' && !currentUser) {
       showToast('Please log in before listing equipment.', 'info');
       setIntendedDestination({ modal: 'listEquipment', data });
+      navigateTo('login');
+      return;
+    }
+
+    // Enforce Approved Seller Role Before Listing Equipment
+    if (name === 'listEquipment' && currentUser) {
+      const canSell = userRoles.includes('SELLER') || userRoles.includes('MASTER_ADMIN') || currentUser.isAdmin;
+      if (!canSell) {
+        showToast('Only approved sellers can list equipment. Apply to become a seller first.', 'info');
+        setModalState(prev => ({ ...prev, becomeSeller: { open: true, data: null } }));
+        return;
+      }
+    }
+
+    // Require Login Before Becoming a Seller
+    if (name === 'becomeSeller' && !currentUser) {
+      showToast('Please log in before applying as a seller.', 'info');
+      setIntendedDestination({ modal: 'becomeSeller', data });
       navigateTo('login');
       return;
     }
@@ -293,6 +359,22 @@ export function AppProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('rentipair_notifications', JSON.stringify(notifications));
   }, [notifications]);
+
+  useEffect(() => {
+    localStorage.setItem('rentipair_seller_apps', JSON.stringify(sellerApplications));
+  }, [sellerApplications]);
+
+  useEffect(() => {
+    localStorage.setItem('rentipair_tech_apps', JSON.stringify(technicianApplications));
+  }, [technicianApplications]);
+
+  useEffect(() => {
+    localStorage.setItem('rentipair_audit_logs', JSON.stringify(auditLogs));
+  }, [auditLogs]);
+
+  useEffect(() => {
+    localStorage.setItem('rentipair_platform_settings', JSON.stringify(platformSettings));
+  }, [platformSettings]);
 
   // Load Remote Data from Supabase when available
   useEffect(() => {
@@ -344,10 +426,11 @@ export function AppProvider({ children }) {
     loadRemoteData();
   }, []);
 
-  // Load User Profile & Capabilities from Supabase
+  // Load User Profile, Roles & Capabilities from Supabase
   const loadUserData = useCallback(async (userSession) => {
     if (!userSession?.user) {
       setCurrentUser(null);
+      setUserRoles([]);
       setUserCapabilities([]);
       setAuthLoading(false);
       return;
@@ -357,9 +440,9 @@ export function AppProvider({ children }) {
       const authUser = userSession.user;
       let profile = null;
       let capabilities = ['RENTER'];
+      let roles = ['USER'];
 
       if (isSupabaseConfigured) {
-        // Fetch from Supabase tables
         const { data: profileData } = await supabase
           .from('profiles')
           .select('*')
@@ -367,6 +450,17 @@ export function AppProvider({ children }) {
           .single();
 
         profile = profileData;
+
+        // Fetch authoritative active roles from user_roles
+        const { data: roleData } = await supabase
+          .from('user_roles')
+          .select('role, status')
+          .eq('user_id', authUser.id);
+
+        if (roleData && roleData.length > 0) {
+          const activeRoles = roleData.filter(r => r.status === 'ACTIVE').map(r => r.role);
+          if (activeRoles.length > 0) roles = activeRoles;
+        }
 
         const { data: capData } = await supabase
           .from('user_capabilities')
@@ -376,13 +470,52 @@ export function AppProvider({ children }) {
         if (capData && capData.length > 0) {
           capabilities = capData.map(c => c.capability);
         }
+
+        // Load seller & technician applications (RLS scopes to own or all if MASTER_ADMIN)
+        const { data: sApps } = await supabase.from('seller_applications').select('*');
+        if (sApps) setSellerApplications(sApps);
+
+        const { data: tApps } = await supabase.from('technician_applications').select('*');
+        if (tApps) setTechnicianApplications(tApps);
+
+        const { data: srvData } = await supabase.from('technician_services').select('*');
+        if (srvData) setTechnicianServices(srvData);
+
+        const isAdminVerified = roles.includes('MASTER_ADMIN') || Boolean(profile?.is_admin);
+        if (isAdminVerified) {
+          const { data: profs } = await supabase.from('profiles').select('*');
+          if (profs) setAllProfiles(profs);
+
+          const { data: logs } = await supabase.from('admin_audit_logs').select('*');
+          if (logs) setAuditLogs(logs);
+
+          const { data: disp } = await supabase.from('reports_disputes').select('*');
+          if (disp) setDisputes(disp);
+        }
       } else {
-        // Fetch from local client storage shim
         profile = localStorageAuth.getProfile(authUser.id);
         const storedCaps = localStorageAuth.getCapabilities(authUser.id);
         if (storedCaps && storedCaps.length > 0) {
           capabilities = storedCaps;
         }
+        const storedRoles = localStorageAuth.getTableRecords('user_roles')
+          .filter(r => r.user_id === authUser.id && r.status === 'ACTIVE')
+          .map(r => r.role);
+        if (storedRoles.length > 0) roles = storedRoles;
+        if (profile?.is_admin && !roles.includes('MASTER_ADMIN')) {
+          roles = [...roles, 'MASTER_ADMIN'];
+        }
+      }
+
+      // Enforce suspended account block
+      if (profile?.account_status === 'SUSPENDED') {
+        await supabase.auth.signOut();
+        setCurrentUser(null);
+        setUserRoles([]);
+        setUserCapabilities([]);
+        showToast('Your account has been suspended. Contact support@rentipair.in.', 'error');
+        setAuthLoading(false);
+        return;
       }
 
       const displayName = profile?.full_name || authUser.user_metadata?.full_name || authUser.email.split('@')[0];
@@ -393,17 +526,17 @@ export function AppProvider({ children }) {
         year: 'numeric'
       });
 
-      // User's permanent referral code
       const defaultRefCode = `${displayName.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'USER'}-RP26`;
       const userRefCode = profile?.referral_code || authUser.user_metadata?.referral_code || defaultRefCode;
 
-      // Student verification status check
       const studentRec = studentVerifications.find(s => s.userId === authUser.id && s.status === 'VERIFIED');
       const isStudentVerified = Boolean(studentRec || profile?.is_student_verified);
 
-      // Referral rewards balance
       const qualifiedRefs = referrals.filter(r => r.referrerId === authUser.id && (r.status === 'QUALIFIED' || r.status === 'REWARDED')).length;
       const walletCredits = qualifiedRefs * 100;
+
+      // Authoritative admin flag strictly from database (never email string)
+      const isMasterAdminUser = roles.includes('MASTER_ADMIN') || Boolean(profile?.is_admin);
 
       setCurrentUser({
         id: authUser.id,
@@ -413,7 +546,8 @@ export function AppProvider({ children }) {
         phone: profile?.phone || authUser.user_metadata?.phone || '',
         city: profile?.city || authUser.user_metadata?.city || 'Chennai',
         onboardingCompleted: profile?.onboarding_completed || false,
-        isAdmin: profile?.is_admin || authUser.email?.includes('admin') || false,
+        isAdmin: isMasterAdminUser,
+        accountStatus: profile?.account_status || 'ACTIVE',
         joinedDate: joinedYear,
         referralCode: userRefCode,
         isStudentVerified,
@@ -421,13 +555,14 @@ export function AppProvider({ children }) {
         walletBalance: walletCredits
       });
 
+      setUserRoles(roles);
       setUserCapabilities(capabilities);
     } catch (err) {
       console.error('Error loading Supabase profile:', err);
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [referrals, showToast, studentVerifications]);
 
   // Initialize Auth Session on Load
   useEffect(() => {
@@ -482,24 +617,32 @@ export function AppProvider({ children }) {
       setSession(data.session);
       await loadUserData(data.session);
 
-      // Check onboarding state
+      // Check onboarding & admin state
       let isOnboardingDone = false;
+      let isAdminAccount = false;
       if (isSupabaseConfigured) {
         const { data: prof } = await supabase
           .from('profiles')
-          .select('onboarding_completed')
+          .select('onboarding_completed, is_admin')
           .eq('id', data.user.id)
           .single();
         isOnboardingDone = prof?.onboarding_completed;
+        const { data: roleRows } = await supabase
+          .from('user_roles')
+          .select('role, status')
+          .eq('user_id', data.user.id);
+        isAdminAccount = Boolean(prof?.is_admin) || Boolean(roleRows?.some(r => r.role === 'MASTER_ADMIN' && r.status === 'ACTIVE'));
       } else {
         const prof = localStorageAuth.getProfile(data.user.id);
         isOnboardingDone = prof?.onboarding_completed;
+        isAdminAccount = Boolean(prof?.is_admin);
       }
 
       showToast(`Welcome back, ${data.user.user_metadata?.full_name || data.user.email}!`, 'success');
 
-      // Preserve and continue to intended destination if user clicked List Equipment / Become Tech
-      if (intendedDestination) {
+      if (isAdminAccount) {
+        navigateTo('admin');
+      } else if (intendedDestination) {
         const dest = intendedDestination;
         setIntendedDestination(null);
         if (dest.modal) {
@@ -555,9 +698,15 @@ export function AppProvider({ children }) {
 
         if (isSupabaseConfigured) {
           await supabase.from('profiles').upsert(profilePayload);
+          await supabase.from('user_roles').insert({ user_id: data.user.id, role: 'USER', status: 'ACTIVE' });
           await supabase.from('user_capabilities').insert({ user_id: data.user.id, capability: 'RENTER' });
         } else {
           localStorageAuth.saveProfile(data.user.id, profilePayload);
+          const existingRoles = localStorageAuth.getTableRecords('user_roles');
+          localStorageAuth.saveTableRecords('user_roles', [
+            ...existingRoles.filter(r => r.user_id !== data.user.id),
+            { id: `role-${Date.now()}`, user_id: data.user.id, role: 'USER', status: 'ACTIVE', created_at: new Date().toISOString() }
+          ]);
           localStorageAuth.saveCapabilities(data.user.id, ['RENTER']);
         }
 
@@ -597,6 +746,7 @@ export function AppProvider({ children }) {
       await supabase.auth.signOut();
       setSession(null);
       setCurrentUser(null);
+      setUserRoles([]);
       setUserCapabilities([]);
       setIntendedDestination(null);
       showToast('You have been logged out successfully.', 'info');
@@ -614,6 +764,26 @@ export function AppProvider({ children }) {
       return { success: true };
     } catch (err) {
       showToast(err.message || 'Could not send reset link.', 'error');
+      return { success: false, error: err };
+    }
+  };
+
+  const loginWithGoogle = async () => {
+    if (!isSupabaseConfigured) {
+      showToast('Connect your Supabase URL and Anon Key in .env to enable Google OAuth.', 'info');
+      return { success: false };
+    }
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+      if (error) throw error;
+      return { success: true };
+    } catch (err) {
+      showToast(err.message || 'Google login failed.', 'error');
       return { success: false, error: err };
     }
   };
@@ -713,12 +883,19 @@ export function AppProvider({ children }) {
     return true;
   };
 
-  // Equipment Listing (Mandatory real image validation, stored in Supabase)
+  // Equipment Listing (Enforces Approved SELLER Role + Mandatory Real Image Validation)
   const listEquipment = async (itemData) => {
     if (!currentUser) {
       showToast('Please log in to list equipment.', 'info');
       setIntendedDestination({ modal: 'listEquipment' });
       navigateTo('login');
+      return null;
+    }
+
+    const canSell = userRoles.includes('SELLER') || userRoles.includes('MASTER_ADMIN') || currentUser.isAdmin;
+    if (!canSell) {
+      showToast('Only approved sellers can list equipment. Please submit a Seller Application first.', 'error');
+      openModal('becomeSeller');
       return null;
     }
 
@@ -747,6 +924,10 @@ export function AppProvider({ children }) {
       return null;
     }
 
+    const autoApprove = Boolean(platformSettings?.autoApproveEquipment || currentUser.isAdmin);
+    const initialEqStatus = autoApprove ? 'Approved' : 'Pending';
+    const initialDbStatus = autoApprove ? 'APPROVED' : 'PENDING';
+
     const newItem = {
       id: `eq-${Date.now()}`,
       title: itemData.title,
@@ -771,7 +952,7 @@ export function AppProvider({ children }) {
       rent_to_buy_terms: itemData.rentToBuyTerms || itemData.rent_to_buy_terms || null,
       student_discount_enabled: Boolean(itemData.studentDiscountEnabled || itemData.student_discount_enabled),
       student_discount_percent: itemData.studentDiscountPercent || itemData.student_discount_percent || 10,
-      status: 'Approved', // Default active in marketplace
+      status: initialEqStatus,
       rating: 0,
       reviewsCount: 0,
       isAvailable: true,
@@ -806,7 +987,7 @@ export function AppProvider({ children }) {
           location: newItem.location,
           city: newItem.city,
           images: newItem.images,
-          status: 'APPROVED',
+          status: initialDbStatus,
           is_available: true,
           rent_to_buy_enabled: newItem.rent_to_buy_enabled,
           purchase_price: newItem.purchase_price,
@@ -833,24 +1014,15 @@ export function AppProvider({ children }) {
 
     setEquipment(prev => [newItem, ...prev]);
 
-    // Ensure user has EQUIPMENT_OWNER capability
-    if (!userCapabilities.includes('EQUIPMENT_OWNER')) {
-      const updatedCaps = [...userCapabilities, 'EQUIPMENT_OWNER'];
-      setUserCapabilities(updatedCaps);
-      if (isSupabaseConfigured) {
-        supabase.from('user_capabilities').insert({ user_id: currentUser.id, capability: 'EQUIPMENT_OWNER' });
-      } else {
-        localStorageAuth.saveCapabilities(currentUser.id, updatedCaps);
-      }
-    }
-
     addNotification({
-      title: 'Equipment Listing Published',
-      message: `Your equipment "${newItem.title}" is now active in the marketplace!`,
+      title: autoApprove ? 'Equipment Listing Published' : 'Equipment Submitted for Approval',
+      message: autoApprove
+        ? `Your equipment "${newItem.title}" is now active in the marketplace!`
+        : `Your equipment "${newItem.title}" has been submitted for Master Admin approval.`,
       type: 'general'
     });
 
-    showToast('Equipment listed successfully!', 'success');
+    showToast(autoApprove ? 'Equipment listed successfully!' : 'Equipment submitted for admin approval!', 'success');
     return newItem;
   };
 
@@ -865,6 +1037,10 @@ export function AppProvider({ children }) {
   };
 
   const updateEquipmentStatus = async (id, newStatus) => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return;
+    }
     setEquipment(prev =>
       prev.map(e => e.id === id ? { ...e, status: newStatus } : e)
     );
@@ -873,6 +1049,7 @@ export function AppProvider({ children }) {
     } else {
       supabase.from('equipment').update({ status: newStatus }).eq('id', id);
     }
+    await recordAuditLog(`EQUIPMENT_${newStatus.toUpperCase()}`, null, id, 'equipment', { newStatus });
     showToast(`Equipment status updated to ${newStatus}`, 'info');
   };
 
@@ -994,34 +1171,388 @@ export function AppProvider({ children }) {
       supabase.from('technicians').insert([newTech]);
     }
 
-    // Update or add technician in state (avoid duplicates)
+    // Update or add technician in state (avoid duplicates) — does NOT grant TECHNICIAN role until approved
     setTechnicians(prev => {
       const filtered = prev.filter(t => t.userId !== currentUser.id && t.id !== newTech.id);
       return [newTech, ...filtered];
     });
 
-    // Add TECHNICIAN capability
-    if (!userCapabilities.includes('TECHNICIAN')) {
-      const updatedCaps = [...userCapabilities, 'TECHNICIAN'];
-      setUserCapabilities(updatedCaps);
-      if (isSupabaseConfigured) {
-        supabase.from('user_capabilities').insert({ user_id: currentUser.id, capability: 'TECHNICIAN' });
-      } else {
-        localStorageAuth.saveCapabilities(currentUser.id, updatedCaps);
-      }
+    // Save formal technician_applications record with PENDING status
+    const techAppRecord = {
+      id: `tapp-${Date.now()}`,
+      user_id: currentUser.id,
+      full_name: newTech.name,
+      phone: techData.phone || currentUser.phone || '',
+      email: techData.email || currentUser.email || '',
+      city: newTech.city,
+      address: techData.address || '',
+      professional_title: newTech.title,
+      skills: newTech.categories,
+      specializations: newTech.categories,
+      years_experience: newTech.yearsExperience,
+      service_description: newTech.bio,
+      service_locations: [newTech.serviceArea || newTech.city],
+      service_pricing: newTech.baseRate,
+      profile_photo_url: avatarUrl,
+      certifications: techData.certificationsList ? techData.certificationsList.split(',').map(s => s.trim()).filter(Boolean) : [],
+      portfolio_images: portfolioUrls,
+      work_evidence: techData.portfolioSample || '',
+      verification_document_path: verificationDocPath,
+      policies_accepted: true,
+      application_status: 'PENDING',
+      created_at: new Date().toISOString()
+    };
+
+    if (isSupabaseConfigured) {
+      const { data: insertedApp } = await supabase
+        .from('technician_applications')
+        .insert([techAppRecord])
+        .select()
+        .single();
+      if (insertedApp?.id) techAppRecord.id = insertedApp.id;
     }
+    setTechnicianApplications(prev => [techAppRecord, ...prev.filter(a => a.user_id !== currentUser.id)]);
 
     addNotification({
       title: 'Technician Application Submitted',
-      message: 'Your application has been received and is currently under admin verification.',
+      message: 'Your application has been received and is pending Master Admin verification.',
       type: 'verification'
     });
 
-    showToast('Application submitted! Our admin team will review your verification details.', 'success');
+    showToast('Application submitted! Technician access unlocks after Master Admin approval.', 'success');
     return newTech;
   };
 
+  // =========================================================================
+  // RBAC SELLER APPLICATION & ADMIN WORKFLOWS
+  // =========================================================================
+  const recordAuditLog = async (action, targetUserId = null, targetRecordId = null, targetTable = null, metadata = {}) => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) return;
+    const logEntry = {
+      id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      admin_id: currentUser?.id,
+      action,
+      target_user_id: targetUserId,
+      target_record_id: targetRecordId ? String(targetRecordId) : null,
+      target_table: targetTable,
+      metadata,
+      created_at: new Date().toISOString()
+    };
+    setAuditLogs(prev => [logEntry, ...prev]);
+    if (isSupabaseConfigured) {
+      await supabase.from('admin_audit_logs').insert([{
+        admin_id: currentUser.id,
+        action,
+        target_user_id: targetUserId,
+        target_record_id: logEntry.target_record_id,
+        target_table: targetTable,
+        metadata
+      }]);
+    }
+  };
+
+  const submitSellerApplication = async (appData) => {
+    if (!currentUser) {
+      showToast('Please log in before applying as a seller.', 'info');
+      navigateTo('login');
+      return null;
+    }
+
+    let docPath = '';
+    if (appData.ownershipDocFile) {
+      try {
+        docPath = await uploadSellerVerificationDoc(appData.ownershipDocFile, currentUser.id);
+      } catch (err) {
+        showToast(err.message || 'Document upload failed.', 'error');
+        return null;
+      }
+    }
+
+    const newApp = {
+      id: `sapp-${Date.now()}`,
+      user_id: currentUser.id,
+      full_name: appData.fullName,
+      phone: appData.phone,
+      email: appData.email,
+      address: appData.address,
+      city: appData.city,
+      state: appData.state,
+      pin_code: appData.pinCode,
+      seller_type: appData.sellerType || 'Individual',
+      equipment_categories: appData.equipmentCategories || [],
+      equipment_count: Number(appData.equipmentCount || 1),
+      description: appData.description,
+      previous_experience: appData.previousExperience || '',
+      ownership_confirmed: Boolean(appData.ownershipConfirmed),
+      ownership_document_path: docPath,
+      policies_accepted: Boolean(appData.policiesAccepted),
+      payout_method: appData.payoutMethod || '',
+      payout_account_label: appData.payoutAccountLabel || '',
+      agreement_accepted: Boolean(appData.agreementAccepted),
+      application_status: 'PENDING',
+      created_at: new Date().toISOString()
+    };
+
+    if (isSupabaseConfigured) {
+      const { data: inserted, error } = await supabase
+        .from('seller_applications')
+        .insert([{
+          user_id: newApp.user_id,
+          full_name: newApp.full_name,
+          phone: newApp.phone,
+          email: newApp.email,
+          address: newApp.address,
+          city: newApp.city,
+          state: newApp.state,
+          pin_code: newApp.pin_code,
+          seller_type: newApp.seller_type,
+          equipment_categories: newApp.equipment_categories,
+          equipment_count: newApp.equipment_count,
+          description: newApp.description,
+          previous_experience: newApp.previous_experience,
+          ownership_confirmed: newApp.ownership_confirmed,
+          ownership_document_path: newApp.ownership_document_path,
+          policies_accepted: newApp.policies_accepted,
+          payout_method: newApp.payout_method,
+          payout_account_label: newApp.payout_account_label,
+          agreement_accepted: newApp.agreement_accepted,
+          application_status: 'PENDING'
+        }])
+        .select()
+        .single();
+
+      if (error) {
+        showToast(error.message || 'Failed to submit seller application.', 'error');
+        return null;
+      }
+      if (inserted?.id) newApp.id = inserted.id;
+    }
+
+    setSellerApplications(prev => [newApp, ...prev.filter(a => a.user_id !== currentUser.id)]);
+    addNotification({
+      title: 'Seller Application Submitted',
+      message: 'Your seller application is PENDING review. Seller tools unlock after Master Admin approval.',
+      type: 'verification'
+    });
+    showToast('Seller application submitted! Status: PENDING review.', 'success');
+    return newApp;
+  };
+
+  const reviewSellerApplication = async (appId, newStatus, notes = '') => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return;
+    }
+    const targetApp = sellerApplications.find(a => a.id === appId);
+    if (!targetApp) return;
+
+    if (isSupabaseConfigured) {
+      const { error } = await supabase.rpc('admin_review_seller_application', {
+        app_id: appId,
+        new_status: newStatus,
+        notes: notes || null
+      });
+      if (error) {
+        showToast(error.message || 'Failed to update seller application.', 'error');
+        return;
+      }
+    } else {
+      const existingRoles = localStorageAuth.getTableRecords('user_roles');
+      if (newStatus === 'APPROVED') {
+        const updatedRoles = [
+          ...existingRoles.filter(r => !(r.user_id === targetApp.user_id && r.role === 'SELLER')),
+          { id: `role-${Date.now()}`, user_id: targetApp.user_id, role: 'SELLER', status: 'ACTIVE' }
+        ];
+        localStorageAuth.saveTableRecords('user_roles', updatedRoles);
+        const caps = localStorageAuth.getCapabilities(targetApp.user_id);
+        if (!caps.includes('EQUIPMENT_OWNER')) {
+          localStorageAuth.saveCapabilities(targetApp.user_id, [...caps, 'EQUIPMENT_OWNER']);
+        }
+      } else if (newStatus === 'REJECTED' || newStatus === 'SUSPENDED') {
+        localStorageAuth.saveTableRecords(
+          'user_roles',
+          existingRoles.map(r => (r.user_id === targetApp.user_id && r.role === 'SELLER') ? { ...r, status: newStatus } : r)
+        );
+      }
+    }
+
+    setSellerApplications(prev =>
+      prev.map(a => a.id === appId ? { ...a, application_status: newStatus, admin_notes: notes, reviewed_at: new Date().toISOString() } : a)
+    );
+    if (targetApp.user_id === currentUser.id && newStatus === 'APPROVED') {
+      setUserRoles(prev => prev.includes('SELLER') ? prev : [...prev, 'SELLER']);
+      setUserCapabilities(prev => prev.includes('EQUIPMENT_OWNER') ? prev : [...prev, 'EQUIPMENT_OWNER']);
+    }
+
+    await recordAuditLog(`SELLER_APPLICATION_${newStatus}`, targetApp.user_id, appId, 'seller_applications', { notes });
+    showToast(`Seller application marked as ${newStatus}.`, 'success');
+  };
+
+  const reviewTechnicianApplication = async (appId, newStatus, notes = '') => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return;
+    }
+    const targetApp = technicianApplications.find(a => a.id === appId);
+    if (!targetApp) return;
+
+    if (isSupabaseConfigured) {
+      const { error } = await supabase.rpc('admin_review_technician_application', {
+        app_id: appId,
+        new_status: newStatus,
+        notes: notes || null
+      });
+      if (error) {
+        showToast(error.message || 'Failed to update technician application.', 'error');
+        return;
+      }
+    } else {
+      const existingRoles = localStorageAuth.getTableRecords('user_roles');
+      if (newStatus === 'APPROVED') {
+        localStorageAuth.saveTableRecords('user_roles', [
+          ...existingRoles.filter(r => !(r.user_id === targetApp.user_id && r.role === 'TECHNICIAN')),
+          { id: `role-${Date.now()}`, user_id: targetApp.user_id, role: 'TECHNICIAN', status: 'ACTIVE' }
+        ]);
+        const caps = localStorageAuth.getCapabilities(targetApp.user_id);
+        if (!caps.includes('TECHNICIAN')) {
+          localStorageAuth.saveCapabilities(targetApp.user_id, [...caps, 'TECHNICIAN']);
+        }
+      }
+    }
+
+    setTechnicianApplications(prev =>
+      prev.map(a => a.id === appId ? { ...a, application_status: newStatus, admin_notes: notes, reviewed_at: new Date().toISOString() } : a)
+    );
+    setTechnicians(prev =>
+      prev.map(t => t.userId === targetApp.user_id
+        ? { ...t, status: newStatus === 'APPROVED' ? 'Approved' : newStatus === 'REJECTED' ? 'Rejected' : 'Pending', verification_status: newStatus === 'APPROVED' ? 'VERIFIED' : newStatus }
+        : t)
+    );
+
+    await recordAuditLog(`TECHNICIAN_APPLICATION_${newStatus}`, targetApp.user_id, appId, 'technician_applications', { notes });
+    showToast(`Technician application marked as ${newStatus}.`, 'success');
+  };
+
+  const suspendOrReactivateUser = async (userId, newStatus, reason = '') => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return;
+    }
+    if (userId === currentUser.id) {
+      showToast('You cannot suspend your own Master Admin account.', 'error');
+      return;
+    }
+    if (isSupabaseConfigured) {
+      await supabase.from('profiles').update({
+        account_status: newStatus,
+        suspended_reason: newStatus === 'SUSPENDED' ? reason : null,
+        suspended_at: newStatus === 'SUSPENDED' ? new Date().toISOString() : null
+      }).eq('id', userId);
+    }
+    setAllProfiles(prev => prev.map(p => p.id === userId ? { ...p, account_status: newStatus } : p));
+    await recordAuditLog(`USER_${newStatus}`, userId, userId, 'profiles', { reason });
+    showToast(`User account ${newStatus === 'SUSPENDED' ? 'suspended' : 'reactivated'}.`, 'info');
+  };
+
+  const updatePlatformSetting = async (key, value) => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return;
+    }
+    setPlatformSettings(prev => ({ ...prev, [key]: value }));
+    if (isSupabaseConfigured) {
+      await supabase.from('platform_settings').upsert({
+        key,
+        value,
+        updated_by: currentUser.id,
+        updated_at: new Date().toISOString()
+      });
+    }
+    await recordAuditLog('PLATFORM_SETTING_UPDATED', null, key, 'platform_settings', { key, value });
+    showToast('Platform setting updated.', 'success');
+  };
+
+  const resolveDisputeReport = async (reportId, status, notes = '') => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return;
+    }
+    setDisputes(prev => prev.map(d => d.id === reportId ? { ...d, status, resolution_notes: notes } : d));
+    if (isSupabaseConfigured) {
+      await supabase.from('reports_disputes').update({
+        status,
+        resolution_notes: notes,
+        resolved_by: currentUser.id,
+        updated_at: new Date().toISOString()
+      }).eq('id', reportId);
+    }
+    await recordAuditLog(`DISPUTE_${status}`, null, reportId, 'reports_disputes', { notes });
+    showToast(`Dispute ${status.toLowerCase()}.`, 'success');
+  };
+
+  const updateEquipmentItem = async (id, updates) => {
+    const target = equipment.find(e => e.id === id);
+    if (!target) return;
+    const isOwnerOrAdmin = target.owner?.id === currentUser?.id || currentUser?.isAdmin;
+    if (!isOwnerOrAdmin) {
+      showToast('Unauthorized: You can only edit your own listings.', 'error');
+      return;
+    }
+    setEquipment(prev => prev.map(e => e.id === id ? { ...e, ...updates } : e));
+    if (isSupabaseConfigured) {
+      await supabase.from('equipment').update({
+        price_per_day: updates.dailyRate ?? target.dailyRate,
+        security_deposit: updates.securityDeposit ?? target.securityDeposit,
+        is_available: updates.isAvailable ?? target.isAvailable,
+        name: updates.title ?? target.title,
+        updated_at: new Date().toISOString()
+      }).eq('id', id);
+    }
+    showToast('Listing updated.', 'success');
+  };
+
+  const addTechnicianService = async (serviceData) => {
+    const canTech = userRoles.includes('TECHNICIAN') || userRoles.includes('MASTER_ADMIN') || currentUser?.isAdmin;
+    if (!canTech) {
+      showToast('Only approved technicians can publish services.', 'error');
+      return null;
+    }
+    const myTech = technicians.find(t => t.userId === currentUser?.id);
+    const newSrv = {
+      id: `srv-${Date.now()}`,
+      technician_id: myTech?.id || currentUser.id,
+      service_name: serviceData.serviceName,
+      category: serviceData.category,
+      price: Number(serviceData.price || 0),
+      created_at: new Date().toISOString()
+    };
+    if (isSupabaseConfigured && myTech?.id) {
+      const { data: inserted } = await supabase.from('technician_services').insert([{
+        technician_id: myTech.id,
+        service_name: newSrv.service_name,
+        category: newSrv.category,
+        price: newSrv.price
+      }]).select().single();
+      if (inserted?.id) newSrv.id = inserted.id;
+    }
+    setTechnicianServices(prev => [newSrv, ...prev]);
+    showToast('Service published!', 'success');
+    return newSrv;
+  };
+
+  const deleteTechnicianService = async (serviceId) => {
+    setTechnicianServices(prev => prev.filter(s => s.id !== serviceId));
+    if (isSupabaseConfigured) {
+      await supabase.from('technician_services').delete().eq('id', serviceId);
+    }
+    showToast('Service removed.', 'info');
+  };
+
   const updateTechnicianStatus = async (id, newStatus) => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return;
+    }
     setTechnicians(prev =>
       prev.map(t => t.id === id ? { ...t, status: newStatus } : t)
     );
@@ -1030,6 +1561,7 @@ export function AppProvider({ children }) {
     } else {
       supabase.from('technicians').update({ status: newStatus }).eq('id', id);
     }
+    await recordAuditLog(`TECHNICIAN_${newStatus.toUpperCase()}`, null, id, 'technicians', { newStatus });
     showToast(`Technician ${newStatus === 'Approved' ? 'Verified' : 'Rejected'}`, 'info');
   };
 
@@ -1526,12 +2058,35 @@ export function AppProvider({ children }) {
         session,
         currentUser,
         setCurrentUser,
+        userRoles,
         userCapabilities,
+        isMasterAdmin: userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin),
+        isApprovedSeller: userRoles.includes('SELLER') || userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin),
+        isApprovedTechnician: userRoles.includes('TECHNICIAN') || userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin),
+        sellerApplications,
+        technicianApplications,
+        mySellerApplication: sellerApplications.find(a => a.user_id === currentUser?.id) || null,
+        myTechnicianApplication: technicianApplications.find(a => a.user_id === currentUser?.id) || null,
+        submitSellerApplication,
+        reviewSellerApplication,
+        reviewTechnicianApplication,
+        suspendOrReactivateUser,
+        updatePlatformSetting,
+        resolveDisputeReport,
+        updateEquipmentItem,
+        addTechnicianService,
+        deleteTechnicianService,
+        technicianServices,
+        auditLogs,
+        platformSettings,
+        allProfiles,
+        disputes,
         authLoading,
         login,
         signup,
         logout,
         resetPassword,
+        loginWithGoogle,
         updateProfilePhoto,
         completeOnboarding,
         requireAuth,
@@ -1635,7 +2190,7 @@ export function AppProvider({ children }) {
               width: 8,
               height: 8,
               borderRadius: '50%',
-              background: toast.type === 'success' ? '#10B981' : toast.type === 'error' ? '#EF4444' : '#1677FF'
+              background: toast.type === 'success' ? '#171717' : toast.type === 'error' ? '#EF4444' : '#111111'
             }} />
             <span>{toast.message}</span>
           </div>

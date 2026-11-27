@@ -30,9 +30,9 @@ export default function NotificationDrawer() {
       case 'repair':
         return <Wrench size={18} color="#FF6B00" />;
       case 'payment':
-        return <CheckCircle size={18} color="#10B981" />;
+        return <CheckCircle size={18} color="#171717" />;
       case 'verification':
-        return <ShieldCheck size={18} color="#6366F1" />;
+        return <ShieldCheck size={18} color="#262626" />;
       default:
         return <Bell size={18} color="#64748B" />;
     }
@@ -52,8 +52,8 @@ export default function NotificationDrawer() {
           bottom: 'auto',
           maxHeight: '85vh',
           background: 'linear-gradient(180deg, #0B1028 0%, #060919 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: '0 25px 60px -10px rgba(0, 0, 0, 0.8), 0 0 35px rgba(59, 130, 246, 0.15)',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 25px 60px -10px rgba(0, 0, 0, 0.8), 0 0 35px rgba(17, 17, 17, 0.15)',
           borderRadius: '18px',
           overflow: 'hidden'
         }}
@@ -61,7 +61,7 @@ export default function NotificationDrawer() {
         {/* Header */}
         <div style={{
           padding: '16px 20px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid #E2E8F0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -70,7 +70,7 @@ export default function NotificationDrawer() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Bell size={20} color="#38BDF8" />
-            <span style={{ fontWeight: 800, fontSize: '16px', color: '#FFFFFF', letterSpacing: '-0.01em' }}>
+            <span style={{ fontWeight: 800, fontSize: '16px', color: '#111827', letterSpacing: '-0.01em' }}>
               Notifications
             </span>
           </div>
@@ -98,8 +98,8 @@ export default function NotificationDrawer() {
               onClick={() => closeModal('notificationDrawer')}
               style={{
                 color: '#94A3B8',
-                background: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#F7F7F7',
+                border: '1px solid #E2E8F0',
                 padding: '5px',
                 borderRadius: '6px',
                 cursor: 'pointer',
@@ -120,7 +120,7 @@ export default function NotificationDrawer() {
           {notifications.length === 0 ? (
             <div style={{ padding: '40px 20px', textAlign: 'center', color: '#94A3B8' }}>
               <Bell size={32} style={{ opacity: 0.3, margin: '0 auto 8px', color: '#38BDF8' }} />
-              <div style={{ fontSize: '14px', fontWeight: 600, color: '#FFFFFF' }}>No notifications yet</div>
+              <div style={{ fontSize: '14px', fontWeight: 600, color: '#111827' }}>No notifications yet</div>
               <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>Updates regarding rentals and repairs will appear here.</div>
             </div>
           ) : (
@@ -139,11 +139,11 @@ export default function NotificationDrawer() {
                   gap: '12px',
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  background: item.read ? 'rgba(255, 255, 255, 0.03)' : 'rgba(59, 130, 246, 0.12)',
+                  background: item.read ? '#F7F7F7' : 'rgba(17, 17, 17, 0.12)',
                   marginBottom: '6px',
                   cursor: 'pointer',
-                  border: item.read ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid rgba(59, 130, 246, 0.35)',
-                  boxShadow: item.read ? 'none' : '0 0 15px rgba(59, 130, 246, 0.12)',
+                  border: item.read ? '1px solid #F7F7F7' : '1px solid rgba(17, 17, 17, 0.35)',
+                  boxShadow: item.read ? 'none' : '0 0 15px rgba(17, 17, 17, 0.12)',
                   transition: 'all 0.15s'
                 }}
               >
@@ -151,7 +151,7 @@ export default function NotificationDrawer() {
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  background: 'rgba(255, 255, 255, 0.06)',
+                  background: '#F7F7F7',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
                   display: 'flex',
                   alignItems: 'center',
@@ -168,7 +168,7 @@ export default function NotificationDrawer() {
                     justifyContent: 'space-between',
                     marginBottom: '2px'
                   }}>
-                    <span style={{ fontWeight: 700, fontSize: '13.5px', color: '#FFFFFF' }}>
+                    <span style={{ fontWeight: 700, fontSize: '13.5px', color: '#111827' }}>
                       {item.title}
                     </span>
                     <span style={{ fontSize: '11px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -189,7 +189,7 @@ export default function NotificationDrawer() {
         <div style={{
           padding: '12px 16px',
           background: 'rgba(11, 16, 40, 0.7)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid #E2E8F0',
           textAlign: 'center'
         }}>
           <button
