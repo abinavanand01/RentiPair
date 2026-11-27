@@ -109,7 +109,7 @@ export default function HowItWorks() {
                       fontFamily: 'var(--font-heading)',
                       fontSize: '24px',
                       fontWeight: 800,
-                      color: '#CBD5E1',
+                      color: '#64748B',
                       letterSpacing: '-0.03em'
                     }}>
                       {step.num}

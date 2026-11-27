@@ -904,8 +904,7 @@ export function AppProvider({ children }) {
         // Handle Email Verification if enabled on Supabase
         if (!data.session) {
           showToast('Account created! Please check your email to verify your registration before logging in.', 'info');
-          navigateTo('login');
-          return { success: true };
+          return { success: true, needsVerification: true };
         }
 
         setSession(data.session);
@@ -995,14 +994,19 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Complete User Onboarding Flow
+  // Complete User Onboarding Flow (never auto-grants SELLER, TECHNICIAN, or ADMIN privileges)
   const completeOnboarding = async (selectedCapabilities) => {
     if (!currentUser) return;
 
     try {
-      const caps = selectedCapabilities && selectedCapabilities.length > 0
+      const requestedCaps = selectedCapabilities && selectedCapabilities.length > 0
         ? selectedCapabilities
         : ['RENTER'];
+
+      // Only standard user capabilities can be activated immediately;
+      // EQUIPMENT_OWNER & TECHNICIAN require admin approval via their application workflows.
+      const immediateCaps = requestedCaps.filter(c => c === 'RENTER' || c === 'REPAIR_CUSTOMER');
+      if (immediateCaps.length === 0) immediateCaps.push('RENTER');
 
       if (isSupabaseConfigured) {
         await supabase
@@ -1010,29 +1014,18 @@ export function AppProvider({ children }) {
           .update({ onboarding_completed: true, updated_at: new Date().toISOString() })
           .eq('id', currentUser.id);
 
-        await supabase
-          .from('user_capabilities')
-          .delete()
-          .eq('user_id', currentUser.id);
-
-        const rows = caps.map(cap => ({
+        const rows = immediateCaps.map(cap => ({
           user_id: currentUser.id,
           capability: cap
         }));
-        await supabase.from('user_capabilities').insert(rows);
+        await supabase.from('user_capabilities').upsert(rows, { onConflict: 'user_id,capability' });
       } else {
         localStorageAuth.saveProfile(currentUser.id, { onboarding_completed: true });
-        localStorageAuth.saveCapabilities(currentUser.id, caps);
+        localStorageAuth.saveCapabilities(currentUser.id, immediateCaps);
       }
 
-      setUserCapabilities(caps);
+      setUserCapabilities(prev => Array.from(new Set([...prev, ...immediateCaps])));
       setCurrentUser(prev => prev ? { ...prev, onboardingCompleted: true } : prev);
-
-      addNotification({
-        title: 'Welcome to RentiPair!',
-        message: 'Your profile is ready. You can now list equipment or book verified services.',
-        type: 'general'
-      });
 
       showToast('Preferences saved! Welcome to your dashboard.', 'success');
       navigateTo('dashboard');

@@ -95,7 +95,7 @@ export default function ForgotPasswordModal() {
             }}>
               <CheckCircle2 size={32} />
             </div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#F7F7F7', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
               Check your inbox
             </h3>
             <p style={{ fontSize: '13.5px', color: '#64748B', lineHeight: 1.5, marginBottom: '24px' }}>
@@ -111,7 +111,7 @@ export default function ForgotPasswordModal() {
           </div>
         ) : (
           <div>
-            <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#F7F7F7', marginBottom: '6px' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#111827', marginBottom: '6px' }}>
               Reset Password
             </h3>
             <p style={{ fontSize: '13.5px', color: '#64748B', marginBottom: '20px' }}>
