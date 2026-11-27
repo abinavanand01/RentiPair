@@ -174,7 +174,7 @@ export async function uploadProfileAvatar(file, userId) {
 
 /**
  * Uploads a technician portfolio sample
- * Bucket: 'technician-portfolios' (Public)
+ * Bucket: 'technician-portfolio' (Public)
  */
 export async function uploadTechnicianPortfolio(file, userId) {
   const validation = validateImageFile(file, 5);
@@ -188,7 +188,7 @@ export async function uploadTechnicianPortfolio(file, userId) {
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase.storage
-        .from('technician-portfolios')
+        .from('technician-portfolio')
         .upload(filePath, file, {
           cacheControl: '3600',
           upsert: true
@@ -199,7 +199,7 @@ export async function uploadTechnicianPortfolio(file, userId) {
       }
 
       const { data: urlData } = supabase.storage
-        .from('technician-portfolios')
+        .from('technician-portfolio')
         .getPublicUrl(data.path);
 
       return urlData?.publicUrl || filePath;

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import EquipmentImage from '../common/EquipmentImage';
 import {
@@ -45,12 +45,16 @@ export default function UserDashboard() {
     userCapabilities,
     isApprovedSeller,
     isApprovedTechnician,
+    authLoading,
     mySellerApplication,
     myTechnicianApplication,
     rentals,
     repairs,
     equipment,
     technicians,
+    technicianServices,
+    addTechnicianService,
+    deleteTechnicianService,
     updateRentalStatus,
     updateRepairStatus,
     updateEquipmentItem,
@@ -90,7 +94,14 @@ export default function UserDashboard() {
   const [inDashboardChatMessage, setInDashboardChatMessage] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [notifFilter, setNotifFilter] = useState('all'); // 'all' or 'unread'
+  const [newTechService, setNewTechService] = useState({ serviceName: '', category: 'Laptop Repair', price: '499' });
   const profilePhotoInputRef = useRef(null);
+
+  useEffect(() => {
+    if (pageParams?.tab) {
+      setActiveTab(pageParams.tab);
+    }
+  }, [pageParams?.tab]);
 
   // Capability & Role Flags (Authoritative DB-backed RBAC)
   const hasRenter = userRoles?.includes('USER') || userCapabilities.includes('RENTER') || userCapabilities.length === 0;
@@ -158,6 +169,18 @@ export default function UserDashboard() {
     { id: 'settings', label: 'Settings', icon: Settings }
   ];
 
+  if (authLoading) {
+    return (
+      <div style={{ minHeight: 'calc(100vh - 86px)', background: '#F7F7F7', padding: '40px 20px' }}>
+        <div className="container">
+          <div style={{ background: '#FFFFFF', borderRadius: '20px', padding: '32px', border: '1px solid #E5E5E5', textAlign: 'center', color: '#525252' }}>
+            Loading your dashboard and verified roles...
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!currentUser) {
     return (
       <div style={{
@@ -181,7 +204,7 @@ export default function UserDashboard() {
         }}>
           <User size={30} color="#111111" />
         </div>
-        <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#F7F7F7', marginBottom: '8px' }}>
+        <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#111111', marginBottom: '8px' }}>
           Please Log In to View Your Dashboard
         </h2>
         <p style={{ fontSize: '14px', color: '#64748B', maxWidth: '400px', marginBottom: '24px' }}>
@@ -433,7 +456,7 @@ export default function UserDashboard() {
             {/* TAB: OVERVIEW */}
             {activeTab === 'overview' && (
               <div>
-                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#F7F7F7', marginBottom: '18px' }}>
+                <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111111', marginBottom: '18px' }}>
                   Welcome, {currentUser.name}
                 </h3>
 
@@ -529,7 +552,7 @@ export default function UserDashboard() {
                       <div style={{
                         padding: '24px',
                         borderRadius: '12px',
-                        background: '#111827',
+                        background: '#F7F7F7',
                         border: '1.5px dashed #E2E8F0',
                         textAlign: 'center'
                       }}>
@@ -602,7 +625,7 @@ export default function UserDashboard() {
                       <div style={{
                         padding: '24px',
                         borderRadius: '12px',
-                        background: '#111827',
+                        background: '#F7F7F7',
                         border: '1.5px dashed #E2E8F0',
                         textAlign: 'center'
                       }}>
@@ -757,15 +780,18 @@ export default function UserDashboard() {
                             Status: <strong>{r.status}</strong> • ₹{Number(r.rental_price || r.totalAmount || 0).toLocaleString('en-IN')}
                           </div>
                         </div>
-                        <div style={{ display: 'flex', gap: '8px' }}>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           {(r.status === 'PENDING' || r.status === 'Pending') && (
                             <>
-                              <button onClick={() => updateRentalStatus(r.id, 'Active')} className="btn btn-primary btn-sm">Accept</button>
-                              <button onClick={() => updateRentalStatus(r.id, 'Cancelled')} className="btn btn-outline btn-sm">Reject</button>
+                              <button onClick={() => updateRentalStatus(r.id, 'CONFIRMED')} className="btn btn-primary btn-sm">Accept</button>
+                              <button onClick={() => updateRentalStatus(r.id, 'REJECTED')} className="btn btn-outline btn-sm">Reject</button>
                             </>
                           )}
+                          {(r.status === 'CONFIRMED' || r.status === 'Confirmed') && (
+                            <button onClick={() => updateRentalStatus(r.id, 'ACTIVE')} className="btn btn-primary btn-sm">Start Rental</button>
+                          )}
                           {(r.status === 'ACTIVE' || r.status === 'Active') && (
-                            <button onClick={() => updateRentalStatus(r.id, 'Completed')} className="btn btn-outline btn-sm">Mark Completed</button>
+                            <button onClick={() => updateRentalStatus(r.id, 'COMPLETED')} className="btn btn-outline btn-sm">Mark Completed</button>
                           )}
                         </div>
                       </div>
@@ -832,7 +858,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#111827'
+                    background: '#F7F7F7'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>📦</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -959,7 +985,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#111827'
+                    background: '#F7F7F7'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>🧰</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1034,7 +1060,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#111827'
+                    background: '#F7F7F7'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>♡</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1153,7 +1179,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#111827'
+                    background: '#F7F7F7'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>⚖️</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1203,7 +1229,7 @@ export default function UserDashboard() {
                           >
                             ×
                           </button>
-                          <div style={{ width: '100%', height: '110px', borderRadius: '8px', overflow: 'hidden', background: '#111827' }}>
+                          <div style={{ width: '100%', height: '110px', borderRadius: '8px', overflow: 'hidden', background: '#F7F7F7' }}>
                             <EquipmentImage item={item} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           </div>
                           <div style={{ fontWeight: 700, fontSize: '13px', color: '#0F172A' }}>{item.title}</div>
@@ -1250,7 +1276,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#111827'
+                    background: '#F7F7F7'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>🔧</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1354,106 +1380,155 @@ export default function UserDashboard() {
               </div>
             )}
 
-            {/* TAB: TECHNICIAN PORTAL */}
+            {/* TAB: TECHNICIAN DASHBOARD */}
             {activeTab === 'technician' && (
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A' }}>
-                    Technician Status &amp; Service Portal
-                  </h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                  <div>
+                    <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111111' }}>
+                      Technician Dashboard
+                    </h3>
+                    <p style={{ fontSize: '13px', color: '#525252' }}>
+                      Manage repair requests, update job status, and publish your repair services.
+                    </p>
+                  </div>
                   <button onClick={() => openModal('becomeTechnician')} className="btn btn-outline btn-sm">
-                    Update Application / Credentials
+                    Update Credentials
                   </button>
                 </div>
 
-                {userTechProfile ? (
-                  <div>
-                    {/* Status Badge Banner */}
-                    <div style={{
-                      background: '#F4F4F5',
-                      border: '1.5px solid #E5E5E5',
-                      borderRadius: '12px',
-                      padding: '16px 20px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: '20px',
-                      flexWrap: 'wrap',
-                      gap: '12px'
-                    }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#FFEDD5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <Clock size={20} color="#171717" />
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#9A3412' }}>
-                            Application Status: {userTechProfile.status?.toUpperCase() || 'UNDER REVIEW'}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#7C2D12' }}>
-                            {userTechProfile.verificationDocMasked || 'Govt ID credentials encrypted & masked'}
+                {(() => {
+                  const techJobs = repairs.filter(r =>
+                    r.technician_id === currentUser.id ||
+                    r.assignedTechnician?.userId === currentUser.id ||
+                    r.status === 'REQUESTED' ||
+                    r.status === 'Finding Technician'
+                  );
+                  const completedTechJobs = techJobs.filter(r => r.status === 'COMPLETED' || r.status === 'Completed');
+                  const myServices = (technicianServices || []).filter(s => s.technician_id === (userTechProfile?.id || currentUser.id));
+
+                  return (
+                    <>
+                      {/* Real Technician Metrics */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '14px', marginBottom: '24px' }}>
+                        <div style={{ padding: '16px', borderRadius: '12px', background: '#F7F7F7', border: '1px solid #E5E5E5' }}>
+                          <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Incoming / Active Jobs</div>
+                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                            {techJobs.length - completedTechJobs.length}
                           </div>
                         </div>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: '6px' }}>
-                        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', background: '#FFFFFF', color: '#171717', border: '1px solid #BBF7D0' }}>
-                          ✓ Identity Protected
-                        </span>
-                        <span style={{ fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', background: '#FFFFFF', color: '#111111', border: '1px solid #BFDBFE' }}>
-                          ✓ Skills Screened
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Jobs & Service Metrics */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
-                        <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>Completed Jobs</div>
-                        <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginTop: '4px' }}>
-                          {userTechProfile.jobsCompleted || 0}
+                        <div style={{ padding: '16px', borderRadius: '12px', background: '#F7F7F7', border: '1px solid #E5E5E5' }}>
+                          <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Completed Jobs</div>
+                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                            {completedTechJobs.length}
+                          </div>
+                        </div>
+                        <div style={{ padding: '16px', borderRadius: '12px', background: '#F7F7F7', border: '1px solid #E5E5E5' }}>
+                          <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Published Services</div>
+                          <div style={{ fontSize: '24px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
+                            {myServices.length}
+                          </div>
                         </div>
                       </div>
 
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
-                        <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>Rating</div>
-                        <div style={{ fontSize: '24px', fontWeight: 800, color: '#0F172A', marginTop: '4px' }}>
-                          {userTechProfile.rating || '5.0'} ★
+                      {/* Repair Requests Queue */}
+                      <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>
+                        Repair Requests ({techJobs.length})
+                      </h4>
+                      {techJobs.length === 0 ? (
+                        <div style={{ padding: '24px', borderRadius: '14px', background: '#F7F7F7', border: '1px dashed #D4D4D4', textAlign: 'center', marginBottom: '24px', fontSize: '13.5px', color: '#525252' }}>
+                          No repair requests in your queue yet.
                         </div>
-                      </div>
-
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F4F4F5', border: '1px solid #BBF7D0' }}>
-                        <div style={{ fontSize: '12px', color: '#065F46', fontWeight: 600 }}>Total Service Payouts</div>
-                        <div style={{ fontSize: '24px', fontWeight: 800, color: '#047857', marginTop: '4px' }}>
-                          ₹0
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+                          {techJobs.map(job => (
+                            <div key={job.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '14px 16px', borderRadius: '12px', border: '1px solid #E5E5E5', background: '#FFFFFF' }}>
+                              <div>
+                                <div style={{ fontWeight: 700, fontSize: '14px', color: '#111111' }}>
+                                  {job.deviceModel || job.device_model || 'Device Repair'} ({job.deviceType || job.device_type || 'Electronics'})
+                                </div>
+                                <div style={{ fontSize: '12.5px', color: '#525252' }}>
+                                  Status: <strong>{job.status}</strong> • {job.location || 'Chennai'}
+                                </div>
+                              </div>
+                              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                {['PENDING', 'REQUESTED', 'Finding Technician'].includes(job.status) && (
+                                  <>
+                                    <button onClick={() => updateRepairStatus(job.id, 'ACCEPTED')} className="btn btn-primary btn-sm">Accept Job</button>
+                                    <button onClick={() => updateRepairStatus(job.id, 'REJECTED')} className="btn btn-outline btn-sm">Decline</button>
+                                  </>
+                                )}
+                                {['ACCEPTED', 'Technician Assigned', 'TECHNICIAN_ASSIGNED'].includes(job.status) && (
+                                  <button onClick={() => updateRepairStatus(job.id, 'IN_PROGRESS')} className="btn btn-primary btn-sm">Start Repair</button>
+                                )}
+                                {['IN_PROGRESS', 'In Progress'].includes(job.status) && (
+                                  <button onClick={() => updateRepairStatus(job.id, 'COMPLETED')} className="btn btn-primary btn-sm">Mark Completed</button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      </div>
-                    </div>
+                      )}
 
-                    <p style={{ color: '#64748B', fontSize: '13px' }}>
-                      No incoming service requests yet. Once our administrator verifies your application, service tickets matching your skills ({userTechProfile.categories?.join(', ') || 'All'}) will appear here automatically.
-                    </p>
-                  </div>
-                ) : (
-                  /* Technician Empty State as requested in Section 20 */
-                  <div style={{
-                    textAlign: 'center',
-                    padding: '48px 24px',
-                    borderRadius: '16px',
-                    border: '1.5px dashed #CBD5E1',
-                    background: '#F4F4F5'
-                  }}>
-                    <div style={{ fontSize: '40px', marginBottom: '12px' }}>🛠️</div>
-                    <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#9A3412', marginBottom: '6px' }}>
-                      You're not a verified technician yet.
-                    </h4>
-                    <p style={{ fontSize: '13.5px', color: '#7C2D12', maxWidth: '440px', margin: '0 auto 20px' }}>
-                      Complete your technical credentials, certifications, and service area to start receiving repair jobs across your city.
-                    </p>
-                    <button onClick={() => openModal('becomeTechnician')} className="btn btn-orange">
-                      Start Verification
-                    </button>
-                  </div>
-                )}
+                      {/* Publish & Manage Technician Services */}
+                      <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#111111', marginBottom: '10px' }}>
+                        My Repair Services ({myServices.length})
+                      </h4>
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          if (!newTechService.serviceName.trim()) return;
+                          await addTechnicianService(newTechService);
+                          setNewTechService({ serviceName: '', category: 'Laptop Repair', price: '499' });
+                        }}
+                        style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 0.7fr auto', gap: '8px', marginBottom: '14px' }}
+                      >
+                        <input
+                          className="form-input"
+                          placeholder="Service name (e.g. MacBook Screen Replacement)"
+                          value={newTechService.serviceName}
+                          onChange={e => setNewTechService(prev => ({ ...prev, serviceName: e.target.value }))}
+                          required
+                        />
+                        <select
+                          className="form-select"
+                          value={newTechService.category}
+                          onChange={e => setNewTechService(prev => ({ ...prev, category: e.target.value }))}
+                        >
+                          <option value="Laptop Repair">Laptop Repair</option>
+                          <option value="Mobile & Tablet Repair">Mobile &amp; Tablet Repair</option>
+                          <option value="Camera & Lens Service">Camera &amp; Lens Service</option>
+                          <option value="Electronics & Soldering">Electronics &amp; Soldering</option>
+                        </select>
+                        <input
+                          type="number"
+                          className="form-input"
+                          placeholder="₹ Price"
+                          value={newTechService.price}
+                          onChange={e => setNewTechService(prev => ({ ...prev, price: e.target.value }))}
+                          required
+                        />
+                        <button type="submit" className="btn btn-primary btn-sm" style={{ height: '42px' }}>Add Service</button>
+                      </form>
+
+                      {myServices.length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          {myServices.map(srv => (
+                            <div key={srv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: '10px', border: '1px solid #E5E5E5', background: '#FAFAFA' }}>
+                              <div>
+                                <span style={{ fontWeight: 700, fontSize: '13.5px', color: '#111111' }}>{srv.service_name}</span>
+                                <span style={{ fontSize: '12px', color: '#525252', marginLeft: '10px' }}>{srv.category} • ₹{srv.price}</span>
+                              </div>
+                              <button onClick={() => deleteTechnicianService(srv.id)} className="btn btn-ghost btn-sm" style={{ color: '#DC2626' }}>
+                                <Trash2 size={14} /> Remove
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             )}
 
@@ -1480,7 +1555,7 @@ export default function UserDashboard() {
                     padding: '56px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#111827'
+                    background: '#F7F7F7'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>💬</div>
                     <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1504,7 +1579,7 @@ export default function UserDashboard() {
                     overflow: 'hidden'
                   }} className="dashboard-chat-box">
                     {/* Conversations List */}
-                    <div style={{ borderRight: '1px solid #E2E8F0', overflowY: 'auto', background: '#111827' }}>
+                    <div style={{ borderRight: '1px solid #E2E8F0', overflowY: 'auto', background: '#F7F7F7' }}>
                       <div style={{ padding: '12px 14px', borderBottom: '1px solid #E2E8F0', fontSize: '12px', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
                         Active Threads ({userConversations.length})
                       </div>
@@ -1590,7 +1665,7 @@ export default function UserDashboard() {
                             )}
                           </div>
 
-                          <form onSubmit={handleSendDashboardMessage} style={{ display: 'flex', gap: '8px', padding: '12px', borderTop: '1px solid #E2E8F0', background: '#111827' }}>
+                          <form onSubmit={handleSendDashboardMessage} style={{ display: 'flex', gap: '8px', padding: '12px', borderTop: '1px solid #E2E8F0', background: '#F7F7F7' }}>
                             <input
                               type="text"
                               className="form-input"
@@ -1666,7 +1741,7 @@ export default function UserDashboard() {
                         padding: '48px 24px',
                         borderRadius: '16px',
                         border: '1.5px dashed #CBD5E1',
-                        background: '#111827'
+                        background: '#F7F7F7'
                       }}>
                         <div style={{ fontSize: '40px', marginBottom: '12px' }}>🔔</div>
                         <h4 style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -1795,7 +1870,7 @@ export default function UserDashboard() {
                   gap: '14px',
                   marginBottom: '28px'
                 }}>
-                  <div style={{ background: '#111827', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                  <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
                     <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 600 }}>Friends Invited</div>
                     <div style={{ fontSize: '26px', fontWeight: 800, color: '#0F172A', marginTop: '4px' }}>
                       {userReferrals.length}
@@ -1848,7 +1923,7 @@ export default function UserDashboard() {
                 </div>
 
                 {userReferrals.length === 0 && (
-                  <div style={{ textAlign: 'center', padding: '24px', background: '#111827', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '13px', color: '#64748B' }}>
+                  <div style={{ textAlign: 'center', padding: '24px', background: '#F7F7F7', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '13px', color: '#64748B' }}>
                     You haven't invited anyone yet. Copy your referral link above and share it with friends!
                   </div>
                 )}
@@ -1930,7 +2005,7 @@ export default function UserDashboard() {
                       Your Unlocked Student Privileges
                     </h4>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F7F7F7', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
                           ⚡ Automatic Student Rates
                         </div>
@@ -1939,7 +2014,7 @@ export default function UserDashboard() {
                         </p>
                       </div>
 
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F7F7F7', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
                           📅 Semester Rental Flexibility
                         </div>
@@ -1948,7 +2023,7 @@ export default function UserDashboard() {
                         </p>
                       </div>
 
-                      <div style={{ padding: '16px', borderRadius: '12px', background: '#111827', border: '1px solid #E2E8F0' }}>
+                      <div style={{ padding: '16px', borderRadius: '12px', background: '#F7F7F7', border: '1px solid #E2E8F0' }}>
                         <div style={{ fontSize: '14px', fontWeight: 700, color: '#0F172A', marginBottom: '4px' }}>
                           🛡️ Escrow Protected Security
                         </div>
@@ -1964,7 +2039,7 @@ export default function UserDashboard() {
                     padding: '48px 24px',
                     borderRadius: '16px',
                     border: '1.5px dashed #CBD5E1',
-                    background: '#111827'
+                    background: '#F7F7F7'
                   }}>
                     <div style={{ fontSize: '40px', marginBottom: '12px' }}>🎓</div>
                     <h4 style={{ fontSize: '18px', fontWeight: 800, color: '#0F172A', marginBottom: '6px' }}>
@@ -2086,7 +2161,7 @@ export default function UserDashboard() {
                 </div>
 
                 <div style={{
-                  background: '#111827',
+                  background: '#F7F7F7',
                   borderRadius: '12px',
                   border: '1px solid #E2E8F0',
                   padding: '20px',

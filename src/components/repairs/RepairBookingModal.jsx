@@ -33,10 +33,10 @@ export default function RepairBookingModal() {
 
   if (!modalState.repairRequest?.open) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const booking = createRepairBooking({
+    const booking = await createRepairBooking({
       deviceType,
       deviceBrand,
       deviceModel,
@@ -48,14 +48,16 @@ export default function RepairBookingModal() {
       timeSlot,
       assignedTechnician: initialTech ? {
         id: initialTech.id,
+        user_id: initialTech.user_id || initialTech.userId || initialTech.id,
         name: initialTech.name,
-        avatar: initialTech.avatar,
-        phone: '+91 98401 22890'
+        avatar: initialTech.avatar
       } : null,
       estimatedQuote: '₹499 Consultation / Diagnostic'
     });
 
-    setSubmittedBooking(booking);
+    if (booking) {
+      setSubmittedBooking(booking);
+    }
   };
 
   return (

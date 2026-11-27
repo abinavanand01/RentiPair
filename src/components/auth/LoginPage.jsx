@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, CheckCircle2, AlertCircle, Wrench, Box } from 'lucide-react';
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ShieldCheck,
+  AlertCircle,
+  Wrench,
+  Box
+} from 'lucide-react';
 
 export default function LoginPage() {
   const { login, loginWithGoogle, navigateTo, openModal, intendedDestination } = useApp();
@@ -35,209 +45,202 @@ export default function LoginPage() {
 
   return (
     <div style={{
-      minHeight: 'calc(100vh - 76px)',
-      background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(17, 17, 17, 0.15) 0%, #F7F7F7 100%)',
+      minHeight: 'calc(100vh - 86px)',
+      background: '#F8FAFC',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '40px 20px',
-      position: 'relative',
-      overflow: 'hidden'
+      padding: '32px 20px'
     }}>
-      {/* Background Glow Accents */}
-      <div style={{
-        position: 'absolute',
-        width: '500px',
-        height: '500px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(17, 17, 17, 0.12) 0%, transparent 70%)',
-        top: '-100px',
-        left: '-100px',
-        filter: 'blur(60px)',
-        pointerEvents: 'none'
-      }} />
-      <div style={{
-        position: 'absolute',
-        width: '400px',
-        height: '400px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(17, 17, 17, 0.1) 0%, transparent 70%)',
-        bottom: '-100px',
-        right: '-50px',
-        filter: 'blur(60px)',
-        pointerEvents: 'none'
-      }} />
-
       {/* Main Split Authentication Card */}
-      <div style={{
-        width: '100%',
-        maxWidth: '1000px',
-        background: '#FFFFFF',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        borderRadius: '24px',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.12)',
-        display: 'grid',
-        gridTemplateColumns: '1.05fr 1fr',
-        overflow: 'hidden',
-        position: 'relative',
-        zIndex: 10
-      }} className="login-split-card">
-
+      <div
+        className="login-split-card"
+        style={{
+          width: '100%',
+          maxWidth: '980px',
+          background: '#FFFFFF',
+          borderRadius: '20px',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 20px 44px -12px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03)',
+          display: 'grid',
+          gridTemplateColumns: '1.05fr 1fr',
+          overflow: 'hidden'
+        }}
+      >
         {/* LEFT COLUMN: RentiPair Brand & Value Proposition */}
-        <div style={{
-          background: '#FFFFFF 0%, #FFFFFF 100%)',
-          padding: '48px 40px',
-          color: '#111827',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          position: 'relative',
-          borderRight: '1px solid #E2E8F0'
-        }}>
+        <div
+          className="login-left-panel"
+          style={{
+            background: '#F8FAFC',
+            padding: '44px 38px',
+            color: '#111827',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            borderRight: '1px solid #E2E8F0'
+          }}
+        >
           <div>
             {/* Logo & Brand Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '32px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px' }}>
               <div style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '12px',
-                background: '#FFFFFF',
-                border: '1px solid #E2E8F0',
+                width: '42px',
+                height: '42px',
+                borderRadius: '11px',
+                background: '#EFF6FF',
+                border: '1px solid #DBEAFE',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 14px rgba(0,0,0,0.3)'
+                flexShrink: 0
               }}>
-                <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
-                  <path d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14" stroke="#111111" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34" stroke="#171717" strokeWidth="4.2" strokeLinecap="round" />
-                  <circle cx="24" cy="24" r="3" fill="#FFFFFF" />
+                <svg width="24" height="24" viewBox="0 0 48 48" fill="none">
+                  <path d="M14 24 C14 18, 20 14, 24 18 C28 22, 34 26, 34 20 C34 16, 30 14, 28 14" stroke="#111827" strokeWidth="4.4" strokeLinecap="round" />
+                  <path d="M34 24 C34 30, 28 34, 24 30 C20 26, 14 22, 14 28 C14 32, 18 34, 20 34" stroke="#2563EB" strokeWidth="4.4" strokeLinecap="round" />
+                  <circle cx="24" cy="24" r="3" fill="#111827" />
                 </svg>
               </div>
 
               <div>
-                <span style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontSize: '22px',
-                  fontWeight: 800,
-                  color: '#111827',
-                  letterSpacing: '-0.02em'
+                <div style={{
+                  fontFamily: "'Satisfy', cursive",
+                  fontSize: '25px',
+                  lineHeight: 1.1,
+                  color: '#111827'
                 }}>
-                  Renti<span style={{ color: '#111111' }}>Pair</span>
-                </span>
-                <div style={{ fontSize: '11px', color: '#94A3B8', fontWeight: 500 }}>
+                  Renti<span style={{ color: '#2563EB' }}>Pair</span>
+                </div>
+                <div style={{ fontSize: '11.5px', color: '#64748B', fontWeight: 500, marginTop: '2px' }}>
                   Rent it. Repair it. RentiPair it.
                 </div>
               </div>
             </div>
 
-            {/* Platform Tagline */}
+            {/* Platform Heading & Description */}
             <h2 style={{
-              fontSize: '24px',
-              fontWeight: 800,
+              fontSize: '23px',
+              fontWeight: 700,
               lineHeight: 1.3,
-              marginBottom: '14px',
-              color: '#111827'
+              marginBottom: '10px',
+              color: '#111827',
+              letterSpacing: '-0.02em'
             }}>
               Your complete equipment rental and repair hub.
             </h2>
-            <p style={{ fontSize: '14px', color: '#94A3B8', lineHeight: 1.6, marginBottom: '28px' }}>
-              Access premium hardware on demand, or connect with verified electronics technicians for certified repairs.
+            <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, marginBottom: '28px' }}>
+              Access premium hardware on demand, or connect with verified electronics technicians for reliable repairs.
             </p>
 
             {/* Feature Highlights */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                 <div style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'rgba(17, 17, 17, 0.15)',
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  background: '#EFF6FF',
+                  border: '1px solid #DBEAFE',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <Box size={17} color="#111111" />
+                  <Box size={17} color="#2563EB" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#F1F5F9' }}>Verified Tech & Camera Gear</div>
-                  <div style={{ fontSize: '12px', color: '#94A3B8' }}>Every item serial number tracked with escrow deposit security.</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111827' }}>
+                    Verified Equipment
+                  </div>
+                  <div style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.5, marginTop: '2px' }}>
+                    Discover quality-checked equipment with transparent rental information.
+                  </div>
                 </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                 <div style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'rgba(17, 17, 17, 0.15)',
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  background: '#EFF6FF',
+                  border: '1px solid #DBEAFE',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <Wrench size={17} color="#171717" />
+                  <Wrench size={17} color="#2563EB" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#F1F5F9' }}>Triple-Verified Technicians</div>
-                  <div style={{ fontSize: '12px', color: '#94A3B8' }}>Background-checked, certified micro-soldering and diagnostics specialists.</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111827' }}>
+                    Trusted Technicians
+                  </div>
+                  <div style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.5, marginTop: '2px' }}>
+                    Connect with skilled technicians for reliable diagnostics and repairs.
+                  </div>
                 </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                 <div style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'rgba(16, 185, 129, 0.15)',
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  background: '#EFF6FF',
+                  border: '1px solid #DBEAFE',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <ShieldCheck size={17} color="#171717" />
+                  <ShieldCheck size={17} color="#2563EB" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#F1F5F9' }}>Dynamic Multi-Capability Account</div>
-                  <div style={{ fontSize: '12px', color: '#94A3B8' }}>Rent gear, list your equipment, or offer technician services with a single login.</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111827' }}>
+                    One Account, Multiple Capabilities
+                  </div>
+                  <div style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.5, marginTop: '2px' }}>
+                    Rent equipment, list your own products, or offer repair services with a single account.
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           <div style={{
-            marginTop: '36px',
-            paddingTop: '20px',
+            marginTop: '32px',
+            paddingTop: '18px',
             borderTop: '1px solid #E2E8F0',
-            fontSize: '11.5px',
-            color: '#64748B'
+            fontSize: '12px',
+            color: '#64748B',
+            fontWeight: 500
           }}>
-            Protected by Supabase Auth &amp; Enterprise Row-Level Security
+            Protected by Supabase Authentication &amp; Row-Level Security
           </div>
         </div>
 
         {/* RIGHT COLUMN: Login Form */}
-        <div style={{
-          padding: '48px 40px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          background: '#F7F7F7'
-        }}>
+        <div
+          className="login-right-panel"
+          style={{
+            padding: '44px 38px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            background: '#FFFFFF'
+          }}
+        >
           <div style={{ marginBottom: '24px' }}>
             <h1 style={{
               fontSize: '26px',
-              fontWeight: 800,
+              fontWeight: 700,
               color: '#111827',
-              letterSpacing: '-0.02em',
+              letterSpacing: '-0.025em',
               marginBottom: '6px'
             }}>
               Welcome Back
             </h1>
-            <p style={{ fontSize: '14px', color: '#94A3B8' }}>
+            <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.5 }}>
               Log in to manage your rentals, repair requests, and listings.
             </p>
           </div>
@@ -245,80 +248,46 @@ export default function LoginPage() {
           {/* Intended Destination Context Banner */}
           {intendedDestination && (
             <div style={{
-              background: 'rgba(17, 17, 17, 0.12)',
-              border: '1.5px solid rgba(17, 17, 17, 0.4)',
-              borderRadius: '12px',
+              background: '#EFF6FF',
+              border: '1px solid #BFDBFE',
+              borderRadius: '10px',
               padding: '12px 14px',
               marginBottom: '18px',
               display: 'flex',
               alignItems: 'center',
               gap: '10px'
             }}>
-              <AlertCircle size={20} color="#111111" style={{ flexShrink: 0 }} />
-              <div style={{ fontSize: '13px', color: '#BFDBFE', lineHeight: 1.4 }}>
+              <AlertCircle size={18} color="#2563EB" style={{ flexShrink: 0 }} />
+              <div style={{ fontSize: '13px', color: '#1E3A8A', lineHeight: 1.45 }}>
                 {intendedDestination.modal === 'listEquipment' && (
-                  <span><strong>Action Required:</strong> Please log in to list your equipment. Your listing form will open immediately after login.</span>
+                  <span><strong>Action Required:</strong> Please log in to list your equipment.</span>
+                )}
+                {intendedDestination.modal === 'becomeSeller' && (
+                  <span><strong>Action Required:</strong> Please log in to apply as a seller.</span>
                 )}
                 {intendedDestination.modal === 'becomeTechnician' && (
-                  <span><strong>Action Required:</strong> Please log in to apply as a verified technician. Your application form will open immediately after login.</span>
+                  <span><strong>Action Required:</strong> Please log in to apply as a technician.</span>
                 )}
                 {intendedDestination.view && (
-                  <span><strong>Action Required:</strong> Please log in to access your account dashboard and manage your marketplace activity.</span>
+                  <span><strong>Action Required:</strong> Please log in to access your account dashboard.</span>
                 )}
               </div>
             </div>
           )}
 
-          {/* Quick Admin Access */}
-          <div style={{
-            background: 'rgba(239, 68, 68, 0.08)',
-            border: '1px solid rgba(239, 68, 68, 0.25)',
-            borderRadius: '12px',
-            padding: '12px 14px',
-            marginBottom: '20px'
-          }}>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#DC2626', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-              🛡️ Admin Verification & Management Access
-            </div>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('admin@rentipair.in');
-                  setPassword('admin123');
-                }}
-                style={{
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  border: '1px solid rgba(239, 68, 68, 0.4)',
-                  color: '#FCA5A5',
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <span>🛡️ Platform Admin</span>
-                <span style={{ fontSize: '10px', opacity: 0.8 }}>(Review & Approvals)</span>
-              </button>
-            </div>
-          </div>
-
           {errorMsg && (
             <div style={{
-              background: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
+              background: '#FEF2F2',
+              border: '1px solid #FECACA',
               borderRadius: '10px',
               padding: '12px 14px',
-              color: '#DC2626',
+              color: '#B91C1C',
               fontSize: '13px',
+              fontWeight: 500,
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              marginBottom: '20px'
+              marginBottom: '18px'
             }}>
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
               <span>{errorMsg}</span>
@@ -328,11 +297,11 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             {/* Email Field */}
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#111827', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#111827', marginBottom: '6px' }}>
                 Email Address
               </label>
               <div style={{ position: 'relative' }}>
-                <Mail size={17} color="#64748B" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
+                <Mail size={16} color="#64748B" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   type="email"
                   required
@@ -356,7 +325,7 @@ export default function LoginPage() {
             {/* Password Field */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: 700, color: '#111827' }}>
+                <label style={{ fontSize: '13px', fontWeight: 600, color: '#111827' }}>
                   Password
                 </label>
                 <button
@@ -365,7 +334,7 @@ export default function LoginPage() {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#111111',
+                    color: '#2563EB',
                     fontSize: '12.5px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -376,11 +345,11 @@ export default function LoginPage() {
                 </button>
               </div>
               <div style={{ position: 'relative' }}>
-                <Lock size={17} color="#64748B" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
+                <Lock size={16} color="#64748B" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="••••••••••••"
+                  placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="form-input"
@@ -401,18 +370,18 @@ export default function LoginPage() {
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   style={{
                     position: 'absolute',
-                    right: '12px',
+                    right: '10px',
                     top: '50%',
                     transform: 'translateY(-50%)',
                     color: '#64748B',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '4px',
+                    padding: '6px',
                     cursor: 'pointer'
                   }}
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
@@ -426,25 +395,28 @@ export default function LoginPage() {
                 width: '100%',
                 height: '46px',
                 borderRadius: '10px',
-                fontSize: '15px',
-                fontWeight: 700,
-                marginTop: '4px',
+                background: '#111827',
+                color: '#FFFFFF',
+                fontSize: '14.5px',
+                fontWeight: 600,
+                marginTop: '2px',
                 justifyContent: 'center',
-                boxShadow: '0 0 25px rgba(17, 17, 17, 0.35)'
+                boxShadow: '0 4px 12px rgba(15, 23, 42, 0.14)'
               }}
             >
-              {loading ? 'Authenticating...' : 'Log In'}
+              <span>{loading ? 'Authenticating...' : 'Log In'}</span>
               {!loading && <ArrowRight size={16} />}
             </button>
 
-            {/* Google OAuth Option */}
-            <div style={{ position: 'relative', textAlign: 'center', margin: '8px 0' }}>
+            {/* OR Divider */}
+            <div style={{ position: 'relative', textAlign: 'center', margin: '4px 0' }}>
               <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '1px', background: '#E2E8F0' }} />
-              <span style={{ position: 'relative', background: '#F7F7F7', padding: '0 12px', fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
+              <span style={{ position: 'relative', background: '#FFFFFF', padding: '0 12px', fontSize: '12px', color: '#64748B', fontWeight: 600 }}>
                 OR
               </span>
             </div>
 
+            {/* Google OAuth Button */}
             <button
               type="button"
               onClick={handleGoogleLogin}
@@ -453,7 +425,7 @@ export default function LoginPage() {
                 height: '44px',
                 borderRadius: '10px',
                 border: '1px solid #E2E8F0',
-                background: '#F7F7F7',
+                background: '#FFFFFF',
                 color: '#111827',
                 fontSize: '13.5px',
                 fontWeight: 600,
@@ -462,8 +434,10 @@ export default function LoginPage() {
                 justifyContent: 'center',
                 gap: '10px',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease'
+                transition: 'background 0.15s ease, border-color 0.15s ease'
               }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = '#F8FAFC'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = '#FFFFFF'; }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -476,14 +450,15 @@ export default function LoginPage() {
           </form>
 
           {/* Bottom Switch to Signup */}
-          <div style={{ marginTop: '28px', textAlign: 'center', fontSize: '13.5px', color: '#94A3B8' }}>
-            Don't have an account?{' '}
+          <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '13.5px', color: '#64748B' }}>
+            Don&apos;t have an account?{' '}
             <button
+              type="button"
               onClick={() => navigateTo('signup')}
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#111111',
+                color: '#2563EB',
                 fontWeight: 700,
                 cursor: 'pointer',
                 padding: 0
@@ -499,6 +474,14 @@ export default function LoginPage() {
         @media (max-width: 820px) {
           .login-split-card {
             grid-template-columns: 1fr !important;
+          }
+          .login-left-panel {
+            border-right: none !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+            padding: 32px 24px !important;
+          }
+          .login-right-panel {
+            padding: 32px 24px !important;
           }
         }
       `}</style>

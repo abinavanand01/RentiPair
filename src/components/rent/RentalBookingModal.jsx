@@ -517,41 +517,40 @@ export default function RentalBookingModal() {
                 className="btn btn-primary"
                 style={{ flex: 2 }}
               >
-                <span>{isSubmitting ? 'Securing Escrow Payment...' : `Authorize & Pay ₹${netTotalPayable}`}</span>
+                <span>{isSubmitting ? 'Submitting Request...' : `Submit Rental Request (Est. ₹${netTotalPayable})`}</span>
               </button>
             </div>
           </div>
         )}
 
-        {/* STEP 4: Order Confirmed Screen */}
+        {/* STEP 4: Rental Request Submitted Screen */}
         {step === 4 && (
           <div style={{ textAlign: 'center', padding: '12px 0' }}>
             <div style={{
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'rgba(16, 185, 129, 0.15)',
+              background: '#EFF6FF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              border: '2px solid #171717',
-              boxShadow: '0 0 25px rgba(16, 185, 129, 0.35)'
+              border: '2px solid #2563EB'
             }}>
-              <CheckCircle size={36} color="#171717" />
+              <CheckCircle size={36} color="#2563EB" />
             </div>
 
             <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
-              Rental Confirmed!
+              Rental Request Submitted!
             </h3>
 
-            <p style={{ fontSize: '14px', color: '#94A3B8', marginBottom: '20px' }}>
-              Order ID: <strong style={{ color: '#111827' }}>#{createdOrder?.id}</strong><br />
-              Status: <span style={{ color: '#171717', fontWeight: 700 }}>ACTIVE</span> • Escrow Deposit ₹{data.securityDeposit} Safely Secured
+            <p style={{ fontSize: '14px', color: '#475569', marginBottom: '20px' }}>
+              Request ID: <strong style={{ color: '#111827' }}>#{String(createdOrder?.id || '').slice(0, 12)}</strong><br />
+              Status: <span style={{ color: '#2563EB', fontWeight: 700 }}>PENDING</span> • Awaiting Owner Confirmation
             </p>
 
             <div style={{
-              background: '#F7F7F7',
+              background: '#F8FAFC',
               borderRadius: '12px',
               border: '1px solid #E2E8F0',
               padding: '16px',
@@ -560,9 +559,9 @@ export default function RentalBookingModal() {
               marginBottom: '24px'
             }}>
               <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Item:</strong> <span style={{ color: '#475569' }}>{item.title}</span></div>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Return Deadline:</strong> <span style={{ color: '#475569' }}>{endDateStr}</span></div>
-              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Owner Handover Contact:</strong> <span style={{ color: '#475569' }}>{item.owner?.name || 'Verified Owner'} (+91 98401 22890)</span></div>
-              <div><strong style={{ color: '#FFFFFF' }}>Tracking ID:</strong> <code style={{ color: '#111111' }}>{createdOrder?.trackingId}</code></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Rental Dates:</strong> <span style={{ color: '#475569' }}>{startDateStr} to {endDateStr}</span></div>
+              <div style={{ marginBottom: '6px' }}><strong style={{ color: '#111827' }}>Estimated Rental + Deposit:</strong> <span style={{ color: '#475569' }}>₹{netTotalPayable} (payable upon owner approval / handover)</span></div>
+              <div><strong style={{ color: '#111827' }}>Tracking Reference:</strong> <code style={{ color: '#2563EB' }}>{createdOrder?.trackingId}</code></div>
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>

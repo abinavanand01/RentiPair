@@ -11,6 +11,18 @@ import {
   CheckCheck
 } from 'lucide-react';
 
+function formatTime(item) {
+  if (item.created_at) {
+    return new Date(item.created_at).toLocaleString('en-IN', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+  return item.time || 'Just now';
+}
+
 export default function NotificationDrawer() {
   const {
     modalState,
@@ -18,7 +30,8 @@ export default function NotificationDrawer() {
     notifications,
     markNotificationAsRead,
     markAllNotificationsRead,
-    navigateTo
+    navigateTo,
+    currentUser
   } = useApp();
 
   if (!modalState.notificationDrawer?.open) return null;
@@ -26,15 +39,29 @@ export default function NotificationDrawer() {
   const getNotifIcon = (type) => {
     switch (type) {
       case 'rental':
-        return <PackageCheck size={18} color="#0066FF" />;
+        return <PackageCheck size={18} color="#2563EB" />;
       case 'repair':
-        return <Wrench size={18} color="#FF6B00" />;
+        return <Wrench size={18} color="#D97706" />;
       case 'payment':
-        return <CheckCircle size={18} color="#171717" />;
+        return <CheckCircle size={18} color="#16A34A" />;
       case 'verification':
-        return <ShieldCheck size={18} color="#262626" />;
+      case 'seller_application':
+      case 'technician_application':
+        return <ShieldCheck size={18} color="#2563EB" />;
       default:
         return <Bell size={18} color="#64748B" />;
+    }
+  };
+
+  const handleNotificationClick = (item) => {
+    markNotificationAsRead(item.id);
+    closeModal('notificationDrawer');
+    if (currentUser?.isAdmin && item.target_section) {
+      navigateTo('admin', { section: item.target_section });
+    } else if (currentUser?.isAdmin) {
+      navigateTo('admin', { section: 'notifications' });
+    } else {
+      navigateTo('dashboard');
     }
   };
 
@@ -51,10 +78,10 @@ export default function NotificationDrawer() {
           right: '20px',
           bottom: 'auto',
           maxHeight: '85vh',
-          background: 'linear-gradient(180deg, #0B1028 0%, #060919 100%)',
+          background: '#FFFFFF',
           border: '1px solid #E2E8F0',
-          boxShadow: '0 25px 60px -10px rgba(0, 0, 0, 0.8), 0 0 35px rgba(17, 17, 17, 0.15)',
-          borderRadius: '18px',
+          boxShadow: '0 20px 50px -12px rgba(15, 23, 42, 0.25)',
+          borderRadius: '14px',
           overflow: 'hidden'
         }}
       >
@@ -65,40 +92,42 @@ export default function NotificationDrawer() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'linear-gradient(180deg, rgba(20, 30, 70, 0.6) 0%, rgba(11, 16, 40, 0.4) 100%)',
-          backdropFilter: 'blur(16px)'
+          background: '#F8FAFC'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Bell size={20} color="#38BDF8" />
-            <span style={{ fontWeight: 800, fontSize: '16px', color: '#111827', letterSpacing: '-0.01em' }}>
+            <Bell size={18} color="#2563EB" />
+            <span style={{ fontWeight: 700, fontSize: '15.5px', color: '#111827' }}>
               Notifications
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button
-              onClick={markAllNotificationsRead}
-              style={{
-                fontSize: '12px',
-                color: '#38BDF8',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                background: 'rgba(56, 189, 248, 0.1)',
-                border: '1px solid rgba(56, 189, 248, 0.2)',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                cursor: 'pointer'
-              }}
-            >
-              <CheckCheck size={14} /> Mark all read
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {notifications.some(n => !n.read) && (
+              <button
+                onClick={markAllNotificationsRead}
+                style={{
+                  fontSize: '12px',
+                  color: '#2563EB',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  background: '#EFF6FF',
+                  border: '1px solid #BFDBFE',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  cursor: 'pointer'
+                }}
+              >
+                <CheckCheck size={14} /> Mark all read
+              </button>
+            )}
             <button
               onClick={() => closeModal('notificationDrawer')}
+              aria-label="Close notifications"
               style={{
-                color: '#94A3B8',
-                background: '#F7F7F7',
+                color: '#475569',
+                background: '#FFFFFF',
                 border: '1px solid #E2E8F0',
                 padding: '5px',
                 borderRadius: '6px',
@@ -107,8 +136,6 @@ export default function NotificationDrawer() {
                 alignItems: 'center',
                 justifyContent: 'center'
               }}
-              onMouseEnter={e => e.currentTarget.style.color = '#FFFFFF'}
-              onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
             >
               <X size={16} />
             </button>
@@ -118,41 +145,36 @@ export default function NotificationDrawer() {
         {/* Notifications List */}
         <div style={{ maxHeight: '420px', overflowY: 'auto', padding: '10px' }}>
           {notifications.length === 0 ? (
-            <div style={{ padding: '40px 20px', textAlign: 'center', color: '#94A3B8' }}>
-              <Bell size={32} style={{ opacity: 0.3, margin: '0 auto 8px', color: '#38BDF8' }} />
+            <div style={{ padding: '40px 20px', textAlign: 'center', color: '#64748B' }}>
+              <Bell size={32} style={{ opacity: 0.35, margin: '0 auto 8px', color: '#2563EB' }} />
               <div style={{ fontSize: '14px', fontWeight: 600, color: '#111827' }}>No notifications yet</div>
-              <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>Updates regarding rentals and repairs will appear here.</div>
+              <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
+                Updates regarding applications, rentals, and repairs will appear here.
+              </div>
             </div>
           ) : (
             notifications.map(item => (
               <div
                 key={item.id}
-                onClick={() => {
-                  markNotificationAsRead(item.id);
-                  if (item.link) {
-                    closeModal('notificationDrawer');
-                    navigateTo('dashboard');
-                  }
-                }}
+                onClick={() => handleNotificationClick(item)}
                 style={{
                   display: 'flex',
                   gap: '12px',
                   padding: '12px 14px',
-                  borderRadius: '12px',
-                  background: item.read ? '#F7F7F7' : 'rgba(17, 17, 17, 0.12)',
+                  borderRadius: '10px',
+                  background: item.read ? '#FFFFFF' : '#EFF6FF',
                   marginBottom: '6px',
                   cursor: 'pointer',
-                  border: item.read ? '1px solid #F7F7F7' : '1px solid rgba(17, 17, 17, 0.35)',
-                  boxShadow: item.read ? 'none' : '0 0 15px rgba(17, 17, 17, 0.12)',
-                  transition: 'all 0.15s'
+                  border: item.read ? '1px solid #E2E8F0' : '1px solid #BFDBFE',
+                  transition: 'background 0.15s'
                 }}
               >
                 <div style={{
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  background: '#F7F7F7',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -166,17 +188,18 @@ export default function NotificationDrawer() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    gap: '8px',
                     marginBottom: '2px'
                   }}>
                     <span style={{ fontWeight: 700, fontSize: '13.5px', color: '#111827' }}>
                       {item.title}
                     </span>
-                    <span style={{ fontSize: '11px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <Clock size={11} /> {item.time}
+                    <span style={{ fontSize: '11px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}>
+                      <Clock size={11} /> {formatTime(item)}
                     </span>
                   </div>
 
-                  <p style={{ fontSize: '12.5px', color: '#94A3B8', lineHeight: 1.4, margin: 0 }}>
+                  <p style={{ fontSize: '12.5px', color: '#475569', lineHeight: 1.4, margin: 0 }}>
                     {item.message}
                   </p>
                 </div>
@@ -188,22 +211,25 @@ export default function NotificationDrawer() {
         {/* Footer */}
         <div style={{
           padding: '12px 16px',
-          background: 'rgba(11, 16, 40, 0.7)',
+          background: '#F8FAFC',
           borderTop: '1px solid #E2E8F0',
           textAlign: 'center'
         }}>
           <button
-            onClick={() => { closeModal('notificationDrawer'); navigateTo('dashboard'); }}
+            onClick={() => {
+              closeModal('notificationDrawer');
+              navigateTo(currentUser?.isAdmin ? 'admin' : 'dashboard', currentUser?.isAdmin ? { section: 'notifications' } : {});
+            }}
             style={{
               fontSize: '12.5px',
-              color: '#38BDF8',
+              color: '#2563EB',
               fontWeight: 600,
               background: 'transparent',
               border: 'none',
               cursor: 'pointer'
             }}
           >
-            View Notification Center in Dashboard →
+            View All Notifications →
           </button>
         </div>
       </div>

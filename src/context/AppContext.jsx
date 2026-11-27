@@ -408,54 +408,105 @@ export function AppProvider({ children }) {
   }, [platformSettings]);
 
   // Load Remote Data from Supabase when available
-  useEffect(() => {
-    async function loadRemoteData() {
-      if (isSupabaseConfigured) {
-        try {
-          const { data: eqData } = await supabase.from('equipment').select('*');
-          if (eqData && eqData.length > 0) {
-            setEquipment(eqData.map(e => ({
-              ...e,
-              title: e.name || e.title,
-              dailyRate: Number(e.price_per_day || e.dailyRate),
-              securityDeposit: Number(e.security_deposit || e.securityDeposit || 0),
-              image: (e.images && e.images[0]) || e.image || '',
-              images: e.images || [e.image].filter(Boolean),
-              isAvailable: e.is_available ?? e.isAvailable ?? true,
-              status: e.status === 'APPROVED' ? 'Approved' : e.status === 'PENDING' ? 'Pending' : e.status
-            })));
-          }
-
-          const { data: techData } = await supabase.from('technicians').select('*, profiles(*)');
-          if (techData && techData.length > 0) {
-            setTechnicians(techData.map(t => ({
-              ...t,
-              name: t.profiles?.full_name || t.name,
-              avatar: t.profiles?.avatar_url || t.avatar || '',
-              status: t.verification_status === 'VERIFIED' ? 'Approved' : 'Pending',
-              yearsExperience: t.experience_years || t.yearsExperience || 0,
-              serviceArea: t.service_area || t.serviceArea || '',
-              categories: t.categories || []
-            })));
-          }
-
-          const { data: rentData } = await supabase.from('rentals').select('*');
-          if (rentData && rentData.length > 0) {
-            setRentals(rentData);
-          }
-
-          const { data: repData } = await supabase.from('repair_requests').select('*');
-          if (repData && repData.length > 0) {
-            setRepairs(repData);
-          }
-        } catch (err) {
-          console.error('Error fetching data from Supabase:', err);
-        }
+  const refreshMarketplaceData = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
+    try {
+      const { data: eqData } = await supabase
+        .from('equipment')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (eqData) {
+        setEquipment(eqData.map(e => ({
+          ...e,
+          title: e.name || e.title,
+          ownerId: e.owner_id,
+          owner: e.owner || { id: e.owner_id, name: 'Verified Seller', verified: true },
+          dailyRate: Number(e.price_per_day || e.dailyRate || 0),
+          securityDeposit: Number(e.security_deposit || e.securityDeposit || 0),
+          image: (e.images && e.images[0]) || e.image || '',
+          images: e.images || [e.image].filter(Boolean),
+          isAvailable: e.is_available ?? e.isAvailable ?? true,
+          status: e.status === 'APPROVED' || e.status === 'ACTIVE'
+            ? 'Approved'
+            : e.status === 'PENDING'
+              ? 'Pending'
+              : e.status === 'REJECTED'
+                ? 'Rejected'
+                : e.status
+        })));
       }
-    }
 
-    loadRemoteData();
+      const { data: techData } = await supabase
+        .from('technicians')
+        .select('*, profiles(*)')
+        .order('created_at', { ascending: false });
+      if (techData) {
+        setTechnicians(techData.map(t => ({
+          ...t,
+          userId: t.user_id,
+          name: t.profiles?.full_name || t.name || 'Technician',
+          avatar: t.profiles?.avatar_url || t.avatar || '',
+          status: t.verification_status === 'VERIFIED' ? 'Approved' : t.verification_status === 'REJECTED' ? 'Rejected' : 'Pending',
+          yearsExperience: t.experience_years || t.yearsExperience || 0,
+          serviceArea: t.service_area || t.serviceArea || '',
+          categories: t.categories || []
+        })));
+      }
+
+      const { data: rentData } = await supabase
+        .from('rentals')
+        .select('*, equipment(id, name, owner_id, images)')
+        .order('created_at', { ascending: false });
+      if (rentData) {
+        setRentals(rentData.map(r => ({
+          ...r,
+          renterId: r.renter_id,
+          equipmentId: r.equipment_id,
+          ownerId: r.equipment?.owner_id || r.ownerId,
+          equipmentTitle: r.equipment?.name || r.equipmentTitle || 'Equipment Rental',
+          equipmentImage: r.equipment?.images?.[0] || r.equipmentImage || '',
+          startDate: r.start_date,
+          endDate: r.end_date,
+          rentalFee: Number(r.rental_price || 0),
+          securityDeposit: Number(r.deposit || 0),
+          createdAt: r.created_at?.split('T')[0] || r.createdAt
+        })));
+      }
+
+      const { data: repData } = await supabase
+        .from('repair_requests')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (repData) {
+        setRepairs(repData.map(r => ({
+          ...r,
+          userId: r.customer_id,
+          customerId: r.customer_id,
+          technicianId: r.technician_id,
+          deviceType: r.device_type,
+          deviceModel: r.device_model,
+          problemDescription: r.problem_description,
+          preferredDate: r.preferred_date,
+          createdAt: r.created_at?.split('T')[0] || r.createdAt
+        })));
+      }
+
+      const { data: settingsData } = await supabase.from('platform_settings').select('*');
+      if (settingsData && settingsData.length > 0) {
+        const merged = {};
+        settingsData.forEach(row => {
+          merged[row.key] = row.value;
+        });
+        setPlatformSettings(prev => ({ ...prev, ...merged }));
+      }
+    } catch (err) {
+      console.error('Error fetching data from Supabase:', err);
+    }
   }, []);
+
+  useEffect(() => {
+    refreshMarketplaceData();
+  }, [refreshMarketplaceData]);
 
   // Load User Profile, Roles & Capabilities from Supabase
   const loadUserData = useCallback(async (userSession) => {
@@ -474,13 +525,30 @@ export function AppProvider({ children }) {
       let roles = ['USER'];
 
       if (isSupabaseConfigured) {
-        const { data: profileData } = await supabase
+        const { data: profileData, error: profileErr } = await supabase
           .from('profiles')
           .select('*')
           .eq('id', authUser.id)
           .single();
 
-        profile = profileData;
+        if (profileData) {
+          profile = profileData;
+        } else if (profileErr) {
+          // Gracefully create missing profile row if auth user exists without a profile
+          const fallbackProfile = {
+            id: authUser.id,
+            user_id: authUser.id,
+            full_name: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'User',
+            avatar_url: authUser.user_metadata?.avatar_url || '',
+            phone: authUser.user_metadata?.phone || '',
+            city: authUser.user_metadata?.city || 'Chennai',
+            onboarding_completed: false,
+            is_admin: false,
+            account_status: 'ACTIVE'
+          };
+          await supabase.from('profiles').upsert(fallbackProfile);
+          profile = fallbackProfile;
+        }
 
         // Fetch authoritative active roles from user_roles
         const { data: roleData } = await supabase
@@ -512,7 +580,28 @@ export function AppProvider({ children }) {
         const { data: srvData } = await supabase.from('technician_services').select('*');
         if (srvData) setTechnicianServices(srvData);
 
-        const isAdminVerified = roles.includes('MASTER_ADMIN') || Boolean(profile?.is_admin);
+        const { data: notifData } = await supabase
+          .from('notifications')
+          .select('*')
+          .eq('user_id', authUser.id)
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (notifData) setNotifications(notifData);
+
+        await refreshMarketplaceData();
+
+        // Single source of truth: synchronize effective roles with verified DB records
+        const roleSet = new Set(roles);
+        if (profile?.is_admin) roleSet.add('MASTER_ADMIN');
+        if (capabilities.includes('EQUIPMENT_OWNER') || sApps?.some(a => a.user_id === authUser.id && a.application_status === 'APPROVED')) {
+          roleSet.add('SELLER');
+        }
+        if (capabilities.includes('TECHNICIAN') || tApps?.some(a => a.user_id === authUser.id && a.application_status === 'APPROVED')) {
+          roleSet.add('TECHNICIAN');
+        }
+        roles = Array.from(roleSet);
+
+        const isAdminVerified = roles.includes('MASTER_ADMIN');
         if (isAdminVerified) {
           const { data: profs } = await supabase.from('profiles').select('*');
           if (profs) setAllProfiles(profs);
@@ -532,10 +621,11 @@ export function AppProvider({ children }) {
         const storedRoles = localStorageAuth.getTableRecords('user_roles')
           .filter(r => r.user_id === authUser.id && r.status === 'ACTIVE')
           .map(r => r.role);
-        if (storedRoles.length > 0) roles = storedRoles;
-        if (profile?.is_admin && !roles.includes('MASTER_ADMIN')) {
-          roles = [...roles, 'MASTER_ADMIN'];
-        }
+        const roleSet = new Set(storedRoles.length > 0 ? storedRoles : roles);
+        if (profile?.is_admin) roleSet.add('MASTER_ADMIN');
+        if (capabilities.includes('EQUIPMENT_OWNER')) roleSet.add('SELLER');
+        if (capabilities.includes('TECHNICIAN')) roleSet.add('TECHNICIAN');
+        roles = Array.from(roleSet);
       }
 
       // Enforce suspended account block
@@ -632,6 +722,76 @@ export function AppProvider({ children }) {
       authListener?.subscription?.unsubscribe?.();
     };
   }, [loadUserData]);
+
+  // Supabase Realtime Subscriptions for Cross-Device Notifications & Live Updates
+  useEffect(() => {
+    if (!isSupabaseConfigured || !currentUser?.id) return;
+
+    const uid = currentUser.id;
+    const isAdminUser = Boolean(currentUser.isAdmin || userRoles.includes('MASTER_ADMIN'));
+
+    const channel = supabase
+      .channel(`rentipair-rt-${uid}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` },
+        (payload) => {
+          const incoming = payload.new;
+          if (!incoming) return;
+          setNotifications(prev => {
+            if (prev.some(n => n.id === incoming.id)) return prev;
+            return [incoming, ...prev];
+          });
+          showToast(incoming.title || 'New notification', 'info');
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` },
+        (payload) => {
+          const updated = payload.new;
+          if (!updated) return;
+          setNotifications(prev => prev.map(n => n.id === updated.id ? updated : n));
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'equipment' },
+        () => { refreshMarketplaceData(); }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'rentals' },
+        () => { refreshMarketplaceData(); }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'repair_requests' },
+        () => { refreshMarketplaceData(); }
+      );
+
+    if (isAdminUser) {
+      channel
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'seller_applications' }, async () => {
+          const { data } = await supabase.from('seller_applications').select('*').order('created_at', { ascending: false });
+          if (data) setSellerApplications(data);
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'technician_applications' }, async () => {
+          const { data } = await supabase.from('technician_applications').select('*').order('created_at', { ascending: false });
+          if (data) setTechnicianApplications(data);
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'reports_disputes' }, async () => {
+          const { data } = await supabase.from('reports_disputes').select('*').order('created_at', { ascending: false });
+          if (data) setDisputes(data);
+        });
+    }
+
+    channel.subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [currentUser?.id, currentUser?.isAdmin, userRoles, refreshMarketplaceData, showToast]);
 
   // Auth Operations
   const login = async (email, password) => {
@@ -882,10 +1042,11 @@ export function AppProvider({ children }) {
     }
   };
 
-  // Notifications
+  // Notifications (Persistent in Supabase + Real-Time)
   const addNotification = (notif) => {
     const newNotif = {
       id: `notif-${Date.now()}`,
+      created_at: new Date().toISOString(),
       time: 'Just now',
       read: false,
       ...notif
@@ -893,15 +1054,51 @@ export function AppProvider({ children }) {
     setNotifications(prev => [newNotif, ...prev]);
   };
 
-  const markNotificationAsRead = (id) => {
+  const markNotificationAsRead = async (id) => {
+    const nowIso = new Date().toISOString();
     setNotifications(prev =>
-      prev.map(n => n.id === id ? { ...n, read: true } : n)
+      prev.map(n => n.id === id ? { ...n, read: true, read_at: nowIso } : n)
     );
+    if (isSupabaseConfigured && currentUser?.id && typeof id === 'string' && !id.startsWith('notif-')) {
+      await supabase
+        .from('notifications')
+        .update({ read: true, read_at: nowIso })
+        .eq('id', id)
+        .eq('user_id', currentUser.id);
+    }
   };
 
-  const markAllNotificationsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  const markAllNotificationsRead = async () => {
+    const nowIso = new Date().toISOString();
+    setNotifications(prev => prev.map(n => ({ ...n, read: true, read_at: nowIso })));
+    if (isSupabaseConfigured && currentUser?.id) {
+      await supabase
+        .from('notifications')
+        .update({ read: true, read_at: nowIso })
+        .eq('user_id', currentUser.id)
+        .eq('read', false);
+    }
     showToast('All notifications marked as read', 'info');
+  };
+
+  const broadcastAnnouncement = async (title, message) => {
+    if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
+      showToast('Unauthorized: Master Admin privileges required.', 'error');
+      return false;
+    }
+    if (isSupabaseConfigured) {
+      const { error } = await supabase.rpc('admin_broadcast_announcement', {
+        p_title: title,
+        p_message: message
+      });
+      if (error) {
+        showToast(error.message || 'Failed to broadcast announcement.', 'error');
+        return false;
+      }
+      return true;
+    }
+    addNotification({ title, message, type: 'announcement' });
+    return true;
   };
 
   // Guard Helper
@@ -1597,7 +1794,7 @@ export function AppProvider({ children }) {
     showToast(`Technician ${newStatus === 'Approved' ? 'Verified' : 'Rejected'}`, 'info');
   };
 
-  // Rental Actions
+  // Rental Actions (Real Multi-User Workflow: PENDING -> Owner CONFIRMED/REJECTED -> ACTIVE -> COMPLETED)
   const createRentalOrder = async (orderData) => {
     if (!currentUser) {
       navigateTo('login');
@@ -1608,12 +1805,19 @@ export function AppProvider({ children }) {
     const reqStart = orderData.startDate || new Date().toISOString().split('T')[0];
     const reqEnd = orderData.endDate || new Date(Date.now() + 86400000 * (orderData.durationDays || 3)).toISOString().split('T')[0];
 
-    // Smart Availability Check: Prevent overlapping reservations for the same equipment
-    const isOverlapping = rentals.some(r =>
-      (r.equipmentId === targetEqId || r.equipment?.id === targetEqId) &&
-      r.status === 'Active' &&
-      !(reqEnd < r.startDate || reqStart > r.endDate)
-    );
+    // Prevent overlapping CONFIRMED or ACTIVE rentals for the same equipment
+    const isOverlapping = rentals.some(r => {
+      const rEqId = r.equipmentId || r.equipment_id || r.equipment?.id;
+      const rStatus = (r.status || '').toUpperCase();
+      const rStart = r.startDate || r.start_date;
+      const rEnd = r.endDate || r.end_date;
+      return (
+        rEqId === targetEqId &&
+        ['CONFIRMED', 'ACTIVE'].includes(rStatus) &&
+        rStart && rEnd &&
+        !(reqEnd < rStart || reqStart > rEnd)
+      );
+    });
 
     if (isOverlapping) {
       showToast('This equipment is already reserved for overlapping dates. Please select other dates.', 'error');
@@ -1625,7 +1829,7 @@ export function AppProvider({ children }) {
       createdAt: new Date().toISOString().split('T')[0],
       renterId: currentUser.id,
       renterName: currentUser.name,
-      status: 'Active',
+      status: 'PENDING',
       startDate: reqStart,
       endDate: reqEnd,
       equipmentId: targetEqId,
@@ -1636,97 +1840,93 @@ export function AppProvider({ children }) {
       ...orderData
     };
 
-    setRentals(prev => [newOrder, ...prev]);
-
-    // Update equipment availability state
-    setEquipment(prev => prev.map(e => e.id === targetEqId ? {
-      ...e,
-      isAvailable: false,
-      currentlyRentedUntil: reqEnd
-    } : e));
-
     if (isSupabaseConfigured) {
       try {
-        await supabase.from('rentals').insert([{
-          renter_id: currentUser.id,
-          equipment_id: targetEqId,
-          start_date: reqStart,
-          end_date: reqEnd,
-          rental_price: orderData.rentalFee || 0,
-          deposit: orderData.securityDeposit || 0,
-          damage_protection_selected: Boolean(orderData.damageProtectionSelected),
-          damage_protection_fee: orderData.damageProtectionFee || 0,
-          is_rent_to_buy: Boolean(orderData.isRentToBuy),
-          student_discount_applied: orderData.studentDiscountApplied || 0,
-          status: 'ACTIVE'
-        }]);
+        const { data: insertedRental, error: rentalErr } = await supabase
+          .from('rentals')
+          .insert([{
+            renter_id: currentUser.id,
+            equipment_id: targetEqId,
+            start_date: reqStart,
+            end_date: reqEnd,
+            rental_price: orderData.rentalFee || 0,
+            deposit: orderData.securityDeposit || 0,
+            damage_protection_selected: Boolean(orderData.damageProtectionSelected),
+            damage_protection_fee: orderData.damageProtectionFee || 0,
+            is_rent_to_buy: Boolean(orderData.isRentToBuy),
+            student_discount_applied: orderData.studentDiscountApplied || 0,
+            status: 'PENDING'
+          }])
+          .select()
+          .single();
+
+        if (rentalErr) {
+          showToast(rentalErr.message || 'Failed to submit rental request.', 'error');
+          return null;
+        }
+        if (insertedRental?.id) {
+          newOrder.id = insertedRental.id;
+        }
       } catch (err) {
         console.error('Supabase rental insert error:', err);
+        showToast(err.message || 'Failed to submit rental request.', 'error');
+        return null;
       }
     } else {
       supabase.from('rentals').insert([newOrder]);
-    }
-
-    // Check if this user was referred by another user - qualify referral on first rental!
-    const pendingRef = referrals.find(r => r.referredUserId === currentUser.id && r.status === 'REGISTERED');
-    if (pendingRef) {
-      setReferrals(prev => prev.map(r => r.id === pendingRef.id ? { ...r, status: 'QUALIFIED', qualifiedAt: new Date().toISOString() } : r));
       addNotification({
-        userId: pendingRef.referrerId,
-        title: '🎉 Referral Reward Unlocked!',
-        message: 'Your referred friend completed their first rental. ₹100 credit has been added to your balance!',
-        type: 'referral'
+        title: 'Rental Request Submitted',
+        message: `Your rental request for "${orderData.equipmentTitle}" has been sent to the owner and is awaiting confirmation.`,
+        type: 'rental'
       });
     }
 
-    addNotification({
-      title: 'Rental Booking Confirmed!',
-      message: `Your rental for "${orderData.equipmentTitle}" is active. Deposit ₹${orderData.securityDeposit} safely secured in escrow.`,
-      type: 'rental'
-    });
-
-    showToast(`Rental confirmed! Order #${newOrder.id} is active.`, 'success');
+    setRentals(prev => [newOrder, ...prev]);
+    showToast(`Rental request #${newOrder.id} submitted! Awaiting owner confirmation.`, 'success');
     return newOrder;
   };
 
   const updateRentalStatus = async (rentalId, newStatus) => {
+    const normalizedDbStatus = newStatus.toUpperCase().replace(/\s+/g, '_');
+
+    if (isSupabaseConfigured) {
+      const { error } = await supabase
+        .from('rentals')
+        .update({ status: normalizedDbStatus, updated_at: new Date().toISOString() })
+        .eq('id', rentalId);
+      if (error) {
+        showToast(error.message || 'Failed to update rental status.', 'error');
+        return;
+      }
+    } else {
+      supabase.from('rentals').update({ status: normalizedDbStatus }).eq('id', rentalId);
+    }
+
     setRentals(prev =>
-      prev.map(r => r.id === rentalId ? { ...r, status: newStatus } : r)
+      prev.map(r => r.id === rentalId ? { ...r, status: normalizedDbStatus } : r)
     );
 
     const rental = rentals.find(r => r.id === rentalId);
-    if (rental && (newStatus === 'Completed' || newStatus === 'Returned')) {
-      const eqId = rental.equipmentId || rental.equipment?.id;
-      // Mark equipment as available again
+    if (rental && ['COMPLETED', 'RETURNED', 'CANCELLED', 'REJECTED'].includes(normalizedDbStatus)) {
+      const eqId = rental.equipmentId || rental.equipment_id || rental.equipment?.id;
       setEquipment(prev => prev.map(e => e.id === eqId ? { ...e, isAvailable: true, currentlyRentedUntil: null } : e));
 
-      // Trigger Availability Alerts to subscribers!
-      const activeAlerts = availabilityAlerts.filter(a => a.equipmentId === eqId && a.status === 'ACTIVE');
-      if (activeAlerts.length > 0) {
-        const item = equipment.find(e => e.id === eqId);
-        activeAlerts.forEach(alert => {
-          addNotification({
-            userId: alert.userId,
-            title: 'Equipment Now Available! 🔔',
-            message: `Good news! "${item?.title || 'Equipment'}" has been returned and is now available for rental.`,
-            type: 'availability'
-          });
-        });
-
-        setAvailabilityAlerts(prev => prev.map(a => a.equipmentId === eqId ? {
-          ...a,
-          status: 'NOTIFIED',
-          notifiedAt: new Date().toISOString()
-        } : a));
+      if (['COMPLETED', 'RETURNED'].includes(normalizedDbStatus)) {
+        const activeAlerts = availabilityAlerts.filter(a => a.equipmentId === eqId && a.status === 'ACTIVE');
+        if (activeAlerts.length > 0) {
+          setAvailabilityAlerts(prev => prev.map(a => a.equipmentId === eqId ? {
+            ...a,
+            status: 'NOTIFIED',
+            notifiedAt: new Date().toISOString()
+          } : a));
+        }
       }
+    } else if (rental && ['CONFIRMED', 'ACTIVE'].includes(normalizedDbStatus)) {
+      const eqId = rental.equipmentId || rental.equipment_id || rental.equipment?.id;
+      setEquipment(prev => prev.map(e => e.id === eqId ? { ...e, isAvailable: false, currentlyRentedUntil: rental.endDate || rental.end_date } : e));
     }
 
-    if (isSupabaseConfigured) {
-      await supabase.from('rentals').update({ status: newStatus.toUpperCase() }).eq('id', rentalId);
-    } else {
-      supabase.from('rentals').update({ status: newStatus }).eq('id', rentalId);
-    }
-    showToast(`Rental #${rentalId} status: ${newStatus}`, 'info');
+    showToast(`Rental #${String(rentalId).slice(0, 8)} status: ${normalizedDbStatus}`, 'info');
   };
 
   // =========================================================================
@@ -2012,55 +2212,84 @@ export function AppProvider({ children }) {
       return null;
     }
 
+    const techProfileId =
+      repairData.assignedTechnician?.user_id ||
+      repairData.assignedTechnician?.userId ||
+      repairData.assignedTechnician?.id ||
+      null;
+
     const newRepair = {
       id: `REP-${Math.floor(1000 + Math.random() * 9000)}`,
       userId: currentUser.id,
+      customerId: currentUser.id,
+      technicianId: techProfileId,
       userName: currentUser.name,
       createdAt: new Date().toISOString().split('T')[0],
-      status: repairData.assignedTechnician ? 'Technician Assigned' : 'Finding Technician',
+      status: 'PENDING',
       ...repairData
     };
 
-    setRepairs(prev => [newRepair, ...prev]);
-
     if (isSupabaseConfigured) {
       try {
-        await supabase.from('repair_requests').insert([{
-          customer_id: currentUser.id,
-          technician_id: repairData.assignedTechnician?.id || null,
-          device_type: repairData.deviceType || 'Device',
-          device_model: repairData.deviceModel || 'Model',
-          problem_description: repairData.problemDescription || repairData.issueSummary || 'Repair needed',
-          location: repairData.address || 'Chennai',
-          status: 'REQUESTED'
-        }]);
+        const { data: insertedRepair, error: repairErr } = await supabase
+          .from('repair_requests')
+          .insert([{
+            customer_id: currentUser.id,
+            technician_id: techProfileId,
+            device_type: repairData.deviceType || 'Device',
+            device_model: `${repairData.deviceBrand ? `${repairData.deviceBrand} ` : ''}${repairData.deviceModel || 'Model'}`.trim(),
+            problem_description: repairData.problemDescription || repairData.issueSummary || 'Repair needed',
+            location: repairData.address || currentUser.city || 'Chennai',
+            preferred_date: repairData.preferredDate || null,
+            status: 'PENDING'
+          }])
+          .select()
+          .single();
+
+        if (repairErr) {
+          showToast(repairErr.message || 'Failed to submit repair request.', 'error');
+          return null;
+        }
+        if (insertedRepair?.id) {
+          newRepair.id = insertedRepair.id;
+        }
       } catch (err) {
         console.error('Supabase repair request error:', err);
+        showToast(err.message || 'Failed to submit repair request.', 'error');
+        return null;
       }
     } else {
       supabase.from('repair_requests').insert([newRepair]);
+      addNotification({
+        title: 'Repair Request Submitted',
+        message: `Your repair request for ${newRepair.deviceBrand || ''} ${newRepair.deviceModel} is recorded.`,
+        type: 'repair'
+      });
     }
 
-    addNotification({
-      title: 'Repair Request Submitted',
-      message: `Your repair request for ${newRepair.deviceBrand || ''} ${newRepair.deviceModel} is recorded.`,
-      type: 'repair'
-    });
-
-    showToast(`Repair Request #${newRepair.id} submitted!`, 'success');
+    setRepairs(prev => [newRepair, ...prev]);
+    showToast(`Repair Request #${String(newRepair.id).slice(0, 8)} submitted!`, 'success');
     return newRepair;
   };
 
   const updateRepairStatus = async (repairId, newStatus) => {
-    setRepairs(prev =>
-      prev.map(r => r.id === repairId ? { ...r, status: newStatus } : r)
-    );
+    const normalizedDbStatus = newStatus.toUpperCase().replace(/\s+/g, '_');
     if (isSupabaseConfigured) {
-      await supabase.from('repair_requests').update({ status: newStatus.toUpperCase() }).eq('id', repairId);
+      const { error } = await supabase
+        .from('repair_requests')
+        .update({ status: normalizedDbStatus, updated_at: new Date().toISOString() })
+        .eq('id', repairId);
+      if (error) {
+        showToast(error.message || 'Failed to update repair status.', 'error');
+        return;
+      }
     } else {
-      supabase.from('repair_requests').update({ status: newStatus }).eq('id', repairId);
+      supabase.from('repair_requests').update({ status: normalizedDbStatus }).eq('id', repairId);
     }
-    showToast(`Repair #${repairId} updated to ${newStatus}`, 'info');
+    setRepairs(prev =>
+      prev.map(r => r.id === repairId ? { ...r, status: normalizedDbStatus } : r)
+    );
+    showToast(`Repair #${String(repairId).slice(0, 8)} updated to ${normalizedDbStatus}`, 'info');
   };
 
   // Navigation Helper (synced with browser URL pathname)
@@ -2121,9 +2350,9 @@ export function AppProvider({ children }) {
         setCurrentUser,
         userRoles,
         userCapabilities,
-        isMasterAdmin: userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin),
-        isApprovedSeller: userRoles.includes('SELLER') || userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin),
-        isApprovedTechnician: userRoles.includes('TECHNICIAN') || userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin),
+        isMasterAdmin: userRoles.includes('MASTER_ADMIN'),
+        isApprovedSeller: userRoles.includes('SELLER') || userRoles.includes('MASTER_ADMIN'),
+        isApprovedTechnician: userRoles.includes('TECHNICIAN') || userRoles.includes('MASTER_ADMIN'),
         sellerApplications,
         technicianApplications,
         mySellerApplication: sellerApplications.find(a => a.user_id === currentUser?.id) || null,
@@ -2176,6 +2405,8 @@ export function AppProvider({ children }) {
         markNotificationAsRead,
         markAllNotificationsRead,
         addNotification,
+        broadcastAnnouncement,
+        refreshMarketplaceData,
         // Wishlist
         wishlist,
         toggleWishlist,

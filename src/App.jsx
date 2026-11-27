@@ -45,14 +45,15 @@ import AdminDashboard from './components/admin/AdminDashboard';
 
 function MainApp() {
   const { currentPage, currentUser, isMasterAdmin, authLoading } = useApp();
+  const isAdminShell = currentPage === 'admin' && isMasterAdmin && !authLoading;
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Animated Initial Brand Intro Splash */}
       <SplashScreen />
 
-      {/* Sticky Navigation */}
-      <Navbar />
+      {/* Sticky Navigation (hidden in dedicated SaaS Admin shell) */}
+      {!isAdminShell && <Navbar />}
 
       {/* Main Page Content Router */}
       <main style={{ flex: 1 }}>
@@ -117,8 +118,8 @@ function MainApp() {
       <StudentVerifyModal />
       <CompareDock />
 
-      {/* Footer (hidden on auth pages for maximum focus) */}
-      {currentPage !== 'login' && currentPage !== 'signup' && currentPage !== 'onboarding' && (
+      {/* Footer (hidden on auth pages and dedicated SaaS Admin shell) */}
+      {!isAdminShell && currentPage !== 'login' && currentPage !== 'signup' && currentPage !== 'onboarding' && (
         <Footer />
       )}
     </div>
