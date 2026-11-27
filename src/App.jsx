@@ -44,7 +44,7 @@ import UserDashboard from './components/dashboard/UserDashboard';
 import AdminDashboard from './components/admin/AdminDashboard';
 
 function MainApp() {
-  const { currentPage, currentUser, isMasterAdmin } = useApp();
+  const { currentPage, currentUser, isMasterAdmin, authLoading } = useApp();
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -77,12 +77,26 @@ function MainApp() {
 
         {/* Protected Dashboard Route */}
         {currentPage === 'dashboard' && (
-          currentUser ? <UserDashboard /> : <LoginPage />
+          authLoading ? (
+            <div style={{ padding: '80px 20px', textAlign: 'center', color: '#525252' }}>Loading session...</div>
+          ) : currentUser ? (
+            <UserDashboard />
+          ) : (
+            <LoginPage />
+          )
         )}
 
-        {/* Protected Admin Route */}
+        {/* Protected Master Admin Route (/admin/dashboard) */}
         {currentPage === 'admin' && (
-          isMasterAdmin ? <AdminDashboard /> : <UserDashboard />
+          authLoading ? (
+            <div style={{ padding: '80px 20px', textAlign: 'center', color: '#525252' }}>Verifying Master Admin access...</div>
+          ) : !currentUser ? (
+            <LoginPage />
+          ) : isMasterAdmin ? (
+            <AdminDashboard />
+          ) : (
+            <UserDashboard />
+          )
         )}
       </main>
 

@@ -17,10 +17,41 @@ import {
 
 const AppContext = createContext();
 
+const PAGE_TO_PATH = {
+  home: '/',
+  rent: '/rent',
+  repairs: '/repairs',
+  login: '/login',
+  signup: '/signup',
+  onboarding: '/onboarding',
+  dashboard: '/dashboard',
+  admin: '/admin/dashboard'
+};
+
+function getPageFromPathname(pathname) {
+  const clean = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  if (clean === '/admin/dashboard' || clean === '/admin') return 'admin';
+  if (clean === '/dashboard') return 'dashboard';
+  if (clean === '/rent') return 'rent';
+  if (clean === '/repairs') return 'repairs';
+  if (clean === '/login') return 'login';
+  if (clean === '/signup') return 'signup';
+  if (clean === '/onboarding') return 'onboarding';
+  return 'home';
+}
+
 export function AppProvider({ children }) {
-  // Navigation & Page State ('home', 'rent', 'repairs', 'dashboard', 'admin', 'login', 'signup', 'onboarding')
-  const [currentPage, setCurrentPage] = useState('home');
+  // Navigation & Page State synced with URL pathname
+  const [currentPage, setCurrentPage] = useState(() => getPageFromPathname(window.location.pathname));
   const [pageParams, setPageParams] = useState({});
+
+  useEffect(() => {
+    const onPopState = () => {
+      setCurrentPage(getPageFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Intended Destination after login (e.g. { modal: 'listEquipment' } or { modal: 'becomeTechnician' })
   const [intendedDestination, setIntendedDestination] = useState(null);
@@ -742,6 +773,7 @@ export function AppProvider({ children }) {
   };
 
   const logout = async () => {
+    const wasMasterAdmin = userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin);
     try {
       await supabase.auth.signOut();
       setSession(null);
@@ -750,7 +782,7 @@ export function AppProvider({ children }) {
       setUserCapabilities([]);
       setIntendedDestination(null);
       showToast('You have been logged out successfully.', 'info');
-      navigateTo('home');
+      navigateTo(wasMasterAdmin ? 'login' : 'home');
     } catch (err) {
       showToast('Error during logout', 'error');
     }
@@ -2031,21 +2063,50 @@ export function AppProvider({ children }) {
     showToast(`Repair #${repairId} updated to ${newStatus}`, 'info');
   };
 
-  // Navigation Helper
-  const navigateTo = (page, params = {}) => {
+  // Navigation Helper (synced with browser URL pathname)
+  const navigateTo = useCallback((page, params = {}) => {
     const protectedPages = ['dashboard', 'admin'];
     if (protectedPages.includes(page) && !currentUser && !authLoading) {
       showToast('Please log in to access your dashboard.', 'info');
       setCurrentPage('login');
       setPageParams({ redirectAfterLogin: page, ...params });
+      if (window.location.pathname !== '/login') {
+        window.history.pushState({}, '', '/login');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
+    }
+
+    const targetPath = PAGE_TO_PATH[page] || '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
     }
 
     setCurrentPage(page);
     setPageParams(params);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [authLoading, currentUser, showToast]);
+
+  // Automatic Master Admin redirect & protected /admin/dashboard guard
+  useEffect(() => {
+    if (authLoading) return;
+    const isAdminUser = userRoles.includes('MASTER_ADMIN') || Boolean(currentUser?.isAdmin);
+
+    if (currentUser && isAdminUser && ['login', 'signup', 'onboarding'].includes(currentPage)) {
+      navigateTo('admin');
+      return;
+    }
+
+    if (currentPage === 'admin' && !currentUser) {
+      navigateTo('login');
+      return;
+    }
+
+    if (currentPage === 'admin' && currentUser && !isAdminUser) {
+      showToast('Unauthorized: Master Admin access required.', 'error');
+      navigateTo('dashboard');
+    }
+  }, [authLoading, currentPage, currentUser, navigateTo, showToast, userRoles]);
 
   const unreadNotifCount = notifications.filter(n => !n.read).length;
 

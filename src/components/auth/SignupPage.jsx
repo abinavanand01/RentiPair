@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { User, Mail, Lock, Phone, MapPin, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, Phone, MapPin, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export default function SignupPage() {
   const { signup, navigateTo } = useApp();
@@ -9,6 +9,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('Chennai');
   const [loading, setLoading] = useState(false);
@@ -189,7 +191,7 @@ export default function SignupPage() {
               <div style={{ position: 'relative' }}>
                 <Lock size={17} color="#94A3B8" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   placeholder="Min 6 chars"
                   value={password}
@@ -197,12 +199,32 @@ export default function SignupPage() {
                   className="form-input"
                   style={{
                     paddingLeft: '40px',
+                    paddingRight: '42px',
                     height: '44px',
                     borderRadius: '10px',
                     border: '1.5px solid #E2E8F0',
                     fontSize: '14px'
                   }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(p => !p)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: '12px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: '#64748B',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '4px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
               </div>
             </div>
 
@@ -213,7 +235,7 @@ export default function SignupPage() {
               <div style={{ position: 'relative' }}>
                 <Lock size={17} color="#94A3B8" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
                 <input
-                  type="password"
+                  type={showConfirmPassword ? 'text' : 'password'}
                   required
                   placeholder="Re-enter password"
                   value={confirmPassword}
@@ -221,12 +243,32 @@ export default function SignupPage() {
                   className="form-input"
                   style={{
                     paddingLeft: '40px',
+                    paddingRight: '42px',
                     height: '44px',
                     borderRadius: '10px',
                     border: '1.5px solid #E2E8F0',
                     fontSize: '14px'
                   }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(p => !p)}
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: '12px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: '#64748B',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '4px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
               </div>
             </div>
           </div>
