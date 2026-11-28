@@ -194,11 +194,17 @@ export function AppProvider({ children }) {
     }
   }, []);
 
-  // Toast Notification System
+  // Toast Notification System (deduplicates identical active messages)
   const [toasts, setToasts] = useState([]);
   const showToast = useCallback((message, type = 'success') => {
-    const id = Date.now();
-    setToasts(prev => [...prev, { id, message, type }]);
+    if (!message) return;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts(prev => {
+      if (prev.some(t => t.message === message && t.type === type)) {
+        return prev;
+      }
+      return [...prev, { id, message, type }];
+    });
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
     }, 4000);
@@ -793,8 +799,14 @@ export function AppProvider({ children }) {
     };
   }, [currentUser?.id, currentUser?.isAdmin, userRoles, refreshMarketplaceData, showToast]);
 
-  // Auth Operations
+  // Auth Operations (Real Supabase Auth Only)
   const login = async (email, password) => {
+    if (!isSupabaseConfigured) {
+      const configErr = new Error('Supabase is not configured. Please check .env and restart the dev server.');
+      showToast(configErr.message, 'error');
+      return { success: false, error: configErr };
+    }
+
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -802,32 +814,35 @@ export function AppProvider({ children }) {
       });
 
       if (error) {
-        throw error;
+        let friendlyMessage = error.message || 'Failed to sign in.';
+        if (/invalid login credentials/i.test(friendlyMessage)) {
+          friendlyMessage = 'Invalid email or password. If you do not have an account yet, please sign up.';
+        } else if (/email not confirmed/i.test(friendlyMessage)) {
+          friendlyMessage = 'Please verify your email address before logging in.';
+        }
+        const mappedError = new Error(friendlyMessage);
+        showToast(friendlyMessage, 'error');
+        return { success: false, error: mappedError };
       }
 
       setSession(data.session);
       await loadUserData(data.session);
 
-      // Check onboarding & admin state
-      let isOnboardingDone = false;
-      let isAdminAccount = false;
-      if (isSupabaseConfigured) {
-        const { data: prof } = await supabase
-          .from('profiles')
-          .select('onboarding_completed, is_admin')
-          .eq('id', data.user.id)
-          .single();
-        isOnboardingDone = prof?.onboarding_completed;
-        const { data: roleRows } = await supabase
-          .from('user_roles')
-          .select('role, status')
-          .eq('user_id', data.user.id);
-        isAdminAccount = Boolean(prof?.is_admin) || Boolean(roleRows?.some(r => r.role === 'MASTER_ADMIN' && r.status === 'ACTIVE'));
-      } else {
-        const prof = localStorageAuth.getProfile(data.user.id);
-        isOnboardingDone = prof?.onboarding_completed;
-        isAdminAccount = Boolean(prof?.is_admin);
-      }
+      // Check onboarding & authoritative admin state from Supabase
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('onboarding_completed, is_admin')
+        .eq('id', data.user.id)
+        .single();
+      const isOnboardingDone = Boolean(prof?.onboarding_completed);
+
+      const { data: roleRows } = await supabase
+        .from('user_roles')
+        .select('role, status')
+        .eq('user_id', data.user.id);
+      const isAdminAccount =
+        Boolean(prof?.is_admin) ||
+        Boolean(roleRows?.some(r => r.role === 'MASTER_ADMIN' && r.status === 'ACTIVE'));
 
       showToast(`Welcome back, ${data.user.user_metadata?.full_name || data.user.email}!`, 'success');
 
@@ -849,7 +864,8 @@ export function AppProvider({ children }) {
 
       return { success: true };
     } catch (err) {
-      showToast(err.message || 'Failed to sign in. Please verify your credentials.', 'error');
+      const msg = err?.message || 'Failed to sign in. Please verify your credentials.';
+      showToast(msg, 'error');
       return { success: false, error: err };
     }
   };

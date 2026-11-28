@@ -23,9 +23,10 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setErrorMsg('');
 
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setErrorMsg('Please enter both email and password.');
       return;
     }
@@ -34,7 +35,7 @@ export default function LoginPage() {
     const res = await login(email, password);
     setLoading(false);
 
-    if (!res.success && res.error) {
+    if (!res?.success && res?.error) {
       setErrorMsg(res.error.message || 'Login failed. Please check your credentials.');
     }
   };
