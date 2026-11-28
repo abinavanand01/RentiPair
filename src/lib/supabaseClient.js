@@ -101,6 +101,15 @@ export const supabase = isSupabaseConfigured
     })
   : createUnconfiguredClient();
 
+console.info('[RentiPair Auth Diagnostic]', {
+  projectUrlLoaded: Boolean(supabaseUrl),
+  publishableKeyLoaded: Boolean(supabaseAnonKey),
+  supabaseConfigured: isSupabaseConfigured,
+  clientInitialized: isSupabaseConfigured && Boolean(supabase?.auth),
+  authenticationProvider: isSupabaseConfigured ? 'Supabase' : 'Unconfigured (local fallback disabled)',
+  supabaseProjectUrl: supabaseUrl || '(not set)'
+});
+
 /**
  * Checks actual connection to Supabase database with an active request.
  */
