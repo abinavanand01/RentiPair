@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { RENTAL_CATEGORIES, REPAIR_SERVICES } from '../../data/mockData';
-import { getSignedVerificationDocUrl } from '../../lib/storageHelper';
+import { getSignedVerificationDocDetails } from '../../lib/storageHelper';
 import AdminEquipmentReviewModal from './AdminEquipmentReviewModal';
+import AdminApplicationReviewModal from './AdminApplicationReviewModal';
 import EquipmentImage from '../common/EquipmentImage';
 import KanbanBoard from '../common/KanbanBoard';
 import {
@@ -85,6 +86,7 @@ function StatusBadge({ status }) {
     RESOLVED: { bg: '#ECFDF5', color: '#047857', border: '#A7F3D0', label: 'Resolved' },
     PENDING: { bg: '#FFFBEB', color: '#B45309', border: '#FDE68A', label: 'Pending' },
     UNDER_REVIEW: { bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE', label: 'Under Review' },
+    NEEDS_INFORMATION: { bg: '#FFF7ED', color: '#C2410C', border: '#FED7AA', label: 'Needs Info' },
     MORE_INFO_REQUIRED: { bg: '#FFF7ED', color: '#C2410C', border: '#FED7AA', label: 'Info Needed' },
     REJECTED: { bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA', label: 'Rejected' },
     SUSPENDED: { bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA', label: 'Suspended' },
@@ -199,6 +201,7 @@ export default function AdminDashboard() {
   const [confirmDialog, setConfirmDialog] = useState(null); // { title, message, onConfirm, danger }
   const [detailModal, setDetailModal] = useState(null); // { title, rows }
   const [reviewingEquipment, setReviewingEquipment] = useState(null);
+  const [reviewingApplication, setReviewingApplication] = useState(null);
   const [announcementForm, setAnnouncementForm] = useState({ title: '', message: '' });
 
   useEffect(() => {
@@ -206,7 +209,7 @@ export default function AdminDashboard() {
       setActiveSection(pageParams.section);
       setPage(1);
       setSearchQuery('');
-      setStatusFilter('ALL');
+      setStatusFilter(['all_apps', 'seller_apps', 'tech_apps'].includes(pageParams.section) ? 'PENDING' : 'ALL');
     }
   }, [pageParams?.section]);
 
@@ -214,7 +217,7 @@ export default function AdminDashboard() {
     setActiveSection(sectionId);
     setPage(1);
     setSearchQuery('');
-    setStatusFilter('ALL');
+    setStatusFilter(['all_apps', 'seller_apps', 'tech_apps'].includes(sectionId) ? 'PENDING' : 'ALL');
     setMobileDrawerOpen(false);
   };
 
@@ -283,11 +286,11 @@ export default function AdminDashboard() {
       showToast('No document uploaded for this application.', 'info');
       return;
     }
-    const url = await getSignedVerificationDocUrl(bucket, path);
-    if (url) {
-      window.open(url, '_blank', 'noopener,noreferrer');
+    const res = await getSignedVerificationDocDetails(bucket, path);
+    if (res.url) {
+      window.open(res.url, '_blank', 'noopener,noreferrer');
     } else {
-      showToast(`Private document reference: ${path}`, 'info');
+      showToast(res.error || 'Unable to open verification document.', 'error');
     }
   };
 
@@ -1470,20 +1473,43 @@ export default function AdminDashboard() {
                 ? technicianApplications.map(a => ({ ...a, _appType: 'TECHNICIAN' }))
                 : unifiedList.filter(a => appTypeTab === 'ALL' || a._appType === appTypeTab);
 
-            const list = baseList.filter(a => {
-              const q = searchQuery.trim().toLowerCase();
-              const matchQ = !q || (a.full_name || '').toLowerCase().includes(q) || (a.email || '').toLowerCase().includes(q) || (a.city || '').toLowerCase().includes(q);
-              const matchSt = statusFilter === 'ALL' || a.application_status === statusFilter;
-              return matchQ && matchSt;
-            });
+            const list = baseList
+              .filter(a => {
+                const q = searchQuery.trim().toLowerCase();
+                const matchQ = !q ||
+                  (a.full_name || '').toLowerCase().includes(q) ||
+                  (a.email || '').toLowerCase().includes(q) ||
+                  (a.city || '').toLowerCase().includes(q) ||
+                  String(a.id || '').toLowerCase().includes(q);
+                const st = (a.application_status || 'PENDING').toUpperCase();
+                const matchSt = statusFilter === 'ALL'
+                  ? true
+                  : statusFilter === 'NEEDS_INFORMATION'
+                    ? ['NEEDS_INFORMATION', 'MORE_INFO_REQUIRED'].includes(st)
+                    : st === statusFilter;
+                return matchQ && matchSt;
+              })
+              .sort((a, b) => {
+                const da = new Date(a.submitted_at || a.created_at || 0).getTime();
+                const db = new Date(b.submitted_at || b.created_at || 0).getTime();
+                return sortAsc ? da - db : db - da;
+              });
             const { slice, totalPages, safePage, totalCount } = paginate(list);
+
+            const countByStatus = (stKey) => {
+              if (stKey === 'ALL') return baseList.length;
+              if (stKey === 'NEEDS_INFORMATION') {
+                return baseList.filter(a => ['NEEDS_INFORMATION', 'MORE_INFO_REQUIRED'].includes((a.application_status || '').toUpperCase())).length;
+              }
+              return baseList.filter(a => (a.application_status || 'PENDING').toUpperCase() === stKey).length;
+            };
 
             return (
               <div style={{ background: cardBg, border: `1px solid ${borderCol}`, borderRadius: '10px', overflow: 'hidden' }}>
                 {activeSection === 'all_apps' && (
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '12px 16px', borderBottom: `1px solid ${borderCol}`, background: '#F8FAFC' }}>
                     {[
-                      { id: 'ALL', label: 'All Applications' },
+                      { id: 'ALL', label: 'All Types' },
                       { id: 'SELLER', label: 'Seller Applications' },
                       { id: 'TECHNICIAN', label: 'Technician Applications' }
                     ].map(tab => (
@@ -1492,19 +1518,54 @@ export default function AdminDashboard() {
                         type="button"
                         onClick={() => { setAppTypeTab(tab.id); setPage(1); }}
                         className={appTypeTab === tab.id ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
-                        style={appTypeTab === tab.id ? { background: accentBlue } : {}}
+                        style={appTypeTab === tab.id ? { background: accentBlue, color: '#FFFFFF' } : {}}
                       >
                         {tab.label}
                       </button>
                     ))}
                   </div>
                 )}
-                {renderToolbar('Search applications by name, email, city...', [
-                  { value: 'ALL', label: 'All Status' },
+
+                {/* Dedicated Application Status Queue Tabs */}
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', padding: '12px 16px', borderBottom: `1px solid ${borderCol}`, background: '#FFFFFF' }}>
+                  {[
+                    { id: 'PENDING', label: 'Pending Applications' },
+                    { id: 'UNDER_REVIEW', label: 'Under Review' },
+                    { id: 'NEEDS_INFORMATION', label: 'Needs Information' },
+                    { id: 'APPROVED', label: 'Approved' },
+                    { id: 'REJECTED', label: 'Rejected' },
+                    { id: 'ALL', label: 'All Applications' }
+                  ].map(tab => {
+                    const active = statusFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => { setStatusFilter(tab.id); setPage(1); }}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          fontSize: '12.5px',
+                          fontWeight: active ? 700 : 500,
+                          background: active ? '#EFF6FF' : '#F8FAFC',
+                          color: active ? accentBlue : textMuted,
+                          border: active ? '1px solid #BFDBFE' : `1px solid ${borderCol}`,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {tab.label} ({countByStatus(tab.id)})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {renderToolbar('Search applications by name, email, city, ID...', [
                   { value: 'PENDING', label: 'Pending' },
                   { value: 'UNDER_REVIEW', label: 'Under Review' },
+                  { value: 'NEEDS_INFORMATION', label: 'Needs Information' },
                   { value: 'APPROVED', label: 'Approved' },
-                  { value: 'REJECTED', label: 'Rejected' }
+                  { value: 'REJECTED', label: 'Rejected' },
+                  { value: 'ALL', label: 'All Status' }
                 ])}
                 <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {slice.length === 0 ? (
@@ -1528,6 +1589,13 @@ export default function AdminDashboard() {
                         {isSeller ? app.description : app.service_description}
                       </p>
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={() => setReviewingApplication(app)}
+                          className="btn btn-outline btn-sm"
+                        >
+                          <Eye size={13} /> Review &amp; Inspect
+                        </button>
                         {(isSeller ? app.ownership_document_path : app.verification_document_path) && (
                           <button
                             type="button"
@@ -1554,7 +1622,7 @@ export default function AdminDashboard() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => isSeller ? reviewSellerApplication(app.id, 'MORE_INFO_REQUIRED', reviewNotes[app.id] || 'Additional info requested.') : reviewTechnicianApplication(app.id, 'MORE_INFO_REQUIRED', reviewNotes[app.id] || 'Additional verification requested.')}
+                          onClick={() => setReviewingApplication(app)}
                           className="btn btn-outline btn-sm"
                         >
                           Request Info
@@ -2160,6 +2228,18 @@ export default function AdminDashboard() {
           onClose={() => setReviewingEquipment(null)}
           onApprove={(id, checklist) => updateEquipmentStatus(id, 'APPROVED', null, checklist)}
           onReject={(id, reason, checklist) => updateEquipmentStatus(id, 'REJECTED', reason, checklist)}
+        />
+      )}
+
+      {reviewingApplication && (
+        <AdminApplicationReviewModal
+          app={reviewingApplication}
+          onClose={() => setReviewingApplication(null)}
+          onReview={(targetApp, status, note) =>
+            targetApp._appType === 'SELLER'
+              ? reviewSellerApplication(targetApp.id, status, note)
+              : reviewTechnicianApplication(targetApp.id, status, note)
+          }
         />
       )}
 

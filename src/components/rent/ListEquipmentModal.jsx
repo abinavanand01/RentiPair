@@ -318,10 +318,11 @@ export default function ListEquipmentModal() {
 
       setIsSubmitting(false);
 
-      if (result) {
+      if (result && (result.success !== false)) {
         setStep(5);
       } else {
-        setErrorMsg('Failed to save listing. Please check required fields and try again.');
+        setErrorMsg(result?.error || 'Failed to save listing. Please check required fields and try again.');
+        setUploadProgress(0);
       }
     } catch (err) {
       setIsSubmitting(false);

@@ -317,22 +317,48 @@ export async function uploadSellerVerificationDoc(file, userId) {
 }
 
 /**
- * Generates a short-lived signed URL for viewing a private verification document
+ * Generates a short-lived signed URL + metadata for viewing/downloading a private verification document
  * (Protected by Supabase Storage RLS: accessible only to owner or Master Admin)
  */
-export async function getSignedVerificationDocUrl(bucket, filePath) {
-  if (!filePath || filePath.startsWith('private_doc://') || filePath.startsWith('local_secure_doc://')) {
-    return null;
+export async function getSignedVerificationDocDetails(bucket, filePath) {
+  if (!filePath) {
+    return { url: null, error: 'No verification document was attached to this application.', fileName: '' };
   }
-  if (!isSupabaseConfigured) return null;
+  if (filePath.startsWith('private_doc://') || filePath.startsWith('local_secure_doc://')) {
+    return {
+      url: null,
+      error: 'This application contains a legacy placeholder path rather than a stored file. Request additional information so the applicant can re-upload their document.',
+      fileName: filePath.split('/').pop() || 'document'
+    };
+  }
+  if (!isSupabaseConfigured) {
+    return { url: null, error: 'Supabase Storage is not configured.', fileName: '' };
+  }
+
+  let cleanPath = filePath.replace(/^\/+/, '');
+  if (cleanPath.startsWith(`${bucket}/`)) {
+    cleanPath = cleanPath.slice(bucket.length + 1);
+  }
+  const fileName = cleanPath.split('/').pop() || 'verification-document';
 
   try {
     const { data, error } = await supabase.storage
       .from(bucket)
-      .createSignedUrl(filePath, 300);
-    if (error) return null;
-    return data?.signedUrl || null;
-  } catch {
-    return null;
+      .createSignedUrl(cleanPath, 600);
+    if (error || !data?.signedUrl) {
+      return {
+        url: null,
+        error: error?.message || 'Unable to generate signed URL. Verify Storage RLS permissions and that the file exists.',
+        fileName
+      };
+    }
+    return { url: data.signedUrl, error: null, fileName };
+  } catch (err) {
+    return { url: null, error: err?.message || 'Failed to load private document.', fileName };
   }
+}
+
+export async function getSignedVerificationDocUrl(bucket, filePath) {
+  const res = await getSignedVerificationDocDetails(bucket, filePath);
+  return res.url;
 }

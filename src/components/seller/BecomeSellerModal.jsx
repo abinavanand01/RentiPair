@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { RENTAL_CATEGORIES } from '../../data/mockData';
 import {
@@ -49,6 +49,34 @@ export default function BecomeSellerModal() {
     payoutAccountLabel: '',
     agreementAccepted: false
   }));
+
+  useEffect(() => {
+    if (!modalState.becomeSeller?.open) return;
+    setSubmitted(false);
+    setErrorMsg('');
+    setUploadProgress(0);
+    if (mySellerApplication && ['NEEDS_INFORMATION', 'MORE_INFO_REQUIRED', 'REJECTED'].includes(mySellerApplication.application_status)) {
+      setFormData({
+        fullName: mySellerApplication.full_name || currentUser?.name || '',
+        phone: mySellerApplication.phone || currentUser?.phone || '',
+        email: mySellerApplication.email || currentUser?.email || '',
+        address: mySellerApplication.address || '',
+        city: mySellerApplication.city || currentUser?.city || 'Chennai',
+        state: mySellerApplication.state || 'Tamil Nadu',
+        pinCode: mySellerApplication.pin_code || '',
+        sellerType: mySellerApplication.seller_type || 'Individual',
+        equipmentCategories: mySellerApplication.equipment_categories || [],
+        equipmentCount: String(mySellerApplication.equipment_count || '1'),
+        description: mySellerApplication.description || '',
+        previousExperience: mySellerApplication.previous_experience || '',
+        ownershipConfirmed: Boolean(mySellerApplication.ownership_confirmed),
+        policiesAccepted: Boolean(mySellerApplication.policies_accepted),
+        payoutMethod: mySellerApplication.payout_method || '',
+        payoutAccountLabel: mySellerApplication.payout_account_label || '',
+        agreementAccepted: Boolean(mySellerApplication.agreement_accepted)
+      });
+    }
+  }, [modalState.becomeSeller?.open, mySellerApplication, currentUser]);
 
   if (!modalState.becomeSeller?.open) return null;
 
@@ -200,6 +228,22 @@ export default function BecomeSellerModal() {
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
+            {mySellerApplication && ['NEEDS_INFORMATION', 'MORE_INFO_REQUIRED', 'REJECTED'].includes(mySellerApplication.application_status) && (
+              <div style={{
+                padding: '12px 14px',
+                borderRadius: '12px',
+                background: '#FFF7ED',
+                border: '1px solid #FED7AA',
+                color: '#9A3412',
+                fontSize: '13px',
+                marginBottom: '16px'
+              }}>
+                <strong>
+                  {mySellerApplication.application_status === 'REJECTED' ? 'Application Rejected:' : 'Administrator Requested Information:'}
+                </strong>{' '}
+                {mySellerApplication.rejection_reason || mySellerApplication.admin_notes || 'Please review your details and upload a clear verification document.'}
+              </div>
+            )}
             {errorMsg && (
               <div style={{
                 display: 'flex',

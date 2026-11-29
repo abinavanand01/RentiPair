@@ -1168,7 +1168,7 @@ export function AppProvider({ children }) {
 
     let uploadedImages = [];
 
-    // Upload actual File objects sequentially/tracked so upload progress works accurately
+    // Upload actual File objects sequentially with orphaned-file cleanup on failure
     if (Array.isArray(itemData.fileObjects) && itemData.fileObjects.length > 0) {
       try {
         const total = itemData.fileObjects.length;
@@ -1180,8 +1180,12 @@ export function AppProvider({ children }) {
           }
         }
       } catch (uploadErr) {
-        showToast(uploadErr.message || 'Image upload failed. Please try again.', 'error');
-        return null;
+        if (isSupabaseConfigured && uploadedImages.length > 0) {
+          await supabase.storage.from('equipment-images').remove(uploadedImages);
+        }
+        const msg = uploadErr.message || 'Image upload failed. Please try again.';
+        showToast(msg, 'error');
+        return { success: false, error: msg };
       }
     } else if (Array.isArray(itemData.images) && itemData.images.length > 0) {
       uploadedImages = itemData.images;
@@ -1190,8 +1194,9 @@ export function AppProvider({ children }) {
     }
 
     if (uploadedImages.length === 0) {
-      showToast('Please upload at least one photo of your equipment.', 'error');
-      return null;
+      const msg = 'Please upload at least one photo of your equipment.';
+      showToast(msg, 'error');
+      return { success: false, error: msg };
     }
 
     // Sellers never publish directly; listings enter PENDING moderation
@@ -1300,8 +1305,12 @@ export function AppProvider({ children }) {
         }
       } catch (err) {
         console.error('Supabase equipment insert error:', err);
-        showToast(err.message || 'Failed to save listing to database.', 'error');
-        return null;
+        if (Array.isArray(itemData.fileObjects) && itemData.fileObjects.length > 0 && uploadedImages.length > 0) {
+          await supabase.storage.from('equipment-images').remove(uploadedImages);
+        }
+        const msg = err.message || 'Failed to save listing to database.';
+        showToast(msg, 'error');
+        return { success: false, error: msg };
       }
     }
 
@@ -1313,7 +1322,7 @@ export function AppProvider({ children }) {
         : 'Equipment submitted! Awaiting administrator review.',
       'success'
     );
-    return newItem;
+    return { success: true, data: newItem };
   };
 
   const deleteEquipment = async (id) => {
@@ -1648,10 +1657,10 @@ export function AppProvider({ children }) {
   const reviewSellerApplication = async (appId, newStatus, notes = '') => {
     if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
       showToast('Unauthorized: Master Admin privileges required.', 'error');
-      return;
+      return false;
     }
     const targetApp = sellerApplications.find(a => a.id === appId);
-    if (!targetApp) return;
+    if (!targetApp) return false;
 
     if (isSupabaseConfigured) {
       const { error } = await supabase.rpc('admin_review_seller_application', {
@@ -1661,47 +1670,37 @@ export function AppProvider({ children }) {
       });
       if (error) {
         showToast(error.message || 'Failed to update seller application.', 'error');
-        return;
+        return false;
       }
+
+      const [{ data: freshApps }, { data: freshLogs }] = await Promise.all([
+        supabase.from('seller_applications').select('*').order('created_at', { ascending: false }),
+        supabase.from('admin_audit_logs').select('*').order('created_at', { ascending: false })
+      ]);
+      if (freshApps) setSellerApplications(freshApps);
+      if (freshLogs) setAuditLogs(freshLogs);
     } else {
-      const existingRoles = localStorageAuth.getTableRecords('user_roles');
-      if (newStatus === 'APPROVED') {
-        const updatedRoles = [
-          ...existingRoles.filter(r => !(r.user_id === targetApp.user_id && r.role === 'SELLER')),
-          { id: `role-${Date.now()}`, user_id: targetApp.user_id, role: 'SELLER', status: 'ACTIVE' }
-        ];
-        localStorageAuth.saveTableRecords('user_roles', updatedRoles);
-        const caps = localStorageAuth.getCapabilities(targetApp.user_id);
-        if (!caps.includes('EQUIPMENT_OWNER')) {
-          localStorageAuth.saveCapabilities(targetApp.user_id, [...caps, 'EQUIPMENT_OWNER']);
-        }
-      } else if (newStatus === 'REJECTED' || newStatus === 'SUSPENDED') {
-        localStorageAuth.saveTableRecords(
-          'user_roles',
-          existingRoles.map(r => (r.user_id === targetApp.user_id && r.role === 'SELLER') ? { ...r, status: newStatus } : r)
-        );
-      }
+      setSellerApplications(prev =>
+        prev.map(a => a.id === appId ? { ...a, application_status: newStatus, admin_notes: notes, reviewed_at: new Date().toISOString() } : a)
+      );
     }
 
-    setSellerApplications(prev =>
-      prev.map(a => a.id === appId ? { ...a, application_status: newStatus, admin_notes: notes, reviewed_at: new Date().toISOString() } : a)
-    );
     if (targetApp.user_id === currentUser.id && newStatus === 'APPROVED') {
       setUserRoles(prev => prev.includes('SELLER') ? prev : [...prev, 'SELLER']);
       setUserCapabilities(prev => prev.includes('EQUIPMENT_OWNER') ? prev : [...prev, 'EQUIPMENT_OWNER']);
     }
 
-    await recordAuditLog(`SELLER_APPLICATION_${newStatus}`, targetApp.user_id, appId, 'seller_applications', { notes });
     showToast(`Seller application marked as ${newStatus}.`, 'success');
+    return true;
   };
 
   const reviewTechnicianApplication = async (appId, newStatus, notes = '') => {
     if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
       showToast('Unauthorized: Master Admin privileges required.', 'error');
-      return;
+      return false;
     }
     const targetApp = technicianApplications.find(a => a.id === appId);
-    if (!targetApp) return;
+    if (!targetApp) return false;
 
     if (isSupabaseConfigured) {
       const { error } = await supabase.rpc('admin_review_technician_application', {
@@ -1711,33 +1710,29 @@ export function AppProvider({ children }) {
       });
       if (error) {
         showToast(error.message || 'Failed to update technician application.', 'error');
-        return;
+        return false;
       }
+
+      const [{ data: freshTechApps }, { data: freshLogs }] = await Promise.all([
+        supabase.from('technician_applications').select('*').order('created_at', { ascending: false }),
+        supabase.from('admin_audit_logs').select('*').order('created_at', { ascending: false })
+      ]);
+      if (freshTechApps) setTechnicianApplications(freshTechApps);
+      if (freshLogs) setAuditLogs(freshLogs);
     } else {
-      const existingRoles = localStorageAuth.getTableRecords('user_roles');
-      if (newStatus === 'APPROVED') {
-        localStorageAuth.saveTableRecords('user_roles', [
-          ...existingRoles.filter(r => !(r.user_id === targetApp.user_id && r.role === 'TECHNICIAN')),
-          { id: `role-${Date.now()}`, user_id: targetApp.user_id, role: 'TECHNICIAN', status: 'ACTIVE' }
-        ]);
-        const caps = localStorageAuth.getCapabilities(targetApp.user_id);
-        if (!caps.includes('TECHNICIAN')) {
-          localStorageAuth.saveCapabilities(targetApp.user_id, [...caps, 'TECHNICIAN']);
-        }
-      }
+      setTechnicianApplications(prev =>
+        prev.map(a => a.id === appId ? { ...a, application_status: newStatus, admin_notes: notes, reviewed_at: new Date().toISOString() } : a)
+      );
     }
 
-    setTechnicianApplications(prev =>
-      prev.map(a => a.id === appId ? { ...a, application_status: newStatus, admin_notes: notes, reviewed_at: new Date().toISOString() } : a)
-    );
     setTechnicians(prev =>
       prev.map(t => t.userId === targetApp.user_id
         ? { ...t, status: newStatus === 'APPROVED' ? 'Approved' : newStatus === 'REJECTED' ? 'Rejected' : 'Pending', verification_status: newStatus === 'APPROVED' ? 'VERIFIED' : newStatus }
         : t)
     );
 
-    await recordAuditLog(`TECHNICIAN_APPLICATION_${newStatus}`, targetApp.user_id, appId, 'technician_applications', { notes });
     showToast(`Technician application marked as ${newStatus}.`, 'success');
+    return true;
   };
 
   const suspendOrReactivateUser = async (userId, newStatus, reason = '') => {

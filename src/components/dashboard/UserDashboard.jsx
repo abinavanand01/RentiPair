@@ -689,8 +689,18 @@ export default function UserDashboard() {
                         <p style={{ fontSize: '13px', color: '#525252', marginTop: '4px' }}>
                           {mySellerApplication.application_status === 'APPROVED'
                             ? 'Congratulations! Your seller account is active.'
-                            : mySellerApplication.admin_notes || 'Your application is being reviewed by the RentiPair team.'}
+                            : mySellerApplication.rejection_reason || mySellerApplication.admin_notes || 'Your application is being reviewed by the RentiPair team.'}
                         </p>
+                        {['NEEDS_INFORMATION', 'MORE_INFO_REQUIRED', 'REJECTED'].includes(mySellerApplication.application_status) && (
+                          <button
+                            type="button"
+                            onClick={() => openModal('becomeSeller')}
+                            className="btn btn-primary btn-sm"
+                            style={{ marginTop: '10px', background: '#2563EB', color: '#FFFFFF' }}
+                          >
+                            Update &amp; Resubmit Application
+                          </button>
+                        )}
                       </div>
                     )}
 
