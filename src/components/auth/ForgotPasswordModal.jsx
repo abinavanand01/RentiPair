@@ -13,7 +13,7 @@ export default function ForgotPasswordModal() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email) return;
+    if (loading || !email.trim()) return;
 
     setLoading(true);
     setErrorMsg('');

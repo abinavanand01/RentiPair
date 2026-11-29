@@ -905,6 +905,7 @@ export function AppProvider({ children }) {
         email: email.trim(),
         password,
         options: {
+          emailRedirectTo: `${window.location.origin}/login`,
           data: {
             full_name: fullName,
             phone: phone || '',
@@ -971,8 +972,12 @@ export function AppProvider({ children }) {
 
       return { success: true };
     } catch (err) {
-      showToast(err.message || 'Failed to create account.', 'error');
-      return { success: false, error: err };
+      const rawMsg = err?.message || 'Failed to create account.';
+      const friendlyMsg = /rate limit/i.test(rawMsg)
+        ? 'Email sending limit reached on the authentication server. Please wait a few minutes before requesting another confirmation email, or log in if you already registered.'
+        : rawMsg;
+      showToast(friendlyMsg, 'error');
+      return { success: false, error: new Error(friendlyMsg) };
     }
   };
 
@@ -994,13 +999,19 @@ export function AppProvider({ children }) {
 
   const resetPassword = async (email) => {
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/login`
+      });
       if (error) throw error;
       showToast(`Password reset link sent to ${email}`, 'success');
       return { success: true };
     } catch (err) {
-      showToast(err.message || 'Could not send reset link.', 'error');
-      return { success: false, error: err };
+      const rawMsg = err?.message || 'Could not send reset link.';
+      const friendlyMsg = /rate limit/i.test(rawMsg)
+        ? 'Email rate limit exceeded. Please wait a few minutes before requesting another password reset link.'
+        : rawMsg;
+      showToast(friendlyMsg, 'error');
+      return { success: false, error: new Error(friendlyMsg) };
     }
   };
 
