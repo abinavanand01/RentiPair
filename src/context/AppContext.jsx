@@ -419,27 +419,56 @@ export function AppProvider({ children }) {
     try {
       const { data: eqData } = await supabase
         .from('equipment')
-        .select('*')
+        .select('*, equipment_images(id, image_url, storage_path, display_order)')
         .order('created_at', { ascending: false });
       if (eqData) {
-        setEquipment(eqData.map(e => ({
-          ...e,
-          title: e.name || e.title,
-          ownerId: e.owner_id,
-          owner: e.owner || { id: e.owner_id, name: 'Verified Seller', verified: true },
-          dailyRate: Number(e.price_per_day || e.dailyRate || 0),
-          securityDeposit: Number(e.security_deposit || e.securityDeposit || 0),
-          image: (e.images && e.images[0]) || e.image || '',
-          images: e.images || [e.image].filter(Boolean),
-          isAvailable: e.is_available ?? e.isAvailable ?? true,
-          status: e.status === 'APPROVED' || e.status === 'ACTIVE'
-            ? 'Approved'
-            : e.status === 'PENDING'
-              ? 'Pending'
-              : e.status === 'REJECTED'
-                ? 'Rejected'
-                : e.status
-        })));
+        const ownerIds = Array.from(new Set(eqData.map(e => e.owner_id).filter(Boolean)));
+        let ownerMap = {};
+        if (ownerIds.length > 0) {
+          const { data: ownerProfs } = await supabase
+            .from('profiles')
+            .select('id, full_name, avatar_url, city')
+            .in('id', ownerIds);
+          (ownerProfs || []).forEach(p => { ownerMap[p.id] = p; });
+        }
+
+        setEquipment(eqData.map(e => {
+          const orderedImgs = Array.isArray(e.equipment_images) && e.equipment_images.length > 0
+            ? [...e.equipment_images]
+                .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+                .map(img => img.storage_path || img.image_url)
+                .filter(Boolean)
+            : (e.images || [e.image].filter(Boolean));
+          const ownerProf = ownerMap[e.owner_id];
+
+          return {
+            ...e,
+            title: e.name || e.title,
+            ownerId: e.owner_id,
+            owner: {
+              id: e.owner_id,
+              name: ownerProf?.full_name || 'Verified Seller',
+              avatar: ownerProf?.avatar_url || '',
+              city: ownerProf?.city || e.city || '',
+              verified: true
+            },
+            dailyRate: Number(e.price_per_day || e.dailyRate || 0),
+            weeklyRate: e.price_per_week ? Number(e.price_per_week) : null,
+            securityDeposit: Number(e.security_deposit || e.securityDeposit || 0),
+            image: orderedImgs[0] || '',
+            images: orderedImgs,
+            isAvailable: e.is_available ?? e.isAvailable ?? true,
+            status: e.status === 'APPROVED' || e.status === 'ACTIVE'
+              ? 'Approved'
+              : e.status === 'PENDING'
+                ? 'Pending'
+                : e.status === 'REJECTED'
+                  ? 'Rejected'
+                  : e.status === 'INACTIVE'
+                    ? 'Inactive'
+                    : e.status
+          };
+        }));
       }
 
       const { data: techData } = await supabase
@@ -1121,8 +1150,8 @@ export function AppProvider({ children }) {
     return true;
   };
 
-  // Equipment Listing (Enforces Approved SELLER Role + Mandatory Real Image Validation)
-  const listEquipment = async (itemData) => {
+  // Equipment Listing (Enforces Approved SELLER Role + Mandatory Real Image Validation + Admin Moderation)
+  const listEquipment = async (itemData, onUploadProgress = null) => {
     if (!currentUser) {
       showToast('Please log in to list equipment.', 'info');
       setIntendedDestination({ modal: 'listEquipment' });
@@ -1139,13 +1168,17 @@ export function AppProvider({ children }) {
 
     let uploadedImages = [];
 
-    // If actual File objects were provided, upload them to Supabase Storage
+    // Upload actual File objects sequentially/tracked so upload progress works accurately
     if (Array.isArray(itemData.fileObjects) && itemData.fileObjects.length > 0) {
       try {
-        const uploadPromises = itemData.fileObjects.map(file =>
-          uploadEquipmentImage(file, currentUser.id)
-        );
-        uploadedImages = await Promise.all(uploadPromises);
+        const total = itemData.fileObjects.length;
+        for (let i = 0; i < total; i += 1) {
+          const path = await uploadEquipmentImage(itemData.fileObjects[i], currentUser.id);
+          uploadedImages.push(path);
+          if (typeof onUploadProgress === 'function') {
+            onUploadProgress(Math.round(((i + 1) / total) * 100));
+          }
+        }
       } catch (uploadErr) {
         showToast(uploadErr.message || 'Image upload failed. Please try again.', 'error');
         return null;
@@ -1156,15 +1189,16 @@ export function AppProvider({ children }) {
       uploadedImages = [itemData.image];
     }
 
-    // Product Image Rule: Must have at least one uploaded photo
     if (uploadedImages.length === 0) {
       showToast('Please upload at least one photo of your equipment.', 'error');
       return null;
     }
 
-    const autoApprove = Boolean(platformSettings?.autoApproveEquipment || currentUser.isAdmin);
-    const initialEqStatus = autoApprove ? 'Approved' : 'Pending';
-    const initialDbStatus = autoApprove ? 'APPROVED' : 'PENDING';
+    // Sellers never publish directly; listings enter PENDING moderation
+    const isAdminCreator = Boolean(currentUser.isAdmin || userRoles.includes('MASTER_ADMIN'));
+    const initialEqStatus = isAdminCreator ? 'Approved' : 'Pending';
+    const initialDbStatus = isAdminCreator ? 'APPROVED' : 'PENDING';
+    const submittedAt = new Date().toISOString();
 
     const newItem = {
       id: `eq-${Date.now()}`,
@@ -1175,10 +1209,16 @@ export function AppProvider({ children }) {
       model: itemData.model || '',
       description: itemData.description || '',
       condition: itemData.condition || 'Good',
+      purchase_year: itemData.purchaseYear ? Number(itemData.purchaseYear) : null,
+      serial_number: itemData.serialNumber || null,
       dailyRate: Number(itemData.dailyRate),
       price_per_day: Number(itemData.dailyRate),
+      weeklyRate: itemData.weeklyRate ? Number(itemData.weeklyRate) : null,
+      price_per_week: itemData.weeklyRate ? Number(itemData.weeklyRate) : null,
       securityDeposit: Number(itemData.securityDeposit || 0),
       security_deposit: Number(itemData.securityDeposit || 0),
+      min_rental_days: Number(itemData.minRentalDays || 1),
+      max_rental_days: Number(itemData.maxRentalDays || 30),
       location: itemData.location || itemData.pickupLocation || '',
       city: itemData.city || 'Chennai',
       deliveryAvailable: itemData.deliveryAvailable ?? true,
@@ -1191,12 +1231,14 @@ export function AppProvider({ children }) {
       student_discount_enabled: Boolean(itemData.studentDiscountEnabled || itemData.student_discount_enabled),
       student_discount_percent: itemData.studentDiscountPercent || itemData.student_discount_percent || 10,
       status: initialEqStatus,
+      submitted_at: submittedAt,
       rating: 0,
       reviewsCount: 0,
-      isAvailable: true,
+      isAvailable: isAdminCreator,
       image: uploadedImages[0],
       image_url: uploadedImages[0],
       images: uploadedImages,
+      ownerId: currentUser.id,
       owner: {
         id: currentUser.id,
         name: currentUser.name,
@@ -1209,7 +1251,6 @@ export function AppProvider({ children }) {
       }
     };
 
-    // Save to Supabase
     if (isSupabaseConfigured) {
       try {
         const { data: dbItem, error: insertError } = await supabase.from('equipment').insert([{
@@ -1220,13 +1261,21 @@ export function AppProvider({ children }) {
           model: newItem.model,
           description: newItem.description,
           condition: newItem.condition,
+          purchase_year: newItem.purchase_year,
+          serial_number: newItem.serial_number,
           price_per_day: newItem.dailyRate,
+          price_per_week: newItem.price_per_week,
           security_deposit: newItem.securityDeposit,
+          min_rental_days: newItem.min_rental_days,
+          max_rental_days: newItem.max_rental_days,
+          delivery_available: newItem.deliveryAvailable,
+          pickup_available: newItem.pickupAvailable,
           location: newItem.location,
           city: newItem.city,
           images: newItem.images,
           status: initialDbStatus,
-          is_available: true,
+          submitted_at: submittedAt,
+          is_available: isAdminCreator,
           rent_to_buy_enabled: newItem.rent_to_buy_enabled,
           purchase_price: newItem.purchase_price,
           rent_to_buy_terms: newItem.rent_to_buy_terms,
@@ -1240,27 +1289,30 @@ export function AppProvider({ children }) {
 
         if (dbItem?.id) {
           newItem.id = dbItem.id;
+          const imgRows = uploadedImages.map((path, idx) => ({
+            equipment_id: dbItem.id,
+            image_url: path,
+            storage_path: path,
+            display_order: idx,
+            is_primary: idx === 0
+          }));
+          await supabase.from('equipment_images').insert(imgRows);
         }
       } catch (err) {
         console.error('Supabase equipment insert error:', err);
         showToast(err.message || 'Failed to save listing to database.', 'error');
         return null;
       }
-    } else {
-      supabase.from('equipment').insert([newItem]);
     }
 
     setEquipment(prev => [newItem, ...prev]);
 
-    addNotification({
-      title: autoApprove ? 'Equipment Listing Published' : 'Equipment Submitted for Approval',
-      message: autoApprove
-        ? `Your equipment "${newItem.title}" is now active in the marketplace!`
-        : `Your equipment "${newItem.title}" has been submitted for Master Admin approval.`,
-      type: 'general'
-    });
-
-    showToast(autoApprove ? 'Equipment listed successfully!' : 'Equipment submitted for admin approval!', 'success');
+    showToast(
+      isAdminCreator
+        ? 'Equipment listed successfully!'
+        : 'Equipment submitted! Awaiting administrator review.',
+      'success'
+    );
     return newItem;
   };
 
@@ -1268,27 +1320,51 @@ export function AppProvider({ children }) {
     setEquipment(prev => prev.filter(e => e.id !== id));
     if (isSupabaseConfigured) {
       await supabase.from('equipment').delete().eq('id', id);
-    } else {
-      supabase.from('equipment').delete().eq('id', id);
     }
     showToast('Equipment listing removed.', 'info');
   };
 
-  const updateEquipmentStatus = async (id, newStatus) => {
+  const updateEquipmentStatus = async (id, newStatus, rejectionReason = null, checklist = {}) => {
     if (!currentUser?.isAdmin && !userRoles.includes('MASTER_ADMIN')) {
       showToast('Unauthorized: Master Admin privileges required.', 'error');
-      return;
+      return false;
     }
-    setEquipment(prev =>
-      prev.map(e => e.id === id ? { ...e, status: newStatus } : e)
-    );
+
+    const norm = newStatus.toUpperCase();
+    if (norm === 'REJECTED' && (!rejectionReason || !rejectionReason.trim())) {
+      showToast('Please provide a rejection reason.', 'error');
+      return false;
+    }
+
     if (isSupabaseConfigured) {
-      await supabase.from('equipment').update({ status: newStatus.toUpperCase() }).eq('id', id);
+      const { error } = await supabase.rpc('admin_review_equipment', {
+        p_equipment_id: id,
+        p_new_status: norm,
+        p_rejection_reason: rejectionReason ? rejectionReason.trim() : null,
+        p_checklist: checklist || {}
+      });
+      if (error) {
+        showToast(error.message || 'Failed to review equipment listing.', 'error');
+        return false;
+      }
+      await refreshMarketplaceData();
     } else {
-      supabase.from('equipment').update({ status: newStatus }).eq('id', id);
+      setEquipment(prev =>
+        prev.map(e => e.id === id ? {
+          ...e,
+          status: norm === 'APPROVED' || norm === 'ACTIVE' ? 'Approved' : norm === 'REJECTED' ? 'Rejected' : newStatus,
+          rejection_reason: norm === 'REJECTED' ? rejectionReason : null
+        } : e)
+      );
     }
-    await recordAuditLog(`EQUIPMENT_${newStatus.toUpperCase()}`, null, id, 'equipment', { newStatus });
-    showToast(`Equipment status updated to ${newStatus}`, 'info');
+
+    showToast(
+      norm === 'APPROVED' || norm === 'ACTIVE'
+        ? 'Equipment listing approved and published!'
+        : `Equipment listing marked as ${norm}.`,
+      'success'
+    );
+    return true;
   };
 
   // Technician Onboarding & Moderation
@@ -1728,25 +1804,102 @@ export function AppProvider({ children }) {
     showToast(`Dispute ${status.toLowerCase()}.`, 'success');
   };
 
-  const updateEquipmentItem = async (id, updates) => {
+  const updateEquipmentItem = async (id, updates, onUploadProgress = null) => {
     const target = equipment.find(e => e.id === id);
-    if (!target) return;
-    const isOwnerOrAdmin = target.owner?.id === currentUser?.id || currentUser?.isAdmin;
+    if (!target) return null;
+    const isOwnerOrAdmin = target.owner?.id === currentUser?.id || target.ownerId === currentUser?.id || currentUser?.isAdmin;
     if (!isOwnerOrAdmin) {
       showToast('Unauthorized: You can only edit your own listings.', 'error');
-      return;
+      return null;
     }
-    setEquipment(prev => prev.map(e => e.id === id ? { ...e, ...updates } : e));
+
+    let nextImages = Array.isArray(updates.existingImagePaths) ? [...updates.existingImagePaths] : (target.images || []);
+    if (Array.isArray(updates.fileObjects) && updates.fileObjects.length > 0) {
+      try {
+        const total = updates.fileObjects.length;
+        for (let i = 0; i < total; i += 1) {
+          const path = await uploadEquipmentImage(updates.fileObjects[i], currentUser.id);
+          nextImages.push(path);
+          if (typeof onUploadProgress === 'function') {
+            onUploadProgress(Math.round(((i + 1) / total) * 100));
+          }
+        }
+      } catch (err) {
+        showToast(err.message || 'Image upload failed.', 'error');
+        return null;
+      }
+    }
+
+    const isMaterialEdit = Boolean(
+      updates.resubmit ||
+      (updates.title && updates.title !== target.title) ||
+      (updates.description !== undefined && updates.description !== target.description) ||
+      (updates.category && updates.category !== target.category) ||
+      (updates.condition && updates.condition !== target.condition) ||
+      (updates.dailyRate !== undefined && Number(updates.dailyRate) !== Number(target.dailyRate)) ||
+      (updates.fileObjects && updates.fileObjects.length > 0)
+    );
+
+    const dbPayload = {
+      name: updates.title ?? target.title,
+      category: updates.category ?? target.category,
+      brand: updates.brand ?? target.brand ?? '',
+      model: updates.model ?? target.model ?? '',
+      description: updates.description ?? target.description ?? '',
+      condition: updates.condition ?? target.condition ?? 'Good',
+      purchase_year: updates.purchaseYear !== undefined ? (updates.purchaseYear ? Number(updates.purchaseYear) : null) : target.purchase_year,
+      serial_number: updates.serialNumber !== undefined ? (updates.serialNumber || null) : target.serial_number,
+      price_per_day: Number(updates.dailyRate ?? target.dailyRate),
+      price_per_week: updates.weeklyRate !== undefined ? (updates.weeklyRate ? Number(updates.weeklyRate) : null) : target.price_per_week,
+      security_deposit: Number(updates.securityDeposit ?? target.securityDeposit ?? 0),
+      min_rental_days: Number(updates.minRentalDays ?? target.min_rental_days ?? 1),
+      max_rental_days: Number(updates.maxRentalDays ?? target.max_rental_days ?? 30),
+      location: updates.location ?? target.location,
+      city: updates.city ?? target.city,
+      images: nextImages,
+      is_available: isMaterialEdit ? false : (updates.isAvailable ?? target.isAvailable),
+      updated_at: new Date().toISOString()
+    };
+
+    if (updates.status) {
+      dbPayload.status = updates.status.toUpperCase();
+    } else if (isMaterialEdit && !currentUser?.isAdmin) {
+      dbPayload.status = 'PENDING';
+    }
+
     if (isSupabaseConfigured) {
-      await supabase.from('equipment').update({
-        price_per_day: updates.dailyRate ?? target.dailyRate,
-        security_deposit: updates.securityDeposit ?? target.securityDeposit,
-        is_available: updates.isAvailable ?? target.isAvailable,
-        name: updates.title ?? target.title,
-        updated_at: new Date().toISOString()
-      }).eq('id', id);
+      const { error } = await supabase.from('equipment').update(dbPayload).eq('id', id);
+      if (error) {
+        showToast(error.message || 'Failed to update listing.', 'error');
+        return null;
+      }
+
+      if (updates.fileObjects?.length > 0 || updates.existingImagePaths) {
+        await supabase.from('equipment_images').delete().eq('equipment_id', id);
+        if (nextImages.length > 0) {
+          await supabase.from('equipment_images').insert(
+            nextImages.map((path, idx) => ({
+              equipment_id: id,
+              image_url: path,
+              storage_path: path,
+              display_order: idx,
+              is_primary: idx === 0
+            }))
+          );
+        }
+      }
+      await refreshMarketplaceData();
+    } else {
+      setEquipment(prev => prev.map(e => e.id === id ? { ...e, ...updates, images: nextImages, image: nextImages[0] || e.image } : e));
     }
-    showToast('Listing updated.', 'success');
+
+    showToast(
+      isMaterialEdit && !currentUser?.isAdmin
+        ? 'Listing updated and resubmitted for administrator review.'
+        : 'Listing updated.',
+      'success'
+    );
+    return true;
   };
 
   const addTechnicianService = async (serviceData) => {

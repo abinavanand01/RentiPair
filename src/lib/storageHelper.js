@@ -92,7 +92,8 @@ function fileToDataUrl(file) {
 
 /**
  * Uploads an equipment photo to Supabase Storage
- * Bucket: 'equipment-images' (Public)
+ * Bucket: 'equipment-images' (Private; accessed via authorized signed URLs)
+ * Returns the storage path (`userId/timestamp_filename`)
  */
 export async function uploadEquipmentImage(file, userId) {
   const validation = validateImageFile(file, 5);
@@ -104,32 +105,70 @@ export async function uploadEquipmentImage(file, userId) {
   const filePath = `${userId}/${Date.now()}_${sanitizedName}`;
 
   if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase.storage
-        .from('equipment-images')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: true
-        });
+    const { data, error } = await supabase.storage
+      .from('equipment-images')
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: true
+      });
 
-      if (error) {
-        console.error('Supabase storage upload error:', error);
-        // If bucket is missing or RLS error, fall back to data URL for smooth UX
-        return await fileToDataUrl(file);
-      }
-
-      const { data: urlData } = supabase.storage
-        .from('equipment-images')
-        .getPublicUrl(data.path);
-
-      return urlData?.publicUrl || filePath;
-    } catch (err) {
-      console.warn('Storage upload failed, falling back to data URL:', err);
-      return await fileToDataUrl(file);
+    if (error) {
+      throw new Error(error.message || 'Failed to upload image to Supabase Storage.');
     }
+
+    return data.path;
   }
 
   return await fileToDataUrl(file);
+}
+
+const signedEquipmentUrlCache = new Map();
+
+/**
+ * Resolves an equipment image storage path (or legacy URL) to a signed URL.
+ */
+export async function getSignedEquipmentImageUrl(pathOrUrl, expiresSeconds = 600) {
+  if (!pathOrUrl) return null;
+  if (
+    pathOrUrl.startsWith('data:') ||
+    pathOrUrl.startsWith('blob:') ||
+    pathOrUrl.startsWith('/')
+  ) {
+    return pathOrUrl;
+  }
+
+  let storagePath = pathOrUrl;
+  if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
+    const marker = '/equipment-images/';
+    const idx = pathOrUrl.indexOf(marker);
+    if (idx === -1) {
+      return pathOrUrl;
+    }
+    storagePath = decodeURIComponent(pathOrUrl.slice(idx + marker.length).split('?')[0]);
+  }
+
+  if (!isSupabaseConfigured) return null;
+
+  const cached = signedEquipmentUrlCache.get(storagePath);
+  if (cached && cached.expiresAt > Date.now() + 15000) {
+    return cached.url;
+  }
+
+  try {
+    const { data, error } = await supabase.storage
+      .from('equipment-images')
+      .createSignedUrl(storagePath, expiresSeconds);
+
+    if (error || !data?.signedUrl) return null;
+
+    signedEquipmentUrlCache.set(storagePath, {
+      url: data.signedUrl,
+      expiresAt: Date.now() + expiresSeconds * 1000
+    });
+    return data.signedUrl;
+  } catch {
+    return null;
+  }
 }
 
 /**

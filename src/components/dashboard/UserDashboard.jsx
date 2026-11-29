@@ -1,7 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import EquipmentImage from '../common/EquipmentImage';
+import KanbanBoard from '../common/KanbanBoard';
 import {
+  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
   LayoutDashboard,
   Box,
   Layers,
@@ -91,6 +95,8 @@ export default function UserDashboard() {
   } = useApp();
 
   const [activeTab, setActiveTab] = useState(pageParams?.tab || 'overview');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [userSearchQuery, setUserSearchQuery] = useState('');
   const [inDashboardChatMessage, setInDashboardChatMessage] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const [notifFilter, setNotifFilter] = useState('all'); // 'all' or 'unread'
@@ -218,15 +224,15 @@ export default function UserDashboard() {
   }
 
   return (
-    <div style={{ background: '#F7F7F7', minHeight: 'calc(100vh - 76px)', padding: '28px 0 80px', position: 'relative' }}>
+    <div style={{ background: '#F0F7F5', minHeight: 'calc(100vh - 76px)', padding: '28px 0 80px', position: 'relative' }}>
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
 
         {/* TOP PROFILE GREETING BANNER */}
         <div style={{
-          background: 'linear-gradient(135deg, #F7F7F7 0%, #FFFFFF 60%, #FFFFFF 100%)',
+          background: '#FFFFFF',
           borderRadius: '20px',
-          padding: '24px 28px',
-          color: '#FFFFFF',
+          padding: '22px 26px',
+          color: '#1E293B',
           marginBottom: '24px',
           display: 'flex',
           flexWrap: 'wrap',
@@ -376,51 +382,65 @@ export default function UserDashboard() {
         {/* LAYOUT GRID: SIDEBAR TABS + CONTENT AREA */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '240px 1fr',
+          gridTemplateColumns: sidebarCollapsed ? '72px 1fr' : '240px 1fr',
           gap: '20px',
-          alignItems: 'start'
+          alignItems: 'start',
+          transition: 'grid-template-columns 0.2s ease'
         }} className="dashboard-grid">
 
           {/* Navigation Sidebar */}
           <div style={{
             background: '#FFFFFF',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
             border: '1px solid #E2E8F0',
             borderRadius: '16px',
             padding: '10px',
-            boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)'
+            boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.06)'
           }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              {navItems.map(item => (
+            <div style={{ display: 'flex', justifyContent: sidebarCollapsed ? 'center' : 'space-between', alignItems: 'center', padding: '4px 6px 10px', borderBottom: '1px solid #F1F5F9', marginBottom: '8px' }}>
+              {!sidebarCollapsed && <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', letterSpacing: '0.06em' }}>WORKSPACE</span>}
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(c => !c)}
+                title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                style={{ width: '28px', height: '28px', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#FFFFFF', color: '#475569', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                {sidebarCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              {navItems.map(item => {
+                const isActive = activeTab === item.id;
+                return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
+                  title={item.label}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 14px',
+                    justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+                    padding: sidebarCollapsed ? '10px' : '9px 12px',
                     borderRadius: '10px',
                     fontSize: '13.5px',
-                    fontWeight: activeTab === item.id ? 700 : 500,
-                    background: activeTab === item.id ? 'rgba(17, 17, 17, 0.15)' : 'transparent',
-                    color: activeTab === item.id ? '#111111' : '#94A3B8',
-                    border: activeTab === item.id ? '1px solid rgba(17, 17, 17, 0.3)' : '1px solid transparent',
+                    fontWeight: isActive ? 700 : 500,
+                    background: isActive ? '#EFF6FF' : 'transparent',
+                    color: isActive ? '#2563EB' : '#475569',
+                    border: isActive ? '1px solid #BFDBFE' : '1px solid transparent',
                     textAlign: 'left',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <item.icon size={16} color={activeTab === item.id ? '#111111' : '#64748B'} />
-                    <span>{item.label}</span>
+                    <item.icon size={16} color={isActive ? '#2563EB' : '#64748B'} />
+                    {!sidebarCollapsed && <span>{item.label}</span>}
                   </div>
-                  {item.count !== undefined && item.count > 0 && (
+                  {!sidebarCollapsed && item.count !== undefined && item.count > 0 && (
                     <span style={{
                       fontSize: '11px',
-                      background: activeTab === item.id ? '#111111' : '#E2E8F0',
-                      color: activeTab === item.id ? '#FFFFFF' : '#94A3B8',
+                      background: isActive ? '#2563EB' : '#F1F5F9',
+                      color: isActive ? '#FFFFFF' : '#475569',
                       padding: '1px 7px',
                       borderRadius: '999px',
                       fontWeight: 700
@@ -429,7 +449,7 @@ export default function UserDashboard() {
                     </span>
                   )}
                 </button>
-              ))}
+              );})}
             </div>
           </div>
 
@@ -444,14 +464,65 @@ export default function UserDashboard() {
           {/* Tab Content Panes */}
           <div style={{
             background: '#FFFFFF',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
             border: '1px solid #E2E8F0',
             borderRadius: '18px',
-            padding: '28px',
-            boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.08)',
-            minHeight: '480px'
+            padding: '24px',
+            boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.06)',
+            minHeight: '480px',
+            minWidth: 0
           }}>
+
+            {/* Floating Horizontal Tabs + Search */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
+              paddingBottom: '16px',
+              marginBottom: '20px',
+              borderBottom: '1px solid #F1F5F9'
+            }}>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {[
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'rentals', label: 'My Rentals' },
+                  ...(isApprovedSeller ? [{ id: 'seller', label: 'Seller Dashboard' }] : []),
+                  ...(isApprovedTechnician ? [{ id: 'technician', label: 'Technician Dashboard' }] : []),
+                  { id: 'repairs', label: 'Repair Requests' },
+                  { id: 'wishlist', label: 'Wishlist' },
+                  { id: 'messages', label: 'Messages' }
+                ].map(t => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setActiveTab(t.id)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '999px',
+                      fontSize: '12.5px',
+                      fontWeight: activeTab === t.id ? 700 : 500,
+                      background: activeTab === t.id ? '#EFF6FF' : '#F8FAFC',
+                      color: activeTab === t.id ? '#2563EB' : '#475569',
+                      border: activeTab === t.id ? '1px solid #BFDBFE' : '1px solid #E2E8F0'
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <div style={{ position: 'relative', minWidth: '210px' }}>
+                <Search size={14} color="#64748B" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+                <input
+                  type="text"
+                  className="form-input"
+                  value={userSearchQuery}
+                  onChange={e => setUserSearchQuery(e.target.value)}
+                  placeholder="Search rentals, items, repairs..."
+                  style={{ paddingLeft: '30px', height: '34px', fontSize: '12.5px' }}
+                />
+              </div>
+            </div>
 
             {/* TAB: OVERVIEW */}
             {activeTab === 'overview' && (
@@ -494,6 +565,114 @@ export default function UserDashboard() {
                       {userRoles.join(' • ')}
                     </div>
                   </div>
+                </div>
+
+                {/* User Activity Kanban Board (Requested -> Confirmed -> Ongoing -> Completed) */}
+                <div style={{ marginBottom: '24px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                    <h4 style={{ fontSize: '15.5px', fontWeight: 700, color: '#1E293B', margin: 0 }}>
+                      My Rentals &amp; Repairs Board
+                    </h4>
+                    <button type="button" onClick={() => navigateTo('rent')} className="btn btn-outline btn-sm">
+                      Explore Equipment
+                    </button>
+                  </div>
+                  {(() => {
+                    const q = userSearchQuery.trim().toLowerCase();
+                    const filteredRentals = userRentals.filter(r => !q || (r.equipmentTitle || r.equipment?.name || '').toLowerCase().includes(q));
+                    const filteredRepairs = userRepairs.filter(r => !q || (r.deviceModel || r.device_model || '').toLowerCase().includes(q));
+
+                    const mapRentalCol = (st) => {
+                      const s = (st || 'PENDING').toUpperCase();
+                      if (s === 'CONFIRMED') return 'CONFIRMED';
+                      if (['ACTIVE', 'RETURN_PENDING'].includes(s)) return 'ONGOING';
+                      if (['COMPLETED', 'CANCELLED', 'REJECTED'].includes(s)) return 'COMPLETED';
+                      return 'REQUESTED';
+                    };
+                    const mapRepairCol = (st) => {
+                      const s = (st || 'PENDING').toUpperCase();
+                      if (['ACCEPTED', 'TECHNICIAN_ASSIGNED'].includes(s)) return 'CONFIRMED';
+                      if (s === 'IN_PROGRESS') return 'ONGOING';
+                      if (['COMPLETED', 'CANCELLED', 'REJECTED'].includes(s)) return 'COMPLETED';
+                      return 'REQUESTED';
+                    };
+
+                    const toUserCard = (item, kind) => {
+                      if (kind === 'RENTAL') {
+                        return {
+                          key: `rent-${item.id}`,
+                          badge: 'Rental',
+                          badgeBg: '#EFF6FF',
+                          badgeColor: '#1D4ED8',
+                          metaRight: item.status,
+                          title: item.equipmentTitle || item.equipment?.name || 'Equipment Rental',
+                          subtitle: `${item.startDate || item.start_date || ''} → ${item.endDate || item.end_date || ''}`,
+                          footerLeft: `₹${Number(item.rentalFee || item.rental_price || 0).toLocaleString('en-IN')}`,
+                          actions: (
+                            <button type="button" onClick={() => setActiveTab('rentals')} className="btn btn-outline btn-sm" style={{ height: '28px', padding: '0 9px', fontSize: '11.5px' }}>
+                              View
+                            </button>
+                          )
+                        };
+                      }
+                      return {
+                        key: `rep-${item.id}`,
+                        badge: 'Repair',
+                        badgeBg: '#FFF7ED',
+                        badgeColor: '#9A3412',
+                        metaRight: item.status,
+                        title: `${item.deviceType || item.device_type || 'Device'} • ${item.deviceModel || item.device_model || ''}`,
+                        subtitle: item.problemDescription || item.problem_description || item.issueSummary || '',
+                        footerLeft: item.createdAt || 'Recent',
+                        actions: (
+                          <button type="button" onClick={() => setActiveTab('repairs')} className="btn btn-outline btn-sm" style={{ height: '28px', padding: '0 9px', fontSize: '11.5px' }}>
+                            Track
+                          </button>
+                        )
+                      };
+                    };
+
+                    const allCards = [
+                      ...filteredRentals.map(r => ({ col: mapRentalCol(r.status), card: toUserCard(r, 'RENTAL') })),
+                      ...filteredRepairs.map(r => ({ col: mapRepairCol(r.status), card: toUserCard(r, 'REPAIR') }))
+                    ];
+
+                    return (
+                      <KanbanBoard
+                        columns={[
+                          {
+                            id: 'REQUESTED',
+                            title: 'Requested',
+                            tone: 'pink',
+                            emptyText: 'No pending rental or repair requests',
+                            emptyAction: { label: 'Explore Equipment', onClick: () => navigateTo('rent') },
+                            items: allCards.filter(x => x.col === 'REQUESTED').map(x => x.card)
+                          },
+                          {
+                            id: 'CONFIRMED',
+                            title: 'Confirmed',
+                            tone: 'peach',
+                            emptyText: 'No confirmed bookings yet',
+                            items: allCards.filter(x => x.col === 'CONFIRMED').map(x => x.card)
+                          },
+                          {
+                            id: 'ONGOING',
+                            title: 'Ongoing',
+                            tone: 'cyan',
+                            emptyText: 'No active rentals or repairs in progress',
+                            items: allCards.filter(x => x.col === 'ONGOING').map(x => x.card)
+                          },
+                          {
+                            id: 'COMPLETED',
+                            title: 'Completed',
+                            tone: 'lavender',
+                            emptyText: 'No completed history yet',
+                            items: allCards.filter(x => x.col === 'COMPLETED').map(x => x.card)
+                          }
+                        ]}
+                      />
+                    );
+                  })()}
                 </div>
 
                 {/* Application Status Cards */}
@@ -737,29 +916,108 @@ export default function UserDashboard() {
                 </div>
 
                 {/* Real Seller Stats */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '14px', marginBottom: '24px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px', marginBottom: '24px' }}>
                   <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
-                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>My Listings</div>
+                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Total Listings</div>
                     <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>{userEquipment.length}</div>
                   </div>
-                  <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
-                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Rental Requests</div>
-                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
-                      {sellerRentals.filter(r => r.status === 'PENDING' || r.status === 'Pending').length}
+                  <div style={{ background: '#FFFBEB', padding: '16px', borderRadius: '14px', border: '1px solid #FDE68A' }}>
+                    <div style={{ fontSize: '12px', color: '#92400E', fontWeight: 600 }}>Pending Approvals</div>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#B45309', marginTop: '4px' }}>
+                      {userEquipment.filter(e => ['Pending', 'PENDING'].includes(e.status)).length}
+                    </div>
+                  </div>
+                  <div style={{ background: '#ECFDF5', padding: '16px', borderRadius: '14px', border: '1px solid #A7F3D0' }}>
+                    <div style={{ fontSize: '12px', color: '#065F46', fontWeight: 600 }}>Approved Listings</div>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#047857', marginTop: '4px' }}>
+                      {userEquipment.filter(e => ['Approved', 'APPROVED', 'ACTIVE'].includes(e.status)).length}
+                    </div>
+                  </div>
+                  <div style={{ background: '#FEF2F2', padding: '16px', borderRadius: '14px', border: '1px solid #FECACA' }}>
+                    <div style={{ fontSize: '12px', color: '#991B1B', fontWeight: 600 }}>Rejected Listings</div>
+                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#B91C1C', marginTop: '4px' }}>
+                      {userEquipment.filter(e => ['Rejected', 'REJECTED'].includes(e.status)).length}
                     </div>
                   </div>
                   <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
                     <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Active Rentals</div>
                     <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
-                      {sellerRentals.filter(r => r.status === 'ACTIVE' || r.status === 'Active').length}
+                      {sellerRentals.filter(r => ['ACTIVE', 'Active', 'CONFIRMED'].includes(r.status)).length}
                     </div>
                   </div>
-                  <div style={{ background: '#F7F7F7', padding: '16px', borderRadius: '14px', border: '1px solid #E5E5E5' }}>
-                    <div style={{ fontSize: '12px', color: '#525252', fontWeight: 600 }}>Total Earnings</div>
-                    <div style={{ fontSize: '26px', fontWeight: 800, color: '#111111', marginTop: '4px' }}>
-                      ₹{sellerRentals.filter(r => r.status === 'COMPLETED' || r.status === 'Completed').reduce((sum, r) => sum + Number(r.rental_price || r.totalAmount || 0), 0).toLocaleString('en-IN')}
-                    </div>
-                  </div>
+                </div>
+
+                {/* Seller Listings Kanban Board (Draft -> Pending Approval -> Active -> Rejected) */}
+                <div style={{ marginBottom: '24px' }}>
+                  <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#1E293B', marginBottom: '12px' }}>
+                    Listing Moderation Pipeline
+                  </h4>
+                  <KanbanBoard
+                    columns={[
+                      {
+                        id: 'DRAFT',
+                        title: 'Draft',
+                        tone: 'pink',
+                        emptyText: 'No draft listings',
+                        emptyAction: { label: '+ List Equipment', onClick: () => openModal('listEquipment') },
+                        items: userEquipment.filter(e => (e.status || '').toUpperCase() === 'DRAFT').map(item => ({
+                          key: `s-draft-${item.id}`,
+                          badge: 'Draft',
+                          metaRight: `₹${item.dailyRate}/day`,
+                          media: <div style={{ width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}><EquipmentImage item={item} /></div>,
+                          title: item.title,
+                          subtitle: item.category,
+                          actions: <button type="button" onClick={() => openModal('listEquipment', item)} className="btn btn-outline btn-sm" style={{ height: '28px', fontSize: '11.5px' }}>Edit</button>
+                        }))
+                      },
+                      {
+                        id: 'PENDING',
+                        title: 'Pending Approval',
+                        tone: 'peach',
+                        emptyText: 'No listings awaiting admin review',
+                        items: userEquipment.filter(e => ['PENDING', 'Pending'].includes(e.status)).map(item => ({
+                          key: `s-pend-${item.id}`,
+                          badge: 'Pending Review',
+                          metaRight: `${(item.images || []).length} photos`,
+                          media: <div style={{ width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}><EquipmentImage item={item} /></div>,
+                          title: item.title,
+                          subtitle: `ID: ${String(item.id).slice(0, 8)} • Waiting for admin review`,
+                          footerLeft: item.submitted_at ? new Date(item.submitted_at).toLocaleDateString('en-IN') : 'Submitted',
+                          actions: <button type="button" onClick={() => openModal('details', item)} className="btn btn-outline btn-sm" style={{ height: '28px', fontSize: '11.5px' }}>View</button>
+                        }))
+                      },
+                      {
+                        id: 'ACTIVE',
+                        title: 'Active',
+                        tone: 'cyan',
+                        emptyText: 'No approved active listings yet',
+                        items: userEquipment.filter(e => ['APPROVED', 'Approved', 'ACTIVE'].includes(e.status)).map(item => ({
+                          key: `s-act-${item.id}`,
+                          badge: item.isAvailable ? 'Available' : 'Rented / Paused',
+                          metaRight: `₹${item.dailyRate}/day`,
+                          media: <div style={{ width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}><EquipmentImage item={item} /></div>,
+                          title: item.title,
+                          subtitle: `${item.category} • ${item.city || 'India'}`,
+                          actions: <button type="button" onClick={() => openModal('listEquipment', item)} className="btn btn-outline btn-sm" style={{ height: '28px', fontSize: '11.5px' }}>Edit</button>
+                        }))
+                      },
+                      {
+                        id: 'REJECTED',
+                        title: 'Rejected',
+                        tone: 'lavender',
+                        emptyText: 'No rejected listings',
+                        items: userEquipment.filter(e => ['REJECTED', 'Rejected', 'INACTIVE'].includes(e.status)).map(item => ({
+                          key: `s-rej-${item.id}`,
+                          badge: (item.status || '').toUpperCase(),
+                          metaRight: `₹${item.dailyRate}/day`,
+                          media: <div style={{ width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}><EquipmentImage item={item} /></div>,
+                          title: item.title,
+                          subtitle: item.rejection_reason || 'Needs update before resubmission',
+                          actions: <button type="button" onClick={() => openModal('listEquipment', item)} className="btn btn-primary btn-sm" style={{ height: '28px', fontSize: '11.5px', background: '#2563EB' }}>Edit &amp; Resubmit</button>
+                        }))
+                      }
+                    ]}
+                  />
                 </div>
 
                 {/* Incoming Rental Requests */}
@@ -808,20 +1066,76 @@ export default function UserDashboard() {
                     You haven&apos;t listed any equipment yet. Click &ldquo;+ Add New Equipment&rdquo; above to publish your first listing.
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' }}>
-                    {userEquipment.map(item => (
-                      <div key={item.id} className="card" style={{ padding: '14px' }}>
-                        <div style={{ fontWeight: 700, fontSize: '14.5px', color: '#111111', marginBottom: '4px' }}>{item.title}</div>
-                        <div style={{ fontSize: '12.5px', color: '#525252', marginBottom: '10px' }}>
-                          ₹{item.dailyRate}/day • Deposit ₹{item.securityDeposit || 0} • <strong>{item.status}</strong>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: '14px' }}>
+                    {userEquipment.map(item => {
+                      const st = (item.status || 'Pending').toUpperCase();
+                      const isPending = st === 'PENDING';
+                      const isApproved = st === 'APPROVED' || st === 'ACTIVE';
+                      const isRejected = st === 'REJECTED';
+                      const isInactive = st === 'INACTIVE';
+
+                      const statusBanner = isPending
+                        ? { label: 'PENDING', text: 'Waiting for administrator review.', bg: '#FFFBEB', color: '#B45309', border: '#FDE68A' }
+                        : isRejected
+                          ? { label: 'REJECTED', text: "Review the administrator's feedback and update your listing.", bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' }
+                          : isInactive
+                            ? { label: 'INACTIVE', text: 'Listing is currently deactivated.', bg: '#F1F5F9', color: '#475569', border: '#E2E8F0' }
+                            : item.isAvailable
+                              ? { label: 'ACTIVE', text: 'Your equipment is available for rental.', bg: '#ECFDF5', color: '#047857', border: '#A7F3D0' }
+                              : { label: 'APPROVED', text: 'Your listing has been approved.', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+
+                      return (
+                      <div key={item.id} className="card" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                          <div style={{ width: '64px', height: '64px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, border: '1px solid #E2E8F0' }}>
+                            <EquipmentImage item={item} />
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, fontSize: '14.5px', color: '#111827' }}>{item.title}</div>
+                            <div style={{ fontSize: '12px', color: '#475569' }}>
+                              {item.category} • ₹{item.dailyRate}/day • Deposit ₹{item.securityDeposit || 0}
+                            </div>
+                          </div>
                         </div>
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+
+                        <div style={{
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          background: statusBanner.bg,
+                          border: `1px solid ${statusBanner.border}`,
+                          color: statusBanner.color,
+                          fontSize: '12px'
+                        }}>
+                          <strong>{statusBanner.label}:</strong> {statusBanner.text}
+                        </div>
+
+                        {isRejected && item.rejection_reason && (
+                          <div style={{ padding: '8px 10px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B', fontSize: '12px' }}>
+                            <strong>Rejection Reason:</strong> {item.rejection_reason}
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto' }}>
                           <button
-                            onClick={() => updateEquipmentItem(item.id, { isAvailable: !item.isAvailable })}
+                            onClick={() => openModal('details', item)}
                             className="btn btn-outline btn-sm"
                           >
-                            {item.isAvailable ? 'Mark Unavailable' : 'Mark Available'}
+                            View
                           </button>
+                          <button
+                            onClick={() => openModal('listEquipment', item)}
+                            className="btn btn-outline btn-sm"
+                          >
+                            {isRejected ? 'Edit & Resubmit' : 'Edit'}
+                          </button>
+                          {isApproved && (
+                            <button
+                              onClick={() => updateEquipmentItem(item.id, { status: 'INACTIVE', isAvailable: false })}
+                              className="btn btn-outline btn-sm"
+                            >
+                              Deactivate
+                            </button>
+                          )}
                           <button
                             onClick={() => deleteEquipment(item.id)}
                             className="btn btn-ghost btn-sm"
@@ -831,7 +1145,8 @@ export default function UserDashboard() {
                           </button>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1429,6 +1744,79 @@ export default function UserDashboard() {
                             {myServices.length}
                           </div>
                         </div>
+                      </div>
+
+                      {/* Technician Kanban Board (New Requests -> Accepted -> In Progress -> Completed) */}
+                      <div style={{ marginBottom: '24px' }}>
+                        <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#1E293B', marginBottom: '12px' }}>
+                          Repair Service Pipeline
+                        </h4>
+                        <KanbanBoard
+                          columns={[
+                            {
+                              id: 'NEW',
+                              title: 'New Requests',
+                              tone: 'pink',
+                              emptyText: 'No new repair requests',
+                              items: techJobs.filter(j => ['PENDING', 'REQUESTED', 'Finding Technician'].includes(j.status)).map(job => ({
+                                key: `t-new-${job.id}`,
+                                badge: 'New Request',
+                                metaRight: job.location || 'Chennai',
+                                title: `${job.deviceType || job.device_type || 'Device'} • ${job.deviceModel || job.device_model || ''}`,
+                                subtitle: job.problemDescription || job.problem_description || '',
+                                footerLeft: job.createdAt || 'Recent',
+                                actions: (
+                                  <>
+                                    <button type="button" onClick={() => updateRepairStatus(job.id, 'ACCEPTED')} className="btn btn-primary btn-sm" style={{ height: '28px', fontSize: '11.5px', background: '#2563EB' }}>Accept</button>
+                                    <button type="button" onClick={() => updateRepairStatus(job.id, 'REJECTED')} className="btn btn-outline btn-sm" style={{ height: '28px', fontSize: '11.5px' }}>Reject</button>
+                                  </>
+                                )
+                              }))
+                            },
+                            {
+                              id: 'ACCEPTED',
+                              title: 'Accepted',
+                              tone: 'peach',
+                              emptyText: 'No accepted jobs waiting to start',
+                              items: techJobs.filter(j => ['ACCEPTED', 'Technician Assigned', 'TECHNICIAN_ASSIGNED'].includes(j.status)).map(job => ({
+                                key: `t-acc-${job.id}`,
+                                badge: 'Accepted',
+                                metaRight: job.location || 'Chennai',
+                                title: `${job.deviceType || job.device_type || 'Device'} • ${job.deviceModel || job.device_model || ''}`,
+                                subtitle: job.problemDescription || job.problem_description || '',
+                                actions: <button type="button" onClick={() => updateRepairStatus(job.id, 'IN_PROGRESS')} className="btn btn-primary btn-sm" style={{ height: '28px', fontSize: '11.5px', background: '#0D9488' }}>Start Repair</button>
+                              }))
+                            },
+                            {
+                              id: 'IN_PROGRESS',
+                              title: 'In Progress',
+                              tone: 'cyan',
+                              emptyText: 'No repairs currently in progress',
+                              items: techJobs.filter(j => ['IN_PROGRESS', 'In Progress'].includes(j.status)).map(job => ({
+                                key: `t-prog-${job.id}`,
+                                badge: 'In Progress',
+                                metaRight: job.location || 'Chennai',
+                                title: `${job.deviceType || job.device_type || 'Device'} • ${job.deviceModel || job.device_model || ''}`,
+                                subtitle: job.problemDescription || job.problem_description || '',
+                                actions: <button type="button" onClick={() => updateRepairStatus(job.id, 'COMPLETED')} className="btn btn-primary btn-sm" style={{ height: '28px', fontSize: '11.5px', background: '#2563EB' }}>Mark Completed</button>
+                              }))
+                            },
+                            {
+                              id: 'COMPLETED',
+                              title: 'Completed',
+                              tone: 'lavender',
+                              emptyText: 'No completed jobs yet',
+                              items: completedTechJobs.map(job => ({
+                                key: `t-done-${job.id}`,
+                                badge: 'Completed',
+                                metaRight: job.location || 'Chennai',
+                                title: `${job.deviceType || job.device_type || 'Device'} • ${job.deviceModel || job.device_model || ''}`,
+                                subtitle: job.problemDescription || job.problem_description || '',
+                                footerLeft: job.createdAt || 'Completed'
+                              }))
+                            }
+                          ]}
+                        />
                       </div>
 
                       {/* Repair Requests Queue */}

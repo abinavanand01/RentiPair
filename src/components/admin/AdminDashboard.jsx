@@ -2,6 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
 import { RENTAL_CATEGORIES, REPAIR_SERVICES } from '../../data/mockData';
 import { getSignedVerificationDocUrl } from '../../lib/storageHelper';
+import AdminEquipmentReviewModal from './AdminEquipmentReviewModal';
+import EquipmentImage from '../common/EquipmentImage';
+import KanbanBoard from '../common/KanbanBoard';
 import {
   LayoutDashboard,
   Users,
@@ -183,6 +186,7 @@ export default function AdminDashboard() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [appTypeTab, setAppTypeTab] = useState('ALL'); // 'ALL' | 'SELLER' | 'TECHNICIAN'
+  const [kanbanMode, setKanbanMode] = useState('ALL'); // 'ALL' | 'APPLICATIONS' | 'EQUIPMENT'
 
   // Table Search, Filter, Sort, Pagination & Confirm Dialog State
   const [searchQuery, setSearchQuery] = useState('');
@@ -194,6 +198,7 @@ export default function AdminDashboard() {
   const [reviewNotes, setReviewNotes] = useState({});
   const [confirmDialog, setConfirmDialog] = useState(null); // { title, message, onConfirm, danger }
   const [detailModal, setDetailModal] = useState(null); // { title, rows }
+  const [reviewingEquipment, setReviewingEquipment] = useState(null);
   const [announcementForm, setAnnouncementForm] = useState({ title: '', message: '' });
 
   useEffect(() => {
@@ -304,6 +309,7 @@ export default function AdminDashboard() {
     {
       label: 'MARKETPLACE',
       items: [
+        { id: 'pending_equipment', label: 'Pending Approvals', icon: ShieldAlert, badge: pendingEquipmentCount },
         { id: 'equipment', label: 'Equipment Listings', icon: Box, badge: equipment.length },
         { id: 'categories', label: 'Categories', icon: Tags },
         { id: 'rentals', label: 'Rental Management', icon: Layers, badge: rentals.length },
@@ -338,12 +344,13 @@ export default function AdminDashboard() {
   ];
 
   const pageMeta = {
-    overview: { title: 'Dashboard Overview', subtitle: 'Real-time marketplace, repair, and moderation summary from Supabase.' },
+    overview: { title: 'RentiPair Administration', subtitle: 'Monitor marketplace activity and manage platform operations.' },
     users: { title: 'Users', subtitle: 'View registered accounts, inspect profiles, and manage account status.' },
     all_apps: { title: 'Applications Center', subtitle: 'Review all Seller and Technician verification applications in one place.' },
     seller_apps: { title: 'Seller Applications', subtitle: 'Review ownership documents and approve or reject seller onboarding requests.' },
     tech_apps: { title: 'Technician Applications', subtitle: 'Verify technician credentials, experience, and identity documents.' },
     roles_permissions: { title: 'Roles & Permissions', subtitle: 'Manage administrator access, seller permissions, and technician capabilities across RentiPair.' },
+    pending_equipment: { title: 'Pending Equipment Approvals', subtitle: 'Inspect seller-uploaded product photographs and approve or reject listings before publishing.' },
     equipment: { title: 'Equipment Listings', subtitle: 'Approve, reject, or remove equipment listings across the marketplace.' },
     categories: { title: 'Categories', subtitle: 'Monitor active equipment categories and listing distribution.' },
     rentals: { title: 'Rental Management', subtitle: 'Track active, pending, and completed equipment rental orders.' },
@@ -360,12 +367,13 @@ export default function AdminDashboard() {
     settings: { title: 'Platform Settings', subtitle: 'Configure marketplace commission, approval rules, and maintenance mode.' }
   }[activeSection] || { title: 'Admin Panel', subtitle: '' };
 
-  const bgCanvas = softContrast ? '#F1F5F9' : '#F8FAFC';
+  const bgCanvas = softContrast ? '#E8F3F0' : '#F0F7F5';
   const cardBg = '#FFFFFF';
   const borderCol = '#E2E8F0';
-  const textPrimary = '#111827';
+  const textPrimary = '#1E293B';
   const textMuted = '#64748B';
   const accentBlue = '#2563EB';
+  const accentTeal = '#0D9488';
 
   const getInitials = (name) => {
     if (!name) return 'A';
@@ -933,26 +941,71 @@ export default function AdminDashboard() {
             </div>
           </div>
 
+          {/* Floating Horizontal Navigation Tabs */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            flexWrap: 'wrap',
+            background: '#FFFFFF',
+            border: `1px solid ${borderCol}`,
+            borderRadius: '14px',
+            padding: '6px',
+            marginBottom: '22px',
+            boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)'
+          }}>
+            {[
+              { id: 'overview', label: 'Overview' },
+              { id: 'users', label: 'Users' },
+              { id: 'pending_equipment', label: 'Equipment' },
+              { id: 'rentals', label: 'Rentals' },
+              { id: 'all_apps', label: 'Applications' },
+              { id: 'repairs', label: 'Repair Services' },
+              { id: 'analytics', label: 'Reports' }
+            ].map(tab => {
+              const isTabActive = activeSection === tab.id ||
+                (tab.id === 'pending_equipment' && activeSection === 'equipment') ||
+                (tab.id === 'all_apps' && (activeSection === 'seller_apps' || activeSection === 'tech_apps'));
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => selectSection(tab.id)}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '10px',
+                    fontSize: '13px',
+                    fontWeight: isTabActive ? 700 : 500,
+                    background: isTabActive ? '#EFF6FF' : 'transparent',
+                    color: isTabActive ? accentBlue : textMuted,
+                    border: isTabActive ? '1px solid #BFDBFE' : '1px solid transparent',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
           {/* ── 1. OVERVIEW ─────────────────────────────────────────── */}
           {activeSection === 'overview' && (
             <>
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))',
-                gap: '14px',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
+                gap: '12px',
                 marginBottom: '24px'
               }}>
                 {[
-                  { label: 'Total Users', value: usersList.length, target: 'users' },
-                  { label: 'Active Sellers', value: approvedSellersCount, target: 'seller_apps' },
-                  { label: 'Verified Technicians', value: verifiedTechsCount, target: 'technicians' },
-                  { label: 'Pending Seller Apps', value: pendingSellerApps.length, target: 'seller_apps' },
-                  { label: 'Pending Technician Apps', value: pendingTechApps.length, target: 'tech_apps' },
-                  { label: 'Active Equipment', value: activeEquipmentCount, target: 'equipment' },
-                  { label: 'Pending Listings', value: pendingEquipmentCount, target: 'equipment' },
-                  { label: 'Active Rentals', value: activeRentalsCount, target: 'rentals' },
-                  { label: 'Open Repair Requests', value: openRepairsCount, target: 'repairs' },
-                  { label: 'Pending Disputes', value: pendingDisputesCount, target: 'disputes' }
+                  { label: 'Total Users', value: usersList.length, target: 'users', accent: accentBlue },
+                  { label: 'Active Sellers', value: approvedSellersCount, target: 'seller_apps', accent: accentTeal },
+                  { label: 'Verified Technicians', value: verifiedTechsCount, target: 'technicians', accent: '#0891B2' },
+                  { label: 'Pending Applications', value: pendingSellerApps.length + pendingTechApps.length, target: 'all_apps', accent: '#DB2777' },
+                  { label: 'Equipment Listings', value: equipment.length, target: 'equipment', accent: '#EA580C' },
+                  { label: 'Pending Approvals', value: pendingEquipmentCount, target: 'pending_equipment', accent: '#DC2626' },
+                  { label: 'Active Rentals', value: activeRentalsCount, target: 'rentals', accent: '#7C3AED' },
+                  { label: 'Open Repair Requests', value: openRepairsCount, target: 'repairs', accent: '#334155' }
                 ].map(card => (
                   <div
                     key={card.label}
@@ -960,16 +1013,192 @@ export default function AdminDashboard() {
                     style={{
                       background: cardBg,
                       border: `1px solid ${borderCol}`,
-                      borderRadius: '10px',
-                      padding: '16px 18px',
-                      boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
-                      cursor: 'pointer'
+                      borderRadius: '14px',
+                      padding: '15px 16px',
+                      boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between'
                     }}
                   >
-                    <div style={{ fontSize: '12.5px', color: textMuted, fontWeight: 500 }}>{card.label}</div>
-                    <div style={{ fontSize: '26px', fontWeight: 700, color: textPrimary, marginTop: '6px' }}>{card.value}</div>
+                    <div style={{ fontSize: '12px', color: textMuted, fontWeight: 600 }}>{card.label}</div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '8px' }}>
+                      <span style={{ fontSize: '24px', fontWeight: 800, color: textPrimary }}>{card.value}</span>
+                      <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: card.accent }} />
+                    </div>
                   </div>
                 ))}
+              </div>
+
+              {/* SaaS Pastel Moderation Kanban Board */}
+              <div style={{
+                background: cardBg,
+                border: `1px solid ${borderCol}`,
+                borderRadius: '18px',
+                padding: '18px',
+                marginBottom: '24px',
+                boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                  marginBottom: '16px'
+                }}>
+                  <div>
+                    <h2 style={{ fontSize: '16px', fontWeight: 700, color: textPrimary, margin: 0 }}>
+                      Moderation &amp; Verification Board
+                    </h2>
+                    <p style={{ fontSize: '12.5px', color: textMuted, margin: '2px 0 0' }}>
+                      Live applications and equipment listings across approval stages.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {[
+                      { id: 'ALL', label: 'All Moderation' },
+                      { id: 'APPLICATIONS', label: 'Applications' },
+                      { id: 'EQUIPMENT', label: 'Equipment Approvals' }
+                    ].map(m => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setKanbanMode(m.id)}
+                        className={kanbanMode === m.id ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
+                        style={kanbanMode === m.id ? { background: accentBlue, color: '#FFFFFF' } : {}}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {(() => {
+                  const appItems = [
+                    ...sellerApplications.map(a => ({ ...a, _kind: 'SELLER_APP' })),
+                    ...technicianApplications.map(a => ({ ...a, _kind: 'TECH_APP' }))
+                  ];
+                  const eqItems = equipment.map(e => ({ ...e, _kind: 'EQUIPMENT' }));
+                  const combined = kanbanMode === 'APPLICATIONS'
+                    ? appItems
+                    : kanbanMode === 'EQUIPMENT'
+                      ? eqItems
+                      : [...appItems, ...eqItems];
+
+                  const toCard = (item) => {
+                    if (item._kind === 'EQUIPMENT') {
+                      const imgCount = Array.isArray(item.images) ? item.images.length : (item.image ? 1 : 0);
+                      return {
+                        key: `eq-${item.id}`,
+                        badge: 'Equipment',
+                        badgeBg: '#EFF6FF',
+                        badgeColor: '#1D4ED8',
+                        metaRight: `₹${item.dailyRate || 0}/day`,
+                        media: (
+                          <div style={{ width: '44px', height: '44px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, border: '1px solid #E2E8F0' }}>
+                            <EquipmentImage item={item} />
+                          </div>
+                        ),
+                        title: item.title,
+                        subtitle: `${item.owner?.name || 'Seller'} • ${imgCount} photo${imgCount === 1 ? '' : 's'}`,
+                        footerLeft: item.submitted_at ? new Date(item.submitted_at).toLocaleDateString('en-IN') : 'Recent',
+                        actions: (
+                          <button
+                            type="button"
+                            onClick={() => setReviewingEquipment(item)}
+                            className="btn btn-primary btn-sm"
+                            style={{ background: accentBlue, color: '#FFFFFF', height: '30px', padding: '0 10px', fontSize: '12px' }}
+                          >
+                            Review
+                          </button>
+                        )
+                      };
+                    }
+                    const isSellerApp = item._kind === 'SELLER_APP';
+                    return {
+                      key: `${item._kind}-${item.id}`,
+                      badge: isSellerApp ? 'Seller App' : 'Tech App',
+                      badgeBg: isSellerApp ? '#F0FDFA' : '#F5F3FF',
+                      badgeColor: isSellerApp ? '#0F766E' : '#5B21B6',
+                      metaRight: String(item.id).slice(0, 8),
+                      media: (
+                        <div style={{
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '50%',
+                          background: '#EFF6FF',
+                          color: accentBlue,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 700,
+                          fontSize: '12px',
+                          flexShrink: 0
+                        }}>
+                          {getInitials(item.full_name)}
+                        </div>
+                      ),
+                      title: item.full_name,
+                      subtitle: `${isSellerApp ? item.seller_type : item.professional_title} • ${item.city}`,
+                      footerLeft: item.created_at ? new Date(item.created_at).toLocaleDateString('en-IN') : 'Recent',
+                      actions: (
+                        <button
+                          type="button"
+                          onClick={() => selectSection(isSellerApp ? 'seller_apps' : 'tech_apps')}
+                          className="btn btn-outline btn-sm"
+                          style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
+                        >
+                          View Details
+                        </button>
+                      )
+                    };
+                  };
+
+                  const getColKey = (item) => {
+                    const st = (item._kind === 'EQUIPMENT' ? item.status : item.application_status || 'PENDING').toUpperCase();
+                    if (['UNDER_REVIEW', 'MORE_INFO_REQUIRED'].includes(st)) return 'IN_REVIEW';
+                    if (['APPROVED', 'ACTIVE'].includes(st)) return 'APPROVED';
+                    if (['REJECTED', 'SUSPENDED'].includes(st)) return 'REJECTED';
+                    return 'PENDING';
+                  };
+
+                  return (
+                    <KanbanBoard
+                      columns={[
+                        {
+                          id: 'PENDING',
+                          title: 'Pending Applications',
+                          tone: 'pink',
+                          emptyText: 'No pending items awaiting review',
+                          items: combined.filter(i => getColKey(i) === 'PENDING').slice(0, 8).map(toCard)
+                        },
+                        {
+                          id: 'IN_REVIEW',
+                          title: 'In Review',
+                          tone: 'peach',
+                          emptyText: 'No items currently under review',
+                          items: combined.filter(i => getColKey(i) === 'IN_REVIEW').slice(0, 8).map(toCard)
+                        },
+                        {
+                          id: 'APPROVED',
+                          title: 'Approved',
+                          tone: 'cyan',
+                          emptyText: 'No approved items yet',
+                          items: combined.filter(i => getColKey(i) === 'APPROVED').slice(0, 8).map(toCard)
+                        },
+                        {
+                          id: 'REJECTED',
+                          title: 'Rejected',
+                          tone: 'lavender',
+                          emptyText: 'No rejected items',
+                          items: combined.filter(i => getColKey(i) === 'REJECTED').slice(0, 8).map(toCard)
+                        }
+                      ]}
+                    />
+                  );
+                })()}
               </div>
 
               {/* Recent Activity Grids */}
@@ -1352,14 +1581,22 @@ export default function AdminDashboard() {
             );
           })()}
 
-          {/* ── 5. EQUIPMENT LISTINGS ───────────────────────────────── */}
-          {activeSection === 'equipment' && (() => {
+          {/* ── 5. EQUIPMENT LISTINGS & PENDING APPROVALS ──────────── */}
+          {(activeSection === 'pending_equipment' || activeSection === 'equipment') && (() => {
+            const isPendingOnly = activeSection === 'pending_equipment';
             const filtered = equipment
               .filter(item => {
                 const q = searchQuery.trim().toLowerCase();
-                const matchQ = !q || (item.title || '').toLowerCase().includes(q) || (item.category || '').toLowerCase().includes(q) || (item.city || '').toLowerCase().includes(q);
+                const matchQ = !q ||
+                  (item.title || '').toLowerCase().includes(q) ||
+                  (item.owner?.name || '').toLowerCase().includes(q) ||
+                  String(item.id || '').toLowerCase().includes(q) ||
+                  (item.category || '').toLowerCase().includes(q) ||
+                  (item.city || '').toLowerCase().includes(q);
                 const st = (item.status || '').toUpperCase();
-                const matchSt = statusFilter === 'ALL' || st === statusFilter;
+                const matchSt = isPendingOnly
+                  ? st === 'PENDING'
+                  : (statusFilter === 'ALL' || st === statusFilter);
                 return matchQ && matchSt;
               })
               .sort((a, b) => sortAsc ? (a.dailyRate || 0) - (b.dailyRate || 0) : (b.dailyRate || 0) - (a.dailyRate || 0));
@@ -1367,49 +1604,70 @@ export default function AdminDashboard() {
 
             return (
               <div style={{ background: cardBg, border: `1px solid ${borderCol}`, borderRadius: '10px', overflow: 'hidden' }}>
-                {renderToolbar('Search equipment by title, category, city...', [
-                  { value: 'ALL', label: 'All Status' },
-                  { value: 'APPROVED', label: 'Approved' },
-                  { value: 'PENDING', label: 'Pending' },
-                  { value: 'REJECTED', label: 'Rejected' }
-                ])}
+                {renderToolbar(
+                  'Search by product name, seller name, listing ID, category...',
+                  isPendingOnly
+                    ? [{ value: 'PENDING', label: 'Pending Only' }]
+                    : [
+                        { value: 'ALL', label: 'All Listings' },
+                        { value: 'PENDING', label: 'Pending' },
+                        { value: 'APPROVED', label: 'Approved' },
+                        { value: 'REJECTED', label: 'Rejected' }
+                      ]
+                )}
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13.5px', textAlign: 'left' }}>
                     <thead>
                       <tr style={{ background: '#F8FAFC', borderBottom: `1px solid ${borderCol}`, color: textMuted, fontSize: '12px' }}>
-                        <th style={{ padding: '11px 16px' }}>Equipment</th>
+                        <th style={{ padding: '11px 16px' }}>Equipment &amp; ID</th>
+                        <th style={{ padding: '11px 16px' }}>Seller &amp; Location</th>
                         <th style={{ padding: '11px 16px' }}>Category</th>
-                        <th style={{ padding: '11px 16px' }}>Rate</th>
+                        <th style={{ padding: '11px 16px' }}>Rate / Deposit</th>
+                        <th style={{ padding: '11px 16px' }}>Submitted</th>
                         <th style={{ padding: '11px 16px' }}>Status</th>
                         <th style={{ padding: '11px 16px', textAlign: 'right' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {slice.length === 0 ? (
-                        <tr><td colSpan={5} style={{ padding: '28px', textAlign: 'center', color: textMuted }}>No equipment listings found.</td></tr>
+                        <tr><td colSpan={7} style={{ padding: '28px', textAlign: 'center', color: textMuted }}>No equipment listings found.</td></tr>
                       ) : slice.map(item => (
                         <tr key={item.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
                           <td style={{ padding: '12px 16px' }}>
-                            <div style={{ fontWeight: 600, color: textPrimary }}>{item.title}</div>
-                            <div style={{ fontSize: '12px', color: textMuted }}>{item.city || 'India'}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div style={{ width: '44px', height: '44px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0, border: `1px solid ${borderCol}` }}>
+                                <EquipmentImage item={item} />
+                              </div>
+                              <div>
+                                <div style={{ fontWeight: 600, color: textPrimary }}>{item.title}</div>
+                                <div style={{ fontSize: '11.5px', color: textMuted }}>
+                                  {[item.brand, item.model].filter(Boolean).join(' ') || 'Listing'} • {String(item.id).slice(0, 8)}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td style={{ padding: '12px 16px' }}>
+                            <div style={{ fontWeight: 500, color: textPrimary }}>{item.owner?.name || 'Verified Seller'}</div>
+                            <div style={{ fontSize: '12px', color: textMuted }}>{item.location || item.city || 'India'}</div>
                           </td>
                           <td style={{ padding: '12px 16px', color: textMuted }}>{item.category}</td>
-                          <td style={{ padding: '12px 16px', fontWeight: 600 }}>₹{item.dailyRate}/day</td>
+                          <td style={{ padding: '12px 16px' }}>
+                            <div style={{ fontWeight: 600 }}>₹{item.dailyRate}/day</div>
+                            <div style={{ fontSize: '11.5px', color: textMuted }}>Deposit ₹{item.securityDeposit || 0}</div>
+                          </td>
+                          <td style={{ padding: '12px 16px', fontSize: '12px', color: textMuted }}>
+                            {item.submitted_at ? new Date(item.submitted_at).toLocaleDateString('en-IN') : 'Recent'}
+                          </td>
                           <td style={{ padding: '12px 16px' }}><StatusBadge status={item.status} /></td>
                           <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                            <button type="button" onClick={() => openModal('details', item)} className="btn btn-outline btn-sm" style={{ marginRight: '6px' }}>
-                              <Eye size={13} /> View
+                            <button
+                              type="button"
+                              onClick={() => setReviewingEquipment(item)}
+                              className="btn btn-primary btn-sm"
+                              style={{ background: accentBlue, marginRight: '6px' }}
+                            >
+                              <Eye size={13} /> Review Listing
                             </button>
-                            {item.status !== 'Approved' && item.status !== 'APPROVED' && (
-                              <button type="button" onClick={() => updateEquipmentStatus(item.id, 'Approved')} className="btn btn-primary btn-sm" style={{ background: accentBlue, marginRight: '6px' }}>
-                                Approve
-                              </button>
-                            )}
-                            {item.status !== 'Rejected' && item.status !== 'REJECTED' && (
-                              <button type="button" onClick={() => updateEquipmentStatus(item.id, 'Rejected')} className="btn btn-outline btn-sm" style={{ marginRight: '6px' }}>
-                                Reject
-                              </button>
-                            )}
                             <button
                               type="button"
                               onClick={() => setConfirmDialog({
@@ -1729,7 +1987,7 @@ export default function AdminDashboard() {
                       }}
                       className="btn btn-outline btn-sm"
                     >
-                      View Record →
+                      {n.type === 'equipment_moderation' ? 'Review Listing →' : 'View Record →'}
                     </button>
                   )}
                 </div>
@@ -1894,6 +2152,15 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
+      )}
+
+      {reviewingEquipment && (
+        <AdminEquipmentReviewModal
+          item={reviewingEquipment}
+          onClose={() => setReviewingEquipment(null)}
+          onApprove={(id, checklist) => updateEquipmentStatus(id, 'APPROVED', null, checklist)}
+          onReject={(id, reason, checklist) => updateEquipmentStatus(id, 'REJECTED', reason, checklist)}
+        />
       )}
 
       <style>{`

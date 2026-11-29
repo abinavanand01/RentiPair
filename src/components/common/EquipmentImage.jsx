@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { getEquipmentImageUrl, getFallbackForError, CLEAN_EQUIPMENT_PLACEHOLDER_SVG } from '../../utils/imageFallbacks';
+import { getSignedEquipmentImageUrl } from '../../lib/storageHelper';
+
+function needsSignedUrl(value) {
+  if (!value || typeof value !== 'string') return false;
+  if (value.startsWith('data:') || value.startsWith('blob:') || value.startsWith('/')) return false;
+  if (value.includes('/equipment-images/')) return true;
+  return !value.startsWith('http://') && !value.startsWith('https://');
+}
 
 /**
- * Reusable EquipmentImage component with multi-stage fallback & zero broken images guarantee
+ * Reusable EquipmentImage component with private signed-URL resolution & multi-stage fallback
  */
 export default function EquipmentImage({
   item,
@@ -17,28 +25,39 @@ export default function EquipmentImage({
 }) {
   const effectiveCategory = category || item?.category || '';
   const effectiveTitle = title || item?.title || item?.name || '';
-  const initialSrc = src || (item ? getEquipmentImageUrl(item) : CLEAN_EQUIPMENT_PLACEHOLDER_SVG);
+  const rawSrc = src || (item ? getEquipmentImageUrl(item) : CLEAN_EQUIPMENT_PLACEHOLDER_SVG);
 
-  const [currentSrc, setCurrentSrc] = useState(initialSrc);
+  const [currentSrc, setCurrentSrc] = useState(() =>
+    needsSignedUrl(rawSrc) ? CLEAN_EQUIPMENT_PLACEHOLDER_SVG : rawSrc
+  );
   const [hasErrorOnce, setHasErrorOnce] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Sync if prop changes
   useEffect(() => {
-    const newSrc = src || (item ? getEquipmentImageUrl(item) : CLEAN_EQUIPMENT_PLACEHOLDER_SVG);
-    setCurrentSrc(newSrc);
+    let active = true;
     setHasErrorOnce(false);
     setIsLoaded(false);
-  }, [src, item]);
+
+    if (needsSignedUrl(rawSrc)) {
+      getSignedEquipmentImageUrl(rawSrc).then(signed => {
+        if (!active) return;
+        setCurrentSrc(signed || getFallbackForError(rawSrc, effectiveCategory, effectiveTitle));
+      });
+    } else {
+      setCurrentSrc(rawSrc);
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [rawSrc, effectiveCategory, effectiveTitle]);
 
   const handleError = () => {
     if (!hasErrorOnce) {
-      // First fallback: model or category image
       setHasErrorOnce(true);
       const fallback = getFallbackForError(currentSrc, effectiveCategory, effectiveTitle);
       setCurrentSrc(fallback);
     } else {
-      // Final fallback: verified clean SVG placeholder
       setCurrentSrc(CLEAN_EQUIPMENT_PLACEHOLDER_SVG);
     }
   };

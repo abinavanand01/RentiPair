@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { RENTAL_CATEGORIES } from '../../data/mockData';
 import EquipmentImage from '../common/EquipmentImage';
@@ -17,16 +17,41 @@ import {
   Image as ImageIcon,
   Trash2,
   AlertCircle,
-  Loader2
+  Loader2,
+  RefreshCw
 } from 'lucide-react';
 
+function getPhotoGuidance(category) {
+  if ((category || '').toLowerCase().includes('camera')) {
+    return [
+      '1. Front view showing the camera body and lens',
+      '2. Back view showing the LCD screen and controls',
+      '3. Side view & lens mount / ports',
+      '4. Close-up of lens glass or sensor area',
+      '5. Included accessories (batteries, charger, strap, bag)'
+    ];
+  }
+  return [
+    '1. Front view of the equipment',
+    '2. Back view',
+    '3. Side view',
+    '4. Close-up of important features or condition details',
+    '5. Accessories included (cables, case, manuals), if applicable'
+  ];
+}
+
 export default function ListEquipmentModal() {
-  const { modalState, closeModal, listEquipment, currentUser, navigateTo } = useApp();
+  const { modalState, closeModal, listEquipment, updateEquipmentItem, currentUser, navigateTo } = useApp();
+  const editingItem = modalState.listEquipment?.data || null;
+  const isEditMode = Boolean(editingItem?.id);
+
   const [step, setStep] = useState(1); // 1: Basic Info, 2: Specs & Photos, 3: Pricing & Rules, 4: Preview & Submit, 5: Done
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [fileObjects, setFileObjects] = useState([]);
+  const [existingImagePaths, setExistingImagePaths] = useState([]);
   const fileInputRef = useRef(null);
 
   // Form Fields - starts completely clean and empty
@@ -35,10 +60,15 @@ export default function ListEquipmentModal() {
     category: 'Cameras',
     brand: '',
     model: '',
+    purchaseYear: '',
+    serialNumber: '',
     description: '',
     condition: 'Like New',
     dailyRate: '',
+    weeklyRate: '',
     securityDeposit: '',
+    minRentalDays: '1',
+    maxRentalDays: '30',
     pickupLocation: '',
     city: currentUser?.city || 'Chennai',
     deliveryAvailable: true,
@@ -52,6 +82,49 @@ export default function ListEquipmentModal() {
     studentDiscountEnabled: true,
     studentDiscountPercent: 10
   });
+
+  useEffect(() => {
+    if (!modalState.listEquipment?.open) return;
+    setStep(1);
+    setErrorMsg('');
+    setFieldErrors({});
+    setUploadProgress(0);
+    setFileObjects([]);
+
+    if (editingItem?.id) {
+      const imgs = Array.isArray(editingItem.images) ? editingItem.images : [];
+      setExistingImagePaths(imgs);
+      setFormData({
+        title: editingItem.title || editingItem.name || '',
+        category: editingItem.category || 'Cameras',
+        brand: editingItem.brand || '',
+        model: editingItem.model || '',
+        purchaseYear: editingItem.purchase_year ? String(editingItem.purchase_year) : '',
+        serialNumber: editingItem.serial_number || '',
+        description: editingItem.description || '',
+        condition: editingItem.condition || 'Like New',
+        dailyRate: editingItem.dailyRate ? String(editingItem.dailyRate) : '',
+        weeklyRate: editingItem.price_per_week ? String(editingItem.price_per_week) : '',
+        securityDeposit: editingItem.securityDeposit !== undefined ? String(editingItem.securityDeposit) : '',
+        minRentalDays: editingItem.min_rental_days ? String(editingItem.min_rental_days) : '1',
+        maxRentalDays: editingItem.max_rental_days ? String(editingItem.max_rental_days) : '30',
+        pickupLocation: editingItem.location || '',
+        city: editingItem.city || currentUser?.city || 'Chennai',
+        deliveryAvailable: editingItem.delivery_available ?? editingItem.deliveryAvailable ?? true,
+        pickupAvailable: editingItem.pickup_available ?? editingItem.pickupAvailable ?? true,
+        specs: '',
+        rentalRules: '',
+        images: imgs,
+        rentToBuyEnabled: Boolean(editingItem.rent_to_buy_enabled),
+        purchasePrice: editingItem.purchase_price ? String(editingItem.purchase_price) : '',
+        rentToBuyTerms: editingItem.rent_to_buy_terms || '70% of all rental payments are credited toward final outright buyout price.',
+        studentDiscountEnabled: editingItem.student_discount_enabled ?? true,
+        studentDiscountPercent: editingItem.student_discount_percent || 10
+      });
+    } else {
+      setExistingImagePaths([]);
+    }
+  }, [modalState.listEquipment?.open, editingItem, currentUser?.city]);
 
   if (!modalState.listEquipment?.open) return null;
 
@@ -106,11 +179,17 @@ export default function ListEquipmentModal() {
   };
 
   const handleRemoveImage = (indexToRemove) => {
+    const existingCount = existingImagePaths.length;
+    if (indexToRemove < existingCount) {
+      setExistingImagePaths(prev => prev.filter((_, idx) => idx !== indexToRemove));
+    } else {
+      const fileIdx = indexToRemove - existingCount;
+      setFileObjects(prev => prev.filter((_, idx) => idx !== fileIdx));
+    }
     setFormData(prev => ({
       ...prev,
       images: prev.images.filter((_, idx) => idx !== indexToRemove)
     }));
-    setFileObjects(prev => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const validateStep1 = () => {
@@ -197,18 +276,24 @@ export default function ListEquipmentModal() {
       : [];
 
     setIsSubmitting(true);
+    setUploadProgress(5);
     setErrorMsg('');
 
     try {
-      const result = await listEquipment({
+      const payload = {
         title: formData.title,
         category: formData.category,
         brand: formData.brand,
         model: formData.model,
+        purchaseYear: formData.purchaseYear || null,
+        serialNumber: formData.serialNumber || null,
         description: formData.description,
         condition: formData.condition,
         dailyRate: Number(formData.dailyRate),
+        weeklyRate: formData.weeklyRate ? Number(formData.weeklyRate) : null,
         securityDeposit: Number(formData.securityDeposit || 0),
+        minRentalDays: Number(formData.minRentalDays || 1),
+        maxRentalDays: Number(formData.maxRentalDays || 30),
         location: formData.pickupLocation,
         city: formData.city,
         deliveryAvailable: formData.deliveryAvailable,
@@ -217,13 +302,19 @@ export default function ListEquipmentModal() {
         rentalRules: parsedRules,
         image: formData.images[0],
         images: formData.images,
-        fileObjects: fileObjects,
+        existingImagePaths,
+        fileObjects,
+        resubmit: isEditMode,
         rent_to_buy_enabled: formData.rentToBuyEnabled,
         purchase_price: formData.rentToBuyEnabled ? Number(formData.purchasePrice || 0) : null,
         rent_to_buy_terms: formData.rentToBuyEnabled ? formData.rentToBuyTerms : null,
         student_discount_enabled: formData.studentDiscountEnabled,
         student_discount_percent: formData.studentDiscountEnabled ? Number(formData.studentDiscountPercent || 10) : 0
-      });
+      };
+
+      const result = isEditMode
+        ? await updateEquipmentItem(editingItem.id, payload, setUploadProgress)
+        : await listEquipment(payload, setUploadProgress);
 
       setIsSubmitting(false);
 
@@ -234,7 +325,7 @@ export default function ListEquipmentModal() {
       }
     } catch (err) {
       setIsSubmitting(false);
-      setErrorMsg(err.message || 'Error publishing listing. Please try again.');
+      setErrorMsg(err.message || 'Error submitting listing. Please try again.');
     }
   };
 
@@ -378,6 +469,34 @@ export default function ListEquipmentModal() {
               </div>
             </div>
 
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="form-group">
+                <label className="form-label">Purchase Year (Optional)</label>
+                <input
+                  type="number"
+                  name="purchaseYear"
+                  className="form-input"
+                  value={formData.purchaseYear}
+                  onChange={handleChange}
+                  placeholder="e.g. 2023"
+                  min="2000"
+                  max="2030"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Serial Number (Optional, Admin Verification Only)</label>
+                <input
+                  type="text"
+                  name="serialNumber"
+                  className="form-input"
+                  value={formData.serialNumber}
+                  onChange={handleChange}
+                  placeholder="e.g. CN2024XXXX"
+                />
+              </div>
+            </div>
+
             <div className="form-group">
               <label className="form-label">Description</label>
               <textarea
@@ -407,6 +526,23 @@ export default function ListEquipmentModal() {
         {/* STEP 2: Photos, Specs & Condition */}
         {step === 2 && (
           <div>
+            <div style={{
+              background: '#EFF6FF',
+              border: '1px solid #BFDBFE',
+              borderRadius: '10px',
+              padding: '12px 14px',
+              marginBottom: '14px'
+            }}>
+              <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#1D4ED8', marginBottom: '6px' }}>
+                Recommended Photos for {formData.category}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '4px 12px', fontSize: '12px', color: '#334155' }}>
+                {getPhotoGuidance(formData.category).map(line => (
+                  <div key={line}>{line}</div>
+                ))}
+              </div>
+            </div>
+
             <div style={{
               background: '#F7F7F7',
               border: '2px dashed #E2E8F0',
@@ -522,14 +658,14 @@ export default function ListEquipmentModal() {
             ) : (
               <div style={{
                 padding: '10px 14px',
-                background: 'rgba(245, 158, 11, 0.12)',
-                border: '1px solid rgba(245, 158, 11, 0.3)',
+                background: '#FEF3C7',
+                border: '1px solid #FDE68A',
                 borderRadius: '8px',
                 fontSize: '12.5px',
-                color: '#FCD34D',
+                color: '#92400E',
                 marginBottom: '16px'
               }}>
-                ⚠️ Please upload at least one photo of your equipment to proceed.
+                Please upload at least one clear photograph of your equipment to proceed.
               </div>
             )}
 
@@ -621,6 +757,43 @@ export default function ListEquipmentModal() {
                     {fieldErrors.securityDeposit}
                   </span>
                 )}
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '4px' }}>
+              <div className="form-group">
+                <label className="form-label">Weekly Rate (₹, Optional)</label>
+                <input
+                  type="number"
+                  name="weeklyRate"
+                  className="form-input"
+                  value={formData.weeklyRate}
+                  onChange={handleChange}
+                  placeholder="e.g. 3000"
+                  min="0"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Min Rental Days</label>
+                <input
+                  type="number"
+                  name="minRentalDays"
+                  className="form-input"
+                  value={formData.minRentalDays}
+                  onChange={handleChange}
+                  min="1"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Max Rental Days</label>
+                <input
+                  type="number"
+                  name="maxRentalDays"
+                  className="form-input"
+                  value={formData.maxRentalDays}
+                  onChange={handleChange}
+                  min="1"
+                />
               </div>
             </div>
 
@@ -835,6 +1008,18 @@ export default function ListEquipmentModal() {
               </div>
             </div>
 
+            {isSubmitting && uploadProgress > 0 && (
+              <div style={{ marginBottom: '14px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#475569', marginBottom: '4px' }}>
+                  <span>Uploading photographs &amp; saving listing...</span>
+                  <span>{uploadProgress}%</span>
+                </div>
+                <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                  <div style={{ width: `${uploadProgress}%`, height: '100%', background: '#2563EB', transition: 'width 0.2s ease' }} />
+                </div>
+              </div>
+            )}
+
             <div style={{ display: 'flex', gap: '10px' }}>
               <button
                 type="button"
@@ -849,18 +1034,18 @@ export default function ListEquipmentModal() {
                 type="button"
                 onClick={handleSubmit}
                 className="btn btn-primary"
-                style={{ flex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                style={{ flex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: '#2563EB', color: '#FFFFFF' }}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    <span>Publishing to Supabase...</span>
+                    <span>Submitting for Review...</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle size={16} />
-                    <span>Publish Listing</span>
+                    <span>{isEditMode ? 'Update & Resubmit for Review' : 'Submit for Approval'}</span>
                   </>
                 )}
               </button>
@@ -875,23 +1060,24 @@ export default function ListEquipmentModal() {
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'rgba(16, 185, 129, 0.15)',
+              background: '#EFF6FF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              border: '2px solid #171717',
-              boxShadow: '0 0 25px rgba(16, 185, 129, 0.35)'
+              border: '2px solid #2563EB'
             }}>
-              <CheckCircle size={32} color="#171717" />
+              <Clock size={32} color="#2563EB" />
             </div>
 
-            <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#111827', marginBottom: '8px' }}>
-              Equipment Listed Successfully!
+            <h3 style={{ fontSize: '21px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
+              {currentUser?.isAdmin ? 'Equipment Listed Successfully!' : 'Submitted for Administrator Review'}
             </h3>
 
-            <p style={{ fontSize: '14px', color: '#94A3B8', maxWidth: '480px', margin: '0 auto 24px', lineHeight: 1.5 }}>
-              Your item <strong>"{formData.title}"</strong> is now live in the RentiPair marketplace with your uploaded photos.
+            <p style={{ fontSize: '14px', color: '#475569', maxWidth: '480px', margin: '0 auto 24px', lineHeight: 1.6 }}>
+              {currentUser?.isAdmin
+                ? `Your item "${formData.title}" is now live in the RentiPair marketplace.`
+                : 'Your equipment listing has been submitted successfully. Our team will review your product and images before publishing it on RentiPair.'}
             </p>
 
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
