@@ -299,26 +299,21 @@ export async function uploadSellerVerificationDoc(file, userId) {
   const filePath = `${userId}/${Date.now()}_${sanitizedName}`;
 
   if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase.storage
-        .from('seller-verifications')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: true
-        });
+    const { data, error } = await supabase.storage
+      .from('seller-verifications')
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: true
+      });
 
-      if (error) {
-        console.error('Seller verification doc storage error:', error);
-        return `private_doc://${filePath}`;
-      }
-
-      return data.path;
-    } catch {
-      return `private_doc://${filePath}`;
+    if (error) {
+      throw new Error(error.message || 'Failed to upload verification document to private storage.');
     }
+
+    return data.path;
   }
 
-  return `local_secure_doc://${filePath}`;
+  throw new Error('Supabase Storage is not configured. Cannot upload private verification document.');
 }
 
 /**

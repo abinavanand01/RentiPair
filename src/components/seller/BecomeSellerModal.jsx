@@ -24,6 +24,7 @@ export default function BecomeSellerModal() {
   } = useApp();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [ownershipDocFile, setOwnershipDocFile] = useState(null);
@@ -70,10 +71,19 @@ export default function BecomeSellerModal() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMsg('');
 
     if (!formData.fullName.trim() || !formData.phone.trim() || !formData.email.trim() || !formData.address.trim() || !formData.city.trim() || !formData.state.trim() || !formData.pinCode.trim()) {
       setErrorMsg('Please complete all required Personal Information fields in Section A.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setErrorMsg('Please enter a valid email address in Section A.');
+      return;
+    }
+    if (formData.phone.replace(/\D/g, '').length < 7) {
+      setErrorMsg('Please enter a valid phone number in Section A.');
       return;
     }
     if (formData.equipmentCategories.length === 0 || !formData.description.trim()) {
@@ -90,14 +100,20 @@ export default function BecomeSellerModal() {
     }
 
     setIsSubmitting(true);
+    setUploadProgress(15);
     const res = await submitSellerApplication({
       ...formData,
-      ownershipDocFile
+      ownershipDocFile,
+      existingDocPath: mySellerApplication?.ownership_document_path || '',
+      onProgress: setUploadProgress
     });
     setIsSubmitting(false);
 
-    if (res) {
+    if (res?.success) {
       setSubmitted(true);
+    } else if (res?.error) {
+      setErrorMsg(res.error);
+      setUploadProgress(0);
     }
   };
 
@@ -149,14 +165,14 @@ export default function BecomeSellerModal() {
         </div>
 
         {/* Already Submitted / Success State */}
-        {(submitted || (mySellerApplication && mySellerApplication.application_status !== 'REJECTED' && mySellerApplication.application_status !== 'MORE_INFO_REQUIRED')) ? (
+        {(submitted || (mySellerApplication && !['REJECTED', 'MORE_INFO_REQUIRED', 'NEEDS_INFORMATION'].includes(mySellerApplication.application_status))) ? (
           <div style={{ textAlign: 'center', padding: '28px 12px' }}>
             <div style={{
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: '#F4F4F5',
-              color: '#111111',
+              background: '#EFF6FF',
+              color: '#2563EB',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -164,13 +180,13 @@ export default function BecomeSellerModal() {
             }}>
               <CheckCircle2 size={28} />
             </div>
-            <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#111111', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#111827', marginBottom: '8px' }}>
               Seller Application {mySellerApplication?.application_status || 'PENDING'}
             </h3>
-            <p style={{ fontSize: '14px', color: '#525252', maxWidth: '460px', margin: '0 auto 22px', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '14px', color: '#475569', maxWidth: '480px', margin: '0 auto 22px', lineHeight: 1.6 }}>
               {mySellerApplication?.application_status === 'APPROVED'
                 ? 'Your seller account is approved! You can now list equipment and manage bookings from your Seller Dashboard.'
-                : 'Your application has been saved and is awaiting Master Admin verification. Seller permissions will unlock automatically once approved.'}
+                : 'Your seller application has been submitted successfully. Our administration team will review your application and notify you of the decision.'}
             </p>
             <button
               onClick={() => {
@@ -377,6 +393,18 @@ export default function BecomeSellerModal() {
                 <input type="checkbox" checked={formData.agreementAccepted} onChange={e => setFormData({ ...formData, agreementAccepted: e.target.checked })} style={{ marginTop: '3px' }} />
                 <span>I confirm that the information provided is accurate and that I am authorized to list the equipment.</span>
               </label>
+
+              {isSubmitting && uploadProgress > 0 && (
+                <div style={{ marginBottom: '14px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#475569', marginBottom: '4px' }}>
+                    <span>Uploading verification document &amp; saving application...</span>
+                    <span>{uploadProgress}%</span>
+                  </div>
+                  <div style={{ width: '100%', height: '6px', background: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                    <div style={{ width: `${uploadProgress}%`, height: '100%', background: '#2563EB', transition: 'width 0.2s ease' }} />
+                  </div>
+                </div>
+              )}
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button type="button" onClick={() => closeModal('becomeSeller')} className="btn btn-outline">

@@ -1569,87 +1569,80 @@ export function AppProvider({ children }) {
     if (!currentUser) {
       showToast('Please log in before applying as a seller.', 'info');
       navigateTo('login');
-      return null;
+      return { success: false, error: 'Please log in before applying as a seller.' };
     }
 
-    let docPath = '';
+    if (!isSupabaseConfigured) {
+      const msg = 'Supabase is not configured. Cannot submit seller application.';
+      showToast(msg, 'error');
+      return { success: false, error: msg };
+    }
+
+    const { data: authData, error: authErr } = await supabase.auth.getUser();
+    const authUid = authData?.user?.id || currentUser.id;
+    if (authErr || !authUid) {
+      const msg = 'Your session has expired. Please log in again.';
+      showToast(msg, 'error');
+      return { success: false, error: msg };
+    }
+
+    let docPath = appData.existingDocPath || '';
     if (appData.ownershipDocFile) {
       try {
-        docPath = await uploadSellerVerificationDoc(appData.ownershipDocFile, currentUser.id);
+        if (typeof appData.onProgress === 'function') appData.onProgress(35);
+        docPath = await uploadSellerVerificationDoc(appData.ownershipDocFile, authUid);
+        if (typeof appData.onProgress === 'function') appData.onProgress(70);
       } catch (err) {
-        showToast(err.message || 'Document upload failed.', 'error');
-        return null;
+        const msg = err.message || 'Document upload failed.';
+        showToast(msg, 'error');
+        return { success: false, error: msg };
       }
     }
 
-    const newApp = {
-      id: `sapp-${Date.now()}`,
-      user_id: currentUser.id,
-      full_name: appData.fullName,
-      phone: appData.phone,
-      email: appData.email,
-      address: appData.address,
-      city: appData.city,
-      state: appData.state,
-      pin_code: appData.pinCode,
+    const payload = {
+      user_id: authUid,
+      full_name: appData.fullName.trim(),
+      phone: appData.phone.trim(),
+      email: appData.email.trim(),
+      address: appData.address.trim(),
+      city: appData.city.trim(),
+      state: appData.state.trim(),
+      pin_code: appData.pinCode.trim(),
       seller_type: appData.sellerType || 'Individual',
       equipment_categories: appData.equipmentCategories || [],
       equipment_count: Number(appData.equipmentCount || 1),
-      description: appData.description,
-      previous_experience: appData.previousExperience || '',
+      description: appData.description.trim(),
+      previous_experience: (appData.previousExperience || '').trim(),
       ownership_confirmed: Boolean(appData.ownershipConfirmed),
       ownership_document_path: docPath,
       policies_accepted: Boolean(appData.policiesAccepted),
       payout_method: appData.payoutMethod || '',
-      payout_account_label: appData.payoutAccountLabel || '',
+      payout_account_label: (appData.payoutAccountLabel || '').trim(),
       agreement_accepted: Boolean(appData.agreementAccepted),
       application_status: 'PENDING',
-      created_at: new Date().toISOString()
+      submitted_at: new Date().toISOString()
     };
 
-    if (isSupabaseConfigured) {
-      const { data: inserted, error } = await supabase
-        .from('seller_applications')
-        .insert([{
-          user_id: newApp.user_id,
-          full_name: newApp.full_name,
-          phone: newApp.phone,
-          email: newApp.email,
-          address: newApp.address,
-          city: newApp.city,
-          state: newApp.state,
-          pin_code: newApp.pin_code,
-          seller_type: newApp.seller_type,
-          equipment_categories: newApp.equipment_categories,
-          equipment_count: newApp.equipment_count,
-          description: newApp.description,
-          previous_experience: newApp.previous_experience,
-          ownership_confirmed: newApp.ownership_confirmed,
-          ownership_document_path: newApp.ownership_document_path,
-          policies_accepted: newApp.policies_accepted,
-          payout_method: newApp.payout_method,
-          payout_account_label: newApp.payout_account_label,
-          agreement_accepted: newApp.agreement_accepted,
-          application_status: 'PENDING'
-        }])
-        .select()
-        .single();
+    const existingEditable = sellerApplications.find(
+      a => a.user_id === authUid && ['MORE_INFO_REQUIRED', 'NEEDS_INFORMATION'].includes(a.application_status)
+    );
 
-      if (error) {
-        showToast(error.message || 'Failed to submit seller application.', 'error');
-        return null;
-      }
-      if (inserted?.id) newApp.id = inserted.id;
+    const query = existingEditable?.id
+      ? supabase.from('seller_applications').update(payload).eq('id', existingEditable.id).select().single()
+      : supabase.from('seller_applications').insert([payload]).select().single();
+
+    const { data: savedApp, error } = await query;
+
+    if (error) {
+      const msg = error.message || 'Failed to submit seller application.';
+      showToast(msg, 'error');
+      return { success: false, error: msg };
     }
 
-    setSellerApplications(prev => [newApp, ...prev.filter(a => a.user_id !== currentUser.id)]);
-    addNotification({
-      title: 'Seller Application Submitted',
-      message: 'Your seller application is PENDING review. Seller tools unlock after Master Admin approval.',
-      type: 'verification'
-    });
-    showToast('Seller application submitted! Status: PENDING review.', 'success');
-    return newApp;
+    if (typeof appData.onProgress === 'function') appData.onProgress(100);
+    setSellerApplications(prev => [savedApp, ...prev.filter(a => a.id !== savedApp.id)]);
+    showToast('Seller application submitted successfully! Status: PENDING review.', 'success');
+    return { success: true, data: savedApp };
   };
 
   const reviewSellerApplication = async (appId, newStatus, notes = '') => {
